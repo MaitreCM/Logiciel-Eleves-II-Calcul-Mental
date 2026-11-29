@@ -6877,7 +6877,47 @@ const bTick=()=>beep(880,0.03,'sine',0.08);
 // ================================================================
 // NAVIGATION
 // ================================================================
-function nav(screenNum, dir='fwd') {
+// ---- Historique du navigateur : la flèche « retour » ramène à l'écran précédent du logiciel ----
+let pileEcrans=['0'], posPile=0, ignorerPop=0;
+function ecranActifId(){ const a=document.querySelector('.screen.active'); return a?a.id.slice(1):null; }
+function ecranAutorise(id){
+  if(id==='0') return true;
+  if(id==='Admin') return !!adminConnecte;
+  if(id.startsWith('Ens')) return !!enseignantConnecte;
+  return !!eleveConnecte;
+}
+function majHistoriqueEcran(id,prec){
+  try{
+    if(id===prec) return;
+    if(id==='4'||id==='5') return;                       // pendant le jeu : pas d'entrée d'historique
+    if(id==='0'||prec==='0'){                            // connexion / déconnexion : nouvelle racine
+      pileEcrans=[id]; posPile=0; history.replaceState({e:id,i:0},''); return;
+    }
+    if(posPile>0 && pileEcrans[posPile-1]===id){         // retour à l'écran précédent : on recule dans l'historique
+      posPile--; ignorerPop++; history.back(); return;
+    }
+    posPile++; pileEcrans.length=posPile; pileEcrans[posPile]=id; history.pushState({e:id,i:posPile},'');
+  }catch(e){}
+}
+window.addEventListener('popstate',ev=>{
+  if(ignorerPop>0){ ignorerPop--; return; }
+  const st=ev.state; if(!st||!st.e) return;
+  const actif=ecranActifId();
+  if(actif==='4'||actif==='5'){                          // partie en cours : on bloque le retour du navigateur
+    const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }
+    return;
+  }
+  let cible=st.e;
+  if(cible==='4'||cible==='5') cible=eleveConnecte?'1':'0';
+  if(!ecranAutorise(cible)) cible='0';
+  if(cible==='0'&&st.e!=='0'){ pileEcrans=['0']; posPile=0; history.replaceState({e:'0',i:0},''); }
+  else{ posPile=st.i; pileEcrans[st.i]=cible; if(cible!==st.e) history.replaceState({e:cible,i:st.i},''); }
+  nav(cible,'back',true);
+});
+try{ history.replaceState({e:'0',i:0},''); }catch(e){}
+
+function nav(screenNum, dir='fwd', depuisHistorique=false) {
+  const idCible=String(screenNum), idPrec=ecranActifId();
   document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active','anim-fwd','anim-back');});
   const s=document.getElementById('s'+screenNum);
   s.classList.add('active', dir==='back'?'anim-back':'anim-fwd');
@@ -6886,6 +6926,7 @@ function nav(screenNum, dir='fwd') {
   if(screenNum!==5&&typeof arreterConfettis==='function') arreterConfettis();
   if(screenNum===3&&typeof preparerChoixNiveau==='function') preparerChoixNiveau(dir!=='back');
   if(typeof viderChampsConnexion==='function') viderChampsConnexion();
+  if(!depuisHistorique) majHistoriqueEcran(idCible,idPrec);
 }
 // ================================================================
 // SCREEN 1 → 2 : select category
