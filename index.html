@@ -401,7 +401,7 @@ html.ens-pc #sEnsAdmin div[style*="max-width"], html.ens-pc #sEnsClasse div[styl
 html.ens-pc #sEnsAdmin .ens-entete { max-width:none; justify-content:flex-end; }
 html.ens-pc #sEnsAdmin .ens-titre-mobile { display:none; }
 html.ens-pc #sEnsAdmin .ens-section.ens-titre-pc { display:block; }
-html.ens-pc #sEnsAdmin .ens-colonnes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:32px; align-items:start; }
+html.ens-pc #sEnsAdmin .ens-colonnes { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:32px; align-items:start; }
 html.ens-pc #sEnsAdmin .ens-bloc .ens-section { margin-top:0; }
 html.ens-pc #sEnsClasse .login-box { display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:0 36px; align-items:start; }
 html.ens-pc #sEnsClasse #listeEleves, html.ens-pc #sEnsClasse .admin-statut { grid-column:1; }
@@ -410,13 +410,19 @@ html.ens-pc #sEnsEval .login-box { display:grid; grid-template-columns:minmax(34
 html.ens-pc #sEnsEval .eval-col-g { grid-column:1; grid-row:1; }
 html.ens-pc #sEnsEval .eval-col-d { grid-column:2; grid-row:1 / span 2; }
 html.ens-pc #sEnsEval .eval-pied { grid-column:1; grid-row:2; }
-html.ens-pc #sEnsEleve #ensEleveListe { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px 20px !important; align-items:start; }
+html.ens-pc #sEnsEleve #ensEleveListe { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:22px 24px !important; align-items:start; }
 html.ens-pc #sEnsEleve #ensEleveListe .progres-msg { grid-column:1 / -1; }
-html.ens-pc #sEnsCalculs #calcCorps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; align-items:start; }
+html.ens-pc #sEnsCalculs #calcCorps { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:0 20px; align-items:start; }
 html.ens-pc #sEnsCalculs #calcCorps > :not(.calc-cat) { grid-column:1 / -1; }
-html.ens-pc #sEnsTableau .tableau-classe td { width:22px; min-width:22px; }
-html.ens-pc #sEnsTableau .tableau-classe .th-comp { width:22px; min-width:22px; }
-html.ens-pc #sEnsTableau .cel { width:20px; }
+html.ens-pc #sEnsTableau .tableau-wrap { max-height:calc((100vh - 200px) / var(--ens-zoom,1)); overflow:auto; }
+html.ens-pc #sEnsTableau .tableau-classe { width:100%; table-layout:fixed; min-width:1050px; font-size:0.78rem; }
+html.ens-pc #sEnsTableau .tableau-classe thead { position:sticky; top:0; z-index:4; background:var(--card); }
+html.ens-pc #sEnsTableau .tableau-classe .th-eleve { width:clamp(110px,10vw,170px); min-width:0; max-width:none; }
+html.ens-pc #sEnsTableau .tableau-classe td, html.ens-pc #sEnsTableau .tableau-classe .th-comp { width:auto; min-width:0; }
+html.ens-pc #sEnsTableau .tableau-classe td { height:36px; }
+html.ens-pc #sEnsTableau .cel { width:min(30px,84%); height:28px; line-height:28px; }
+/* échelle automatique de tout l'espace enseignant selon la définition de l'écran (valeur calculée par ajusterEchelleEns) */
+html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh / var(--ens-zoom,1)); }
 
 .cadre-creation { background:var(--card); border:2px solid var(--surface); border-radius:16px; padding:16px 18px; margin-top:20px; }
 .cadre-creation .cadre-titre { font-weight:800; margin-bottom:12px; }
@@ -6300,7 +6306,15 @@ function appliquerAffichageEns(){
   const m=lireAffichageEns();
   document.documentElement.classList.toggle('ens-pc',m==='pc');
   document.querySelectorAll('input[name="ensAffichage"]').forEach(r=>{ r.checked=(r.value===m); });
+  ajusterEchelleEns();
 }
+function ajusterEchelleEns(){
+  const pc=document.documentElement.classList.contains('ens-pc');
+  // 1 = portable ~1500 × 850 px ; plus petit sur petits écrans, plus grand sur grands écrans (entre 0,88 et 1,25)
+  const z=pc?Math.min(1.25,Math.max(0.88,Math.min(window.innerWidth/1500,window.innerHeight/850))):1;
+  document.documentElement.style.setProperty('--ens-zoom',z.toFixed(3));
+}
+window.addEventListener('resize',ajusterEchelleEns);
 function choisirAffichageEns(m){
   try{ localStorage.setItem(CLE_AFFICHAGE_ENS,m==='pc'?'pc':'mobile'); }catch(e){}
   appliquerAffichageEns();
