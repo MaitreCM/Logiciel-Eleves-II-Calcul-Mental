@@ -5806,7 +5806,9 @@ async function rafraichirListeClasses() {
                       <button class="supprimer" title="Supprimer la classe">✕</button>`;
     div.querySelector('.supprimer').onclick = async (ev) => {
       ev.stopPropagation();
-      if (confirm(`Supprimer la classe "${c.nom}", tous ses élèves et toutes leurs données (progression, historique) ?\n\nLes élèves ne pourront plus se connecter. Cette action est irréversible.`)) {
+      if (await confirmerLogiciel({ icone: '🗑️', titre: 'Supprimer la classe ?',
+            texte: 'La classe <b>' + echapHtml(c.nom) + '</b> sera supprimée avec tous ses élèves et toutes leurs données (progression, historique).<br>Les élèves ne pourront plus se connecter. Cette action est irréversible.',
+            oui: 'Supprimer', non: 'Annuler' })) {
         try {
           const rapport = { comptesRestants: [] };
           await window.FirebaseApp.supprimerClasseComplete(c.id, rapport);
@@ -5914,7 +5916,9 @@ async function rafraichirListeEleves() {
     div.querySelector('.supprimer').onclick = async (ev) => {
       ev.stopPropagation();
       if (ensClasseOccupe) return;
-      if (confirm(`Retirer ${e.prenom} de la classe ?\n\nSon compte, sa progression et son historique seront supprimés définitivement.`)) {
+      if (await confirmerLogiciel({ icone: '🗑️', titre: 'Retirer cet élève ?',
+            texte: '<b>' + echapHtml(e.prenom) + '</b> sera retiré de la classe.<br>Son compte, sa progression et son historique seront supprimés définitivement.',
+            oui: 'Retirer', non: 'Annuler' })) {
         ensClasseOccupe = true;
         const statut = document.getElementById('ensClasseStatut');
         statut.style.color = 'var(--muted)'; statut.textContent = '⏳ Suppression de ' + e.prenom + '…';
@@ -6031,7 +6035,7 @@ async function ouvrirReglages(){
 }
 function reglagesModifies(){ return reglagesEdition && JSON.stringify(reglagesNettoyes(reglagesEdition))!==reglagesInstantane; }
 function quitterReglages(){
-  if(reglagesModifies() && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) return;
+  if(reglagesModifies()){ confirmerQuitterSansEnregistrer().then(ok=>{ if(ok) nav('EnsAdmin','back'); }); return; }
   nav('EnsAdmin','back');
 }
 
@@ -6186,7 +6190,7 @@ function rendreReglages(){
   // --- statut + boutons ---
   const st=document.createElement('div'); st.className='reg-statut'; st.id='regStatut'; pied.appendChild(st);
   const b1=document.createElement('button'); b1.className='btn btn-primary reg-save-bas'; b1.style.width='100%'; b1.textContent='💾 Enregistrer'; b1.onclick=enregistrerReglages; pied.appendChild(b1);
-  const b2=document.createElement('button'); b2.className='btn btn-secondary'; b2.style.cssText='width:100%;margin-top:10px;'; b2.textContent='↺ Remettre par défaut '+libelleReinitReglages(portee,false); b2.onclick=remettreParDefautReglages; pied.appendChild(b2);
+  const b2=document.createElement('button'); b2.className='btn btn-secondary'; b2.style.cssText='width:100%;margin-top:10px;white-space:pre-line;text-align:center;line-height:1.3;'; b2.textContent='↺ Remettre par défaut les réglages :\n« '+nomPorteeReglages(portee)+' »'; b2.onclick=remettreParDefautReglages; pied.appendChild(b2);
   const bh=document.getElementById('regBtnHaut'); if(bh) bh.style.visibility='';
   majStatutReglages();
 }
@@ -6199,8 +6203,19 @@ function libelleReinitReglages(portee,detail){
   const t=Object.values(TYPES).flat().find(x=>x.id===id);
   return 'les réglages de « '+(t?t.name.replace(/\n/g,' '):id)+' »'+(detail?' (temps de référence compris)':'');
 }
+function nomPorteeReglages(portee){   // titre du calcul réglé : « Tous les calculs », « Addition », « additionner 2 entiers »…
+  if(portee==='global') return 'Tous les calculs';
+  const [type,id]=portee.split(':');
+  if(type==='cat') return CAT_NAMES[id];
+  const t=Object.values(TYPES).flat().find(x=>x.id===id);
+  return t?t.name.replace(/\n/g,' '):id;
+}
 function remettreParDefautReglages(){
-  if(!confirm('Remettre par défaut '+libelleReinitReglages(porteeCourante,true)+' ? (Pense à enregistrer ensuite.)')) return;
+  confirmerLogiciel({icone:'↺',titre:'Remettre par défaut ?',
+    texte:'Tu vas remettre par défaut <b>'+libelleReinitReglages(porteeCourante,true)+'</b>.<br>Pense à enregistrer ensuite.',
+    oui:'Remettre par défaut',non:'Annuler'}).then(ok=>{ if(ok) appliquerReinitReglages(); });
+}
+function appliquerReinitReglages(){
   const portee=porteeCourante;
   if(portee==='global') reglagesEdition.global=Object.assign({},MoteurAdaptatif.reglagesParDefaut.global);
   else{
@@ -6255,8 +6270,9 @@ async function ouvrirCalculs(portee){
   }
 }
 function quitterCalculs(){
-  if(reglagesModifies() && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) return;
-  nav(calcPortee==='global'?'EnsAdmin':'EnsClasse','back');
+  const dest=calcPortee==='global'?'EnsAdmin':'EnsClasse';
+  if(reglagesModifies()){ confirmerQuitterSansEnregistrer().then(ok=>{ if(ok) nav(dest,'back'); }); return; }
+  nav(dest,'back');
 }
 const estPorteeClasse=()=>calcPortee!=='global';
 function listeCalculs(){
@@ -6344,7 +6360,9 @@ async function enregistrerCalculs(){
   st.dataset.fige='1';
   if(!tous.some(calculCoche)){ st.style.color='var(--accent1)'; st.textContent='⚠️ Coche au moins un calcul : sinon les élèves ne pourraient rien faire.'; return; }
   if(!estPorteeClasse() && Object.keys(reglagesEdition.desactivesClasses).length){
-    if(!confirm("Certaines classes ont leur propre choix de calculs. Ce choix général va le remplacer pour toutes les classes. Continuer ?")){ delete st.dataset.fige; majAffichageCalculs(); return; }
+    const ok=await confirmerLogiciel({icone:'🧮',titre:'Remplacer le choix des classes ?',
+      texte:'Certaines classes ont leur propre choix de calculs. Ce choix général va le remplacer pour toutes les classes.',oui:'Continuer',non:'Annuler'});
+    if(!ok){ delete st.dataset.fige; majAffichageCalculs(); return; }
     reglagesEdition.desactivesClasses={};
   }
   const data=reglagesNettoyes(reglagesEdition); data.maj=new Date();
@@ -6997,10 +7015,12 @@ window.addEventListener('popstate',ev=>{
     const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }
     return;
   }
-  if(actif==='EnsReglages'){                             // réglages modifiés : même confirmation que « Retour aux classes »
+  if(actif==='EnsReglages'||actif==='EnsCalculs'){        // réglages modifiés : même confirmation que « Retour »
     let modif=false; try{ modif=!!reglagesEdition&&reglagesModifies(); }catch(e){}
-    if(modif && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')){
-      const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }
+    if(modif){
+      const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }   // on reste sur l'écran le temps de la réponse
+      const demandee=st.e;
+      confirmerQuitterSansEnregistrer().then(ok=>{ if(ok) nav(ecranAutorise(demandee)?demandee:'0','back'); });
       return;
     }
   }
@@ -8663,6 +8683,18 @@ function afficherDialogue({icone,titre,texte,boutons,couleur}){
     box.querySelector('#dialogueBtns').appendChild(el);
   });
 }
+
+// Demande de confirmation avec la fenêtre du logiciel ; renvoie une promesse : true (oui) / false (non)
+function confirmerLogiciel({icone,titre,texte,oui,non,couleur,primaire}){
+  return new Promise(res=>{
+    afficherDialogue({icone:icone||'⚠️',titre,texte,couleur,boutons:[
+      {label:non||'Annuler', primaire:primaire==='non', action:f=>{ f(); res(false); }},
+      {label:oui||'OK', primaire:primaire!=='non', action:f=>{ f(); res(true); }}
+    ]});
+  });
+}
+const confirmerQuitterSansEnregistrer=()=>confirmerLogiciel({icone:'⚠️',titre:'Modifications non enregistrées',
+  texte:'Si tu quittes maintenant, tes modifications seront perdues.',oui:'Quitter sans enregistrer',non:'Rester ici',primaire:'non'});
 
 // Résumé léger d'une séance (pour l'historique et les courbes enseignant)
 function resumeSeance(terminee){
