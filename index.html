@@ -407,6 +407,11 @@ html.ens-pc #sEnsEval .ens-eval-entete, html.ens-pc #sEnsReglages .ens-eval-ente
 html.ens-pc #sEnsEval .ens-eval-entete > div:first-child, html.ens-pc #sEnsReglages .ens-eval-entete > div:first-child { width:auto !important; margin:0 !important; flex-shrink:0; }
 html.ens-pc #sEnsEval .ens-eval-entete > .app-title, html.ens-pc #sEnsReglages .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
 .reg-save-haut { display:none; }
+.reg-titre-bloc { display:contents; }
+.reg-titre-bloc .progres-legende { max-width:520px; margin:2px auto 10px; }
+.reg-save-haut .reg-disk { display:inline-block; filter:grayscale(1); opacity:0.4; transition:opacity .2s; }
+.reg-save-haut.reg-modif .reg-disk { filter:none; opacity:1; }
+.reg-save-haut.reg-modif { box-shadow:0 0 0 2px var(--accent2) inset; }
 .reg-champ { position:relative; }
 .reg-champ input { padding-right:38px; }
 .reg-fleches { position:absolute; right:6px; top:0; bottom:4px; display:flex; flex-direction:column; justify-content:center; gap:2px; }
@@ -429,6 +434,10 @@ html.ens-pc #sEnsReglages .reg-indice { display:inline; margin-left:10px; font-s
 html.ens-pc #sEnsReglages .reg-save-haut { display:flex; flex-direction:row; align-items:center; gap:10px; padding:8px 16px; max-width:430px; flex-shrink:0; }
 html.ens-pc #sEnsReglages .reg-save-haut span { font-weight:800; font-size:0.9rem; white-space:nowrap; }
 html.ens-pc #sEnsReglages .reg-save-haut small { font-size:0.78rem; font-weight:700; line-height:1.2; text-align:left; }
+html.ens-pc #sEnsReglages .reg-save-haut small:empty { display:none; }
+html.ens-pc #sEnsReglages .reg-titre-bloc { display:block; flex:1; text-align:center; }
+html.ens-pc #sEnsReglages .reg-titre-bloc .app-title { margin:0 !important; }
+html.ens-pc #sEnsReglages .reg-titre-bloc .progres-legende { max-width:none; margin:4px 0 0; }
 .fiche-cat-titre { font-weight:800; font-size:0.95rem; color:var(--clr); border-bottom:3px solid var(--clr); padding:0 2px 5px; margin-bottom:8px; }
 .fiche-cat { display:flex; flex-direction:column; gap:7px; }
 html.ens-pc #sEnsAdmin, html.ens-pc #sEnsClasse, html.ens-pc #sEnsEval, html.ens-pc #sEnsEleve, html.ens-pc #sEnsCalculs { max-width:1280px; padding-left:28px; padding-right:28px; }
@@ -4245,11 +4254,13 @@ window.MoteurAdaptatif = {
   <div style="width:100%;max-width:520px;margin:0 auto;">
     <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterReglages()">← Retour aux classes</button>
   </div>
-  <button class="btn btn-secondary reg-save-haut" id="regBtnHaut" style="visibility:hidden;" onclick="enregistrerReglages()"><span>💾 Enregistrer</span><small id="regStatutHaut"></small></button>
-  <div class="app-title" style="margin-top:18px;font-size:1.8rem;">⚙️ Réglages du logiciel</div>
+  <button class="btn btn-secondary reg-save-haut" id="regBtnHaut" style="visibility:hidden;" onclick="enregistrerReglages()"><span><span class="reg-disk">💾</span> Enregistrer</span><small id="regStatutHaut"></small></button>
+  <div class="reg-titre-bloc">
+    <div class="app-title" style="margin-top:18px;font-size:1.8rem;">⚙️ Réglages du logiciel</div>
+    <div class="progres-legende">Ces réglages valent pour toutes tes classes. Un champ laissé vide reprend la valeur du niveau au-dessus : compétence → catégorie → général.</div>
+  </div>
   </div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
-    <div class="progres-legende">Ces réglages valent pour toutes tes classes. Un champ laissé vide reprend la valeur du niveau au-dessus : compétence → catégorie → général.</div>
     <div id="regCorps"></div>
   </div>
 </div>
@@ -6073,11 +6084,16 @@ function lireChampsReglages(){
   }
   return null;
 }
-function setStatutReg(texte,couleur){   // le message s'affiche en bas (smartphone) et dans le bouton du haut (ordinateur)
-  ['regStatut','regStatutHaut'].forEach(id=>{ const e=document.getElementById(id); if(e){ e.style.color=couleur; e.textContent=texte; } });
+function setStatutReg(texte,couleur,afficherHaut){   // message en bas (smartphone) ; en haut (ordinateur) seulement erreurs et enregistrement en cours
+  ['regStatut','regStatutHaut'].forEach(id=>{
+    const e=document.getElementById(id); if(!e) return;
+    e.style.color=couleur; e.textContent=(id==='regStatutHaut'&&!afficherHaut)?'':texte;
+  });
+  // disquette grisée = tout est enregistré ; en couleur = il y a des modifications à enregistrer
+  try{ const b=document.getElementById('regBtnHaut'); if(b) b.classList.toggle('reg-modif',!!reglagesEdition&&reglagesModifies()); }catch(e){}
 }
 function majStatutReglages(msg){
-  if(msg){ setStatutReg(msg,'var(--accent1)'); return; }
+  if(msg){ setStatutReg(msg,'var(--accent1)',true); return; }
   setStatutReg(reglagesModifies()?'● Modifications non enregistrées':'Tout est enregistré', reglagesModifies()?'var(--accent2)':'var(--muted)');
 }
 
@@ -6170,13 +6186,21 @@ function rendreReglages(){
   // --- statut + boutons ---
   const st=document.createElement('div'); st.className='reg-statut'; st.id='regStatut'; pied.appendChild(st);
   const b1=document.createElement('button'); b1.className='btn btn-primary reg-save-bas'; b1.style.width='100%'; b1.textContent='💾 Enregistrer'; b1.onclick=enregistrerReglages; pied.appendChild(b1);
-  const b2=document.createElement('button'); b2.className='btn btn-secondary'; b2.style.cssText='width:100%;margin-top:10px;'; b2.textContent='↺ Remettre cette partie par défaut'; b2.onclick=remettreParDefautReglages; pied.appendChild(b2);
+  const b2=document.createElement('button'); b2.className='btn btn-secondary'; b2.style.cssText='width:100%;margin-top:10px;'; b2.textContent='↺ Remettre par défaut '+libelleReinitReglages(portee,false); b2.onclick=remettreParDefautReglages; pied.appendChild(b2);
   const bh=document.getElementById('regBtnHaut'); if(bh) bh.style.visibility='';
   majStatutReglages();
 }
 
+// Texte adapté à ce qui est réglé : « les réglages généraux », « les réglages de « Addition » »…
+function libelleReinitReglages(portee,detail){
+  if(portee==='global') return 'les réglages généraux';
+  const [type,id]=portee.split(':');
+  if(type==='cat') return 'les réglages de « '+CAT_NAMES[id]+' »';
+  const t=Object.values(TYPES).flat().find(x=>x.id===id);
+  return 'les réglages de « '+(t?t.name.replace(/\n/g,' '):id)+' »'+(detail?' (temps de référence compris)':'');
+}
 function remettreParDefautReglages(){
-  if(!confirm('Remettre les valeurs par défaut pour cette partie ? (Pense à enregistrer ensuite.)')) return;
+  if(!confirm('Remettre par défaut '+libelleReinitReglages(porteeCourante,true)+' ? (Pense à enregistrer ensuite.)')) return;
   const portee=porteeCourante;
   if(portee==='global') reglagesEdition.global=Object.assign({},MoteurAdaptatif.reglagesParDefaut.global);
   else{
@@ -6192,7 +6216,7 @@ async function enregistrerReglages(){
   if(err){ majStatutReglages(err); return; }
   const data=reglagesNettoyes(reglagesEdition);
   data.maj=new Date();
-  setStatutReg('⏳ Enregistrement…','var(--muted)');
+  setStatutReg('⏳ Enregistrement…','var(--muted)',true);
   try{
     const F=window.FirebaseApp;
     await F.setDoc(F.doc(F.db,'reglages',F.auth.currentUser.uid),data);
@@ -6202,7 +6226,7 @@ async function enregistrerReglages(){
     await copierReglagesPourEleves();
   }catch(e){
     console.warn('Enregistrement des réglages impossible :',e);
-    setStatutReg("⚠️ Non enregistré (problème de connexion). Réessaie.",'var(--accent1)');
+    setStatutReg("⚠️ Non enregistré (problème de connexion). Réessaie.",'var(--accent1)',true);
   }
 }
 
@@ -6972,6 +6996,13 @@ window.addEventListener('popstate',ev=>{
   if(actif==='4'||actif==='5'){                          // partie en cours : on bloque le retour du navigateur
     const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }
     return;
+  }
+  if(actif==='EnsReglages'){                             // réglages modifiés : même confirmation que « Retour aux classes »
+    let modif=false; try{ modif=!!reglagesEdition&&reglagesModifies(); }catch(e){}
+    if(modif && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')){
+      const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }
+      return;
+    }
   }
   let cible=st.e;
   if(cible==='4'||cible==='5') cible=eleveConnecte?'1':'0';
