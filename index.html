@@ -414,9 +414,7 @@ html.ens-pc #sEnsEleve #ensEleveListe { display:grid !important; grid-template-c
 html.ens-pc #sEnsEleve #ensEleveListe .progres-msg { grid-column:1 / -1; }
 html.ens-pc #sEnsCalculs #calcCorps { display:grid; grid-template-columns:repeat(auto-fit,minmax(380px,1fr)); gap:0 20px; align-items:start; }
 html.ens-pc #sEnsCalculs #calcCorps > :not(.calc-cat) { grid-column:1 / -1; }
-html.ens-pc #sEnsTableau .tableau-wrap { max-height:calc((100vh - 200px) / var(--ens-zoom,1)); overflow:auto; }
 html.ens-pc #sEnsTableau .tableau-classe { width:100%; table-layout:fixed; min-width:1050px; font-size:0.78rem; }
-html.ens-pc #sEnsTableau .tableau-classe thead { position:sticky; top:0; z-index:4; background:var(--card); }
 html.ens-pc #sEnsTableau .tableau-classe .th-eleve { width:clamp(110px,10vw,170px); min-width:0; max-width:none; }
 html.ens-pc #sEnsTableau .tableau-classe td, html.ens-pc #sEnsTableau .tableau-classe .th-comp { width:auto; min-width:0; }
 html.ens-pc #sEnsTableau .tableau-classe td { height:36px; }
@@ -584,6 +582,14 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 .progres-row .etoiles-slot { flex-shrink:0; min-height:0; }
 #sEnsTableau { max-width:none; }
 .tableau-wrap { width:100%; overflow-x:auto; border-radius:12px; background:var(--card); }
+.ens-tab-entete { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; width:100%; margin-top:20px; }
+.ens-tab-entete .btn-back { margin:0; flex-shrink:0; }
+.ens-tab-entete .app-title { font-size:1.8rem; margin:0; flex:1; min-width:200px; text-align:center; }
+/* Seuls les élèves défilent : l'en-tête (types de calcul) reste visible en haut du tableau */
+#sEnsTableau .tableau-wrap { max-height:calc((100vh - 160px) / var(--ens-zoom,1)); overflow:auto; }
+#sEnsTableau .tableau-classe thead { position:sticky; top:0; z-index:4; background:var(--card); }
+.tableau-classe .th-coin { white-space:normal; vertical-align:middle; line-height:1.2; }
+.tableau-classe .th-coin small { display:block; margin-top:6px; font-size:0.62rem; font-weight:600; color:var(--muted); }
 .tableau-classe { border-collapse:separate; border-spacing:0; font-size:0.72rem; }
 .tableau-classe th, .tableau-classe td { padding:0; }
 .tableau-classe .th-eleve { position:sticky; left:0; z-index:2; background:var(--card2); text-align:left; padding:6px 10px; min-width:84px; max-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:800; border-right:2px solid var(--surface); }
@@ -4279,10 +4285,11 @@ window.MoteurAdaptatif = {
      ÉCRAN ENSEIGNANT : TABLEAU DE LA CLASSE (élèves × 51 compétences)
 ===================================================== -->
 <div class="screen" id="sEnsTableau">
-  <button class="btn-back" style="margin-top:20px;" onclick="nav('EnsAdmin','back')">← Retour au menu</button>
-  <div class="app-title" style="font-size:1.8rem;">📊 Résultats des élèves</div>
+  <div class="ens-tab-entete">
+    <button class="btn-back" onclick="nav('EnsAdmin','back')">← Retour au menu</button>
+    <div class="app-title">📊 Résultats des élèves</div>
+  </div>
   <div class="onglets-classes" id="ensOnglets"></div>
-  <div class="progres-legende">Chiffre = palier (1 à 6) · petite barre = avancement vers le palier suivant · point = pas encore travaillée. Clique sur le nom d'un élève pour voir sa fiche. Fais défiler vers la droite pour voir toutes les compétences.</div>
   <div class="tableau-wrap" id="ensTableauBox"></div>
 </div>
 
@@ -6663,7 +6670,7 @@ function rendreTableauClasse(eleves,resultats){
   // En-tête 1 : catégories
   const thead=document.createElement('thead');
   const r1=document.createElement('tr'), r2=document.createElement('tr');
-  const coin=document.createElement('th'); coin.className='th-eleve'; coin.rowSpan=2; coin.textContent='Élève'; r1.appendChild(coin);
+  const coin=document.createElement('th'); coin.className='th-eleve th-coin'; coin.rowSpan=2; coin.innerHTML='Élève<small>Clique sur le nom d\'un élève pour voir sa fiche</small>'; r1.appendChild(coin);
   ORDRE_CATS.forEach(cat=>{
     const th=document.createElement('th'); th.className='th-cat'; th.colSpan=TYPES[cat].length;
     th.style.color=COULEURS_CAT[cat]; th.textContent=CAT_NAMES[cat]; r1.appendChild(th);
