@@ -593,7 +593,7 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 #sEnsTableau { max-width:none; }
 .tableau-wrap { width:100%; overflow-x:auto; border-radius:12px; background:var(--card); }
 .ens-tab-entete { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; width:100%; margin-top:20px; }
-.ens-tab-entete .btn-back { margin:0; flex-shrink:0; }
+.ens-tab-entete .btn { margin:0; flex-shrink:0; width:auto; }
 .ens-tab-entete .app-title { font-size:1.8rem; margin:0; flex:1; min-width:200px; text-align:center; }
 /* Seuls les élèves défilent : l'en-tête (types de calcul) reste visible en haut du tableau */
 #sEnsTableau .tableau-wrap { max-height:calc((100vh - 160px) / var(--ens-zoom,1)); overflow:auto; }
@@ -4299,7 +4299,7 @@ window.MoteurAdaptatif = {
 ===================================================== -->
 <div class="screen" id="sEnsTableau">
   <div class="ens-tab-entete">
-    <button class="btn-back" onclick="nav('EnsAdmin','back')">← Retour au menu</button>
+    <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="nav('EnsAdmin','back')">← Retour au menu</button>
     <div class="app-title">📊 Résultats des élèves</div>
   </div>
   <div class="onglets-classes" id="ensOnglets"></div>
