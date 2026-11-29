@@ -6316,7 +6316,7 @@ function ouvrirEvaluation(){
     for(let n=1;n<=6;n++){ const o=document.createElement('option'); o.value=n; o.textContent='⭐'.repeat(n); sel.appendChild(o); }
     sel.value=i===0?1:6;
   });
-  evalCatPC=null;
+  evalCatPC=evalCatDerniere;   // on rouvre le dernier onglet consulté
   rendreEvaluation();
   nav('EnsEval','fwd');
 }
@@ -6351,7 +6351,7 @@ function evalNiveauxChange(quel){
   if(+mn.value>+mx.value){ if(quel==='min') mx.value=mn.value; else mn.value=mx.value; }
 }
 // Mise en page ordinateur : 6 onglets (3 + 3) ; un seul type de calcul ouvert à la fois sous les onglets
-let evalCatPC=null;
+let evalCatPC='add', evalCatDerniere='add';   // onglet ouvert, et dernier onglet ouvert (Addition la première fois)
 function rendreEvaluationPC(ok,corps){
   corps.innerHTML='';
   const tabs=document.createElement('div'); tabs.className='progres-onglets eval-tabs';
@@ -6360,7 +6360,7 @@ function rendreEvaluationPC(ok,corps){
     b.className='progres-onglet'+(cat===evalCatPC?' selected':'');
     b.style.setProperty('--clr',COULEURS_CAT[cat]);
     b.innerHTML='<span class="po-icon">'+(CAT_ICONS[cat]||'')+'</span><span>'+CAT_NAMES[cat]+'</span>';
-    b.onclick=()=>{ evalCatPC=(evalCatPC===cat)?null:cat; rendreEvaluation(); };
+    b.onclick=()=>{ evalCatPC=(evalCatPC===cat)?null:cat; if(evalCatPC) evalCatDerniere=evalCatPC; rendreEvaluation(); };
     tabs.appendChild(b);
   });
   corps.appendChild(tabs);
