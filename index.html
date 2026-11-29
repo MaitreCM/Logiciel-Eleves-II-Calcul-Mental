@@ -398,9 +398,18 @@ body {
 .eval-panel .calc-tout { font-weight:800; background:var(--card); border-top:none; }
 .eval-tabs .progres-onglet { flex-direction:row; justify-content:center; gap:7px; padding:6px 4px; font-size:0.8rem; }
 .eval-tabs .progres-onglet .po-icon { font-size:1.05rem; }
-html.ens-pc #sEnsEval .ens-eval-entete { display:flex; align-items:center; gap:10px 16px; width:100%; margin-top:6px; }
-html.ens-pc #sEnsEval .ens-eval-entete > div:first-child { width:auto !important; margin:0 !important; flex-shrink:0; }
-html.ens-pc #sEnsEval .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
+html.ens-pc #sEnsEval .ens-eval-entete, html.ens-pc #sEnsReglages .ens-eval-entete { display:flex; align-items:center; gap:10px 16px; width:100%; margin-top:6px; }
+html.ens-pc #sEnsEval .ens-eval-entete > div:first-child, html.ens-pc #sEnsReglages .ens-eval-entete > div:first-child { width:auto !important; margin:0 !important; flex-shrink:0; }
+html.ens-pc #sEnsEval .ens-eval-entete > .app-title, html.ens-pc #sEnsReglages .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
+.reg-vide { display:none; }
+html.ens-pc #sEnsReglages { max-width:1280px; padding-left:28px; padding-right:28px; }
+html.ens-pc #sEnsReglages div[style*="max-width"] { max-width:none !important; }
+html.ens-pc #sEnsReglages .login-box { max-width:1100px !important; }
+html.ens-pc #sEnsReglages #regCorps { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto 1fr; gap:0 44px; align-items:start; }
+html.ens-pc #sEnsReglages .reg-col-g { grid-column:1; grid-row:1; }
+html.ens-pc #sEnsReglages .reg-col-d { grid-column:2; grid-row:1 / span 3; }
+html.ens-pc #sEnsReglages .reg-pied { grid-column:1; grid-row:2; margin-top:14px; }
+html.ens-pc #sEnsReglages .reg-vide { display:block; margin-top:34px; font-size:0.85rem; }
 .fiche-cat-titre { font-weight:800; font-size:0.95rem; color:var(--clr); border-bottom:3px solid var(--clr); padding:0 2px 5px; margin-bottom:8px; }
 .fiche-cat { display:flex; flex-direction:column; gap:7px; }
 html.ens-pc #sEnsAdmin, html.ens-pc #sEnsClasse, html.ens-pc #sEnsEval, html.ens-pc #sEnsEleve, html.ens-pc #sEnsCalculs { max-width:1280px; padding-left:28px; padding-right:28px; }
@@ -4213,10 +4222,12 @@ window.MoteurAdaptatif = {
      ÉCRAN ENSEIGNANT : RÉGLAGES DU MOTEUR ADAPTATIF
 ===================================================== -->
 <div class="screen" id="sEnsReglages">
+  <div class="ens-eval-entete">
   <div style="width:100%;max-width:520px;margin:0 auto;">
     <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterReglages()">← Retour aux classes</button>
   </div>
-  <div class="app-title" style="margin-top:18px;font-size:1.8rem;">⚙️ Réglages</div>
+  <div class="app-title" style="margin-top:18px;font-size:1.8rem;">⚙️ Réglages du logiciel</div>
+  </div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
     <div class="progres-legende">Ces réglages valent pour toutes tes classes. Un champ laissé vide reprend la valeur du niveau au-dessus : compétence → catégorie → général.</div>
     <div id="regCorps"></div>
@@ -6051,9 +6062,13 @@ function majStatutReglages(msg){
 function rendreReglages(){
   const corps=document.getElementById('regCorps');
   corps.innerHTML='';
+  const colG=document.createElement('div'); colG.className='reg-col-g';
+  const colD=document.createElement('div'); colD.className='reg-col-d';
+  const pied=document.createElement('div'); pied.className='reg-pied';
+  corps.appendChild(colG); corps.appendChild(colD); corps.appendChild(pied);
   const portee=porteeCourante;
   // --- choix de la portée ---
-  const lab=document.createElement('div'); lab.className='reg-label'; lab.textContent='Je règle…'; corps.appendChild(lab);
+  const lab=document.createElement('div'); lab.className='reg-label'; lab.textContent='Je règle…'; colG.appendChild(lab);
   const sel=document.createElement('select'); sel.className='login-field'; sel.id='regPortee';
   const o0=document.createElement('option'); o0.value='global'; o0.textContent='Tous les calculs (général)'; sel.appendChild(o0);
   ORDRE_CATS.forEach(cat=>{
@@ -6068,27 +6083,27 @@ function rendreReglages(){
     if(err){ sel.value=porteeCourante; majStatutReglages(err); return; }
     porteeCourante=sel.value; rendreReglages();
   };
-  corps.appendChild(sel);
+  colG.appendChild(sel);
   // --- les 5 paramètres ---
   const cible=objetPortee(portee,false);
   const ou=portee==='global'?'':(portee.startsWith('cat:')?' (général)':' (niveau au-dessus)');
   PARAMS_REGLAGES.forEach(p=>{
-    const l=document.createElement('div'); l.className='reg-label'; l.textContent=p.label; corps.appendChild(l);
+    const l=document.createElement('div'); l.className='reg-label'; l.textContent=p.label; colG.appendChild(l);
     const inp=document.createElement('input'); inp.type='text'; inp.inputMode='decimal'; inp.className='login-field'; inp.style.marginBottom='4px';
     inp.dataset.cle=p.cle;
     const propre=cible[p.cle];
     if(portee==='global'){ inp.value=fmtReg(reglagesEdition.global[p.cle]); }
     else{ inp.value=propre!==undefined?fmtReg(propre):''; inp.placeholder='reprend : '+fmtReg(valeurParente(portee,p.cle))+ou; }
     inp.oninput=()=>{ const e=lireChampsReglages(); majStatutReglages(e); };
-    corps.appendChild(inp);
+    colG.appendChild(inp);
   });
   // --- temps de référence par palier (seulement pour une compétence) ---
   if(portee.startsWith('sub:')){
     const id=portee.slice(4);
-    const l=document.createElement('div'); l.className='reg-label'; l.textContent='Temps de référence par palier (secondes)'; corps.appendChild(l);
+    const l=document.createElement('div'); l.className='reg-label'; l.textContent='Temps de référence par palier (secondes)'; colD.appendChild(l);
     const aide=document.createElement('div'); aide.className='reg-aide';
     aide.textContent="Une réponse juste donnée en moins de ce temps rapporte les points « rapide ». Le temps calculé automatiquement est indiqué ; écris un nombre pour le remplacer, ou laisse vide pour le garder.";
-    corps.appendChild(aide);
+    colD.appendChild(aide);
     const t=reglagesEdition.temps[id]||{};
     const ajust=MoteurAdaptatif.resoudreReglage(id,'ajustementTempsSecondes',reglagesEdition);
     for(let pal=1;pal<=6;pal++){
@@ -6099,13 +6114,18 @@ function rendreReglages(){
       const inp=document.createElement('input'); inp.type='text'; inp.inputMode='numeric'; inp.className='login-field'; inp.dataset.palier=pal;
       inp.value=t[pal]!==undefined?String(t[pal]):''; inp.placeholder=String(calcule);
       inp.oninput=()=>{ const e=lireChampsReglages(); majStatutReglages(e); };
-      row.appendChild(p); row.appendChild(a); row.appendChild(inp); corps.appendChild(row);
+      row.appendChild(p); row.appendChild(a); row.appendChild(inp); colD.appendChild(row);
     }
   }
+  if(!portee.startsWith('sub:')){
+    const v=document.createElement('div'); v.className='reg-aide reg-vide';
+    v.textContent="Choisis un type de calcul précis dans « Je règle… » pour régler aussi son temps de référence par palier : il s'affichera ici.";
+    colD.appendChild(v);
+  }
   // --- statut + boutons ---
-  const st=document.createElement('div'); st.className='reg-statut'; st.id='regStatut'; corps.appendChild(st);
-  const b1=document.createElement('button'); b1.className='btn btn-primary'; b1.style.width='100%'; b1.textContent='💾 Enregistrer'; b1.onclick=enregistrerReglages; corps.appendChild(b1);
-  const b2=document.createElement('button'); b2.className='btn btn-secondary'; b2.style.cssText='width:100%;margin-top:10px;'; b2.textContent='↺ Remettre cette partie par défaut'; b2.onclick=remettreParDefautReglages; corps.appendChild(b2);
+  const st=document.createElement('div'); st.className='reg-statut'; st.id='regStatut'; pied.appendChild(st);
+  const b1=document.createElement('button'); b1.className='btn btn-primary'; b1.style.width='100%'; b1.textContent='💾 Enregistrer'; b1.onclick=enregistrerReglages; pied.appendChild(b1);
+  const b2=document.createElement('button'); b2.className='btn btn-secondary'; b2.style.cssText='width:100%;margin-top:10px;'; b2.textContent='↺ Remettre cette partie par défaut'; b2.onclick=remettreParDefautReglages; pied.appendChild(b2);
   majStatutReglages();
 }
 
