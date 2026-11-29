@@ -413,7 +413,8 @@ html.ens-pc #sEnsEval .ens-eval-entete > .app-title, html.ens-pc #sEnsReglages .
 .btn-save-haut .reg-disk { display:inline-block; filter:grayscale(1); opacity:0.4; transition:opacity .2s; }
 .btn-save-haut.reg-modif .reg-disk { filter:none; opacity:1; }
 .btn-save-haut.reg-modif { box-shadow:0 0 0 2px var(--accent2) inset; }
-html.ens-pc #sEnsCalculs .ens-ligne-haut { max-width:760px; }
+#sEnsCalculs .ens-ligne-haut { max-width:none; margin:0; }   /* Retour + Enregistrer tout à gauche de l'écran */
+html.ens-pc #sEnsCalculs { max-width:none; }
 .reg-titre-bloc { display:contents; }
 .reg-titre-bloc .progres-legende { max-width:520px; margin:2px auto 10px; }
 .reg-save-haut .reg-disk { display:inline-block; filter:grayscale(1); opacity:0.4; transition:opacity .2s; }
