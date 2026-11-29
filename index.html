@@ -386,7 +386,12 @@ body {
 /* ========== ESPACE ENSEIGNANT : menu, encadré, onglets ========== */
 .ens-entete { display:flex; align-items:center; justify-content:space-between; width:100%; max-width:480px; margin-top:40px; gap:10px; }
 .ens-entete .app-title { margin:0; text-align:left; }
-.ens-section { align-self:flex-start; text-align:left; margin:30px 0 14px; }
+.ens-section { text-align:center; width:100%; margin:30px 0 14px; }
+/* Menu enseignant (smartphone / tablette) : Déconnexion en haut à droite, titre centré dessous */
+#sEnsAdmin .ens-entete { flex-direction:column-reverse; align-items:center; gap:6px; margin-top:24px; }
+#sEnsAdmin .ens-entete > button { align-self:flex-end; }
+#sEnsAdmin .ens-entete .app-title { text-align:center; width:100%; }
+html.ens-pc #sEnsAdmin .ens-entete { flex-direction:row; align-items:center; gap:10px; margin-top:40px; }
 /* ---- Mise en page « ordinateur » (espace enseignant uniquement) : classe ens-pc sur <html> ---- */
 .ens-section.ens-titre-pc { display:none; }
 .ens-affichage { margin-top:18px; background:var(--card); border-radius:14px; padding:12px 14px; }
@@ -401,15 +406,23 @@ body {
 html.ens-pc #sEnsEval .ens-eval-entete, html.ens-pc #sEnsReglages .ens-eval-entete { display:flex; align-items:center; gap:10px 16px; width:100%; margin-top:6px; }
 html.ens-pc #sEnsEval .ens-eval-entete > div:first-child, html.ens-pc #sEnsReglages .ens-eval-entete > div:first-child { width:auto !important; margin:0 !important; flex-shrink:0; }
 html.ens-pc #sEnsEval .ens-eval-entete > .app-title, html.ens-pc #sEnsReglages .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
-.reg-vide { display:none; }
+.reg-save-haut { display:none; }
+.reg-indice { display:none; }
 html.ens-pc #sEnsReglages { max-width:1280px; padding-left:28px; padding-right:28px; }
 html.ens-pc #sEnsReglages div[style*="max-width"] { max-width:none !important; }
 html.ens-pc #sEnsReglages .login-box { max-width:1100px !important; }
-html.ens-pc #sEnsReglages #regCorps { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto 1fr; gap:0 44px; align-items:start; }
-html.ens-pc #sEnsReglages .reg-col-g { grid-column:1; grid-row:1; }
-html.ens-pc #sEnsReglages .reg-col-d { grid-column:2; grid-row:1 / span 3; }
-html.ens-pc #sEnsReglages .reg-pied { grid-column:1; grid-row:2; margin-top:14px; }
-html.ens-pc #sEnsReglages .reg-vide { display:block; margin-top:34px; font-size:0.85rem; }
+html.ens-pc #sEnsReglages #regCorps { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto auto 1fr; gap:0 44px; align-items:start; }
+html.ens-pc #sEnsReglages .reg-haut { grid-column:1 / -1; grid-row:1; }
+html.ens-pc #sEnsReglages .reg-col-g { grid-column:1; grid-row:2; }
+html.ens-pc #sEnsReglages .reg-col-d { grid-column:2; grid-row:2 / span 3; }
+html.ens-pc #sEnsReglages .reg-pied { grid-column:1; grid-row:3; margin-top:14px; }
+html.ens-pc #sEnsReglages .reg-pied .reg-statut, html.ens-pc #sEnsReglages .reg-save-bas { display:none; }
+html.ens-pc #sEnsReglages .reg-indice { display:inline; margin-left:10px; font-style:italic; font-weight:600; font-size:0.78rem; color:var(--muted); }
+html.ens-pc #sEnsReglages .ens-eval-entete { display:grid; grid-template-columns:1fr auto 1fr; }
+html.ens-pc #sEnsReglages .ens-eval-entete > div:first-child { justify-self:start; }
+html.ens-pc #sEnsReglages .reg-save-haut { display:flex; flex-direction:column; align-items:center; gap:2px; justify-self:end; padding:7px 16px; max-width:360px; }
+html.ens-pc #sEnsReglages .reg-save-haut span { font-weight:800; font-size:0.9rem; }
+html.ens-pc #sEnsReglages .reg-save-haut small { font-size:0.7rem; font-weight:700; line-height:1.2; text-align:center; }
 .fiche-cat-titre { font-weight:800; font-size:0.95rem; color:var(--clr); border-bottom:3px solid var(--clr); padding:0 2px 5px; margin-bottom:8px; }
 .fiche-cat { display:flex; flex-direction:column; gap:7px; }
 html.ens-pc #sEnsAdmin, html.ens-pc #sEnsClasse, html.ens-pc #sEnsEval, html.ens-pc #sEnsEleve, html.ens-pc #sEnsCalculs { max-width:1280px; padding-left:28px; padding-right:28px; }
@@ -420,7 +433,7 @@ html.ens-pc #sEnsAdmin .ens-entete { max-width:none; justify-content:flex-end; }
 html.ens-pc #sEnsAdmin .ens-titre-mobile { display:none; }
 html.ens-pc #sEnsAdmin .ens-section.ens-titre-pc { display:block; }
 html.ens-pc #sEnsAdmin .ens-colonnes { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:32px; align-items:start; }
-html.ens-pc #sEnsAdmin .ens-bloc .ens-section { margin-top:0; }
+html.ens-pc #sEnsAdmin .ens-bloc .ens-section { margin-top:0; text-align:center; align-self:auto; width:100%; }
 html.ens-pc #sEnsClasse .login-box { display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:0 36px; align-items:start; }
 html.ens-pc #sEnsClasse #listeEleves, html.ens-pc #sEnsClasse .admin-statut { grid-column:1; }
 html.ens-pc #sEnsClasse .login-box > div:last-child { grid-column:2; grid-row:1 / span 2; margin-top:0 !important; background:var(--card); border-radius:16px; padding:16px 18px; }
@@ -4227,6 +4240,7 @@ window.MoteurAdaptatif = {
     <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterReglages()">← Retour aux classes</button>
   </div>
   <div class="app-title" style="margin-top:18px;font-size:1.8rem;">⚙️ Réglages du logiciel</div>
+  <button class="btn btn-secondary reg-save-haut" id="regBtnHaut" style="visibility:hidden;" onclick="enregistrerReglages()"><span>💾 Enregistrer</span><small id="regStatutHaut"></small></button>
   </div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
     <div class="progres-legende">Ces réglages valent pour toutes tes classes. Un champ laissé vide reprend la valeur du niveau au-dessus : compétence → catégorie → général.</div>
@@ -5983,6 +5997,7 @@ async function chargerReglagesPourAffichage(){
 async function ouvrirReglages(){
   const corps=document.getElementById('regCorps');
   corps.innerHTML='<div class="progres-msg">⏳ Chargement…</div>';
+  const bh=document.getElementById('regBtnHaut'); if(bh) bh.style.visibility='hidden';
   nav('EnsReglages','fwd');
   try{
     reglagesEdition=await chargerReglagesEnseignant();
@@ -6052,11 +6067,12 @@ function lireChampsReglages(){
   }
   return null;
 }
+function setStatutReg(texte,couleur){   // le message s'affiche en bas (smartphone) et dans le bouton du haut (ordinateur)
+  ['regStatut','regStatutHaut'].forEach(id=>{ const e=document.getElementById(id); if(e){ e.style.color=couleur; e.textContent=texte; } });
+}
 function majStatutReglages(msg){
-  const el=document.getElementById('regStatut'); if(!el)return;
-  if(msg){ el.style.color='var(--accent1)'; el.textContent=msg; return; }
-  el.style.color=reglagesModifies()?'var(--accent2)':'var(--muted)';
-  el.textContent=reglagesModifies()?'● Modifications non enregistrées':'Tout est enregistré';
+  if(msg){ setStatutReg(msg,'var(--accent1)'); return; }
+  setStatutReg(reglagesModifies()?'● Modifications non enregistrées':'Tout est enregistré', reglagesModifies()?'var(--accent2)':'var(--muted)');
 }
 
 function rendreReglages(){
@@ -6065,10 +6081,17 @@ function rendreReglages(){
   const colG=document.createElement('div'); colG.className='reg-col-g';
   const colD=document.createElement('div'); colD.className='reg-col-d';
   const pied=document.createElement('div'); pied.className='reg-pied';
-  corps.appendChild(colG); corps.appendChild(colD); corps.appendChild(pied);
+  const haut=document.createElement('div'); haut.className='reg-haut';
+  corps.appendChild(haut); corps.appendChild(colG); corps.appendChild(colD); corps.appendChild(pied);
   const portee=porteeCourante;
   // --- choix de la portée ---
-  const lab=document.createElement('div'); lab.className='reg-label'; lab.textContent='Je règle…'; colG.appendChild(lab);
+  const lab=document.createElement('div'); lab.className='reg-label'; lab.textContent='Je règle…';
+  if(!portee.startsWith('sub:')){
+    const ind=document.createElement('span'); ind.className='reg-indice';
+    ind.textContent='Choisis un type de calcul précis dans « Je règle… » pour régler aussi son temps de référence par palier.';
+    lab.appendChild(ind);
+  }
+  haut.appendChild(lab);
   const sel=document.createElement('select'); sel.className='login-field'; sel.id='regPortee';
   const o0=document.createElement('option'); o0.value='global'; o0.textContent='Tous les calculs (général)'; sel.appendChild(o0);
   ORDRE_CATS.forEach(cat=>{
@@ -6083,19 +6106,20 @@ function rendreReglages(){
     if(err){ sel.value=porteeCourante; majStatutReglages(err); return; }
     porteeCourante=sel.value; rendreReglages();
   };
-  colG.appendChild(sel);
-  // --- les 5 paramètres ---
+  haut.appendChild(sel);
+  // --- les 5 paramètres (l'ajustement du temps va dans la colonne de droite) ---
   const cible=objetPortee(portee,false);
   const ou=portee==='global'?'':(portee.startsWith('cat:')?' (général)':' (niveau au-dessus)');
   PARAMS_REGLAGES.forEach(p=>{
-    const l=document.createElement('div'); l.className='reg-label'; l.textContent=p.label; colG.appendChild(l);
+    const colP=(p.cle==='ajustementTempsSecondes')?colD:colG;
+    const l=document.createElement('div'); l.className='reg-label'; l.textContent=p.label; colP.appendChild(l);
     const inp=document.createElement('input'); inp.type='text'; inp.inputMode='decimal'; inp.className='login-field'; inp.style.marginBottom='4px';
     inp.dataset.cle=p.cle;
     const propre=cible[p.cle];
     if(portee==='global'){ inp.value=fmtReg(reglagesEdition.global[p.cle]); }
     else{ inp.value=propre!==undefined?fmtReg(propre):''; inp.placeholder='reprend : '+fmtReg(valeurParente(portee,p.cle))+ou; }
     inp.oninput=()=>{ const e=lireChampsReglages(); majStatutReglages(e); };
-    colG.appendChild(inp);
+    colP.appendChild(inp);
   });
   // --- temps de référence par palier (seulement pour une compétence) ---
   if(portee.startsWith('sub:')){
@@ -6117,15 +6141,11 @@ function rendreReglages(){
       row.appendChild(p); row.appendChild(a); row.appendChild(inp); colD.appendChild(row);
     }
   }
-  if(!portee.startsWith('sub:')){
-    const v=document.createElement('div'); v.className='reg-aide reg-vide';
-    v.textContent="Choisis un type de calcul précis dans « Je règle… » pour régler aussi son temps de référence par palier : il s'affichera ici.";
-    colD.appendChild(v);
-  }
   // --- statut + boutons ---
   const st=document.createElement('div'); st.className='reg-statut'; st.id='regStatut'; pied.appendChild(st);
-  const b1=document.createElement('button'); b1.className='btn btn-primary'; b1.style.width='100%'; b1.textContent='💾 Enregistrer'; b1.onclick=enregistrerReglages; pied.appendChild(b1);
+  const b1=document.createElement('button'); b1.className='btn btn-primary reg-save-bas'; b1.style.width='100%'; b1.textContent='💾 Enregistrer'; b1.onclick=enregistrerReglages; pied.appendChild(b1);
   const b2=document.createElement('button'); b2.className='btn btn-secondary'; b2.style.cssText='width:100%;margin-top:10px;'; b2.textContent='↺ Remettre cette partie par défaut'; b2.onclick=remettreParDefautReglages; pied.appendChild(b2);
+  const bh=document.getElementById('regBtnHaut'); if(bh) bh.style.visibility='';
   majStatutReglages();
 }
 
@@ -6146,17 +6166,17 @@ async function enregistrerReglages(){
   if(err){ majStatutReglages(err); return; }
   const data=reglagesNettoyes(reglagesEdition);
   data.maj=new Date();
-  const el=document.getElementById('regStatut'); el.style.color='var(--muted)'; el.textContent='⏳ Enregistrement…';
+  setStatutReg('⏳ Enregistrement…','var(--muted)');
   try{
     const F=window.FirebaseApp;
     await F.setDoc(F.doc(F.db,'reglages',F.auth.currentUser.uid),data);
     reglagesInstantane=JSON.stringify(reglagesNettoyes(reglagesEdition));
     reglagesActifs=JSON.parse(reglagesInstantane); reglagesEnsCharges=true;
-    el.style.color='var(--accent3)'; el.textContent='✅ Réglages enregistrés';
+    setStatutReg('✅ Réglages enregistrés','var(--accent3)');
     await copierReglagesPourEleves();
   }catch(e){
     console.warn('Enregistrement des réglages impossible :',e);
-    el.style.color='var(--accent1)'; el.textContent="⚠️ Non enregistré (problème de connexion). Réessaie.";
+    setStatutReg("⚠️ Non enregistré (problème de connexion). Réessaie.",'var(--accent1)');
   }
 }
 
