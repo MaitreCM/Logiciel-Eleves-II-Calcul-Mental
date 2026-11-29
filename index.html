@@ -392,6 +392,14 @@ body {
 .ens-affichage { margin-top:18px; background:var(--card); border-radius:14px; padding:12px 14px; }
 .ens-choix { display:flex; align-items:center; gap:10px; font-weight:800; font-size:0.9rem; padding:6px 0; cursor:pointer; }
 .ens-choix input { width:20px; height:20px; accent-color:var(--accent3,#6bcb77); flex-shrink:0; }
+.ens-eval-entete { display:contents; }
+.eval-panel { border:2px solid var(--clr); border-radius:14px; background:var(--surface); overflow:hidden; }
+.eval-panel input[type=checkbox] { width:20px; height:20px; flex-shrink:0; accent-color:var(--accent3,#6bcb77); }
+.eval-panel .calc-tout { font-weight:800; background:var(--card); border-top:none; }
+.progres-onglet .calc-compte { font-size:0.68rem; font-weight:700; color:var(--muted); }
+html.ens-pc #sEnsEval .ens-eval-entete { display:flex; align-items:center; gap:10px 16px; width:100%; margin-top:6px; }
+html.ens-pc #sEnsEval .ens-eval-entete > div:first-child { width:auto !important; margin:0 !important; flex-shrink:0; }
+html.ens-pc #sEnsEval .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
 .fiche-cat-titre { font-weight:800; font-size:0.95rem; color:var(--clr); border-bottom:3px solid var(--clr); padding:0 2px 5px; margin-bottom:8px; }
 .fiche-cat { display:flex; flex-direction:column; gap:7px; }
 html.ens-pc #sEnsAdmin, html.ens-pc #sEnsClasse, html.ens-pc #sEnsEval, html.ens-pc #sEnsEleve, html.ens-pc #sEnsCalculs { max-width:1280px; padding-left:28px; padding-right:28px; }
@@ -4231,10 +4239,12 @@ window.MoteurAdaptatif = {
      ÉCRAN ENSEIGNANT : ÉVALUATION IMPRIMABLE (feuille de 30 calculs + correction)
 ===================================================== -->
 <div class="screen" id="sEnsEval">
+  <div class="ens-eval-entete">
   <div style="width:100%;max-width:520px;margin:0 auto;">
     <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="nav('EnsAdmin','back')">← Retour aux classes</button>
   </div>
   <div class="app-title" style="margin-top:18px;font-size:1.8rem;">📄 Évaluation / entraînement</div>
+  </div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
     <div class="eval-col-g">
     <div class="progres-legende">Crée une feuille de calculs tirés au hasard (avec la page de correction), à imprimer ou à enregistrer en PDF. Chaque clic sur « Créer » donne une nouvelle version.</div>
@@ -6304,6 +6314,7 @@ function ouvrirEvaluation(){
     for(let n=1;n<=6;n++){ const o=document.createElement('option'); o.value=n; o.textContent='⭐'.repeat(n); sel.appendChild(o); }
     sel.value=i===0?1:6;
   });
+  evalCatPC=null;
   rendreEvaluation();
   nav('EnsEval','fwd');
 }
@@ -6337,8 +6348,43 @@ function evalNiveauxChange(quel){
   const mn=document.getElementById('evalNivMin'), mx=document.getElementById('evalNivMax');
   if(+mn.value>+mx.value){ if(quel==='min') mx.value=mn.value; else mn.value=mx.value; }
 }
+// Mise en page ordinateur : 6 onglets (3 + 3) ; un seul type de calcul ouvert à la fois sous les onglets
+let evalCatPC=null;
+function rendreEvaluationPC(ok,corps){
+  corps.innerHTML='';
+  const tabs=document.createElement('div'); tabs.className='progres-onglets';
+  ORDRE_CATS.forEach(cat=>{
+    const b=document.createElement('button'); b.type='button';
+    b.className='progres-onglet'+(cat===evalCatPC?' selected':'');
+    b.style.setProperty('--clr',COULEURS_CAT[cat]);
+    b.innerHTML='<span class="po-icon">'+(CAT_ICONS[cat]||'')+'</span><span>'+CAT_NAMES[cat]+'</span><span class="calc-compte" data-catcompte="'+cat+'"></span>';
+    b.onclick=()=>{ evalCatPC=(evalCatPC===cat)?null:cat; rendreEvaluation(); };
+    tabs.appendChild(b);
+  });
+  corps.appendChild(tabs);
+  if(evalCatPC){
+    const cat=evalCatPC, ids=TYPES[cat].filter(t=>ok.has(t.id)).map(t=>t.id);
+    const panel=document.createElement('div'); panel.className='eval-panel'; panel.style.setProperty('--clr',COULEURS_CAT[cat]);
+    const tout=document.createElement('label'); tout.className='calc-ligne calc-tout';
+    const box=document.createElement('input'); box.type='checkbox'; box.dataset.catbox=cat; box.disabled=!ids.length;
+    box.onclick=()=>{ ids.forEach(id=>box.checked?evalSel.add(id):evalSel.delete(id)); majEvaluation(); };
+    const tt=document.createElement('span'); tt.textContent='Tout cocher';
+    tout.appendChild(box); tout.appendChild(tt); panel.appendChild(tout);
+    TYPES[cat].forEach(t=>{
+      const imp=ok.has(t.id);
+      const lab=document.createElement('label'); lab.className='calc-ligne'+(imp?'':' nonimprimable');
+      const cb=document.createElement('input'); cb.type='checkbox'; cb.dataset.calc=t.id; cb.disabled=!imp;
+      cb.onchange=()=>{ cb.checked?evalSel.add(t.id):evalSel.delete(t.id); majEvaluation(); };
+      const tx=document.createElement('span'); tx.textContent=t.name.replace(/\n/g,' ')+(imp?'':' (pas sur papier)');
+      lab.appendChild(cb); lab.appendChild(tx); panel.appendChild(lab);
+    });
+    corps.appendChild(panel);
+  }
+  majEvaluation();
+}
 function rendreEvaluation(){
   const ok=calculsImprimables(), corps=document.getElementById('evalListe');
+  if(document.documentElement.classList.contains('ens-pc')){ rendreEvaluationPC(ok,corps); return; }
   const ouverts=new Set([...corps.querySelectorAll('details[open]')].map(d=>d.dataset.cat));
   corps.innerHTML='';
   ORDRE_CATS.forEach(cat=>{
