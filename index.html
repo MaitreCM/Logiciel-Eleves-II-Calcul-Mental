@@ -5206,6 +5206,7 @@ function dessinerRecompensesEns() {
     if (pc) h += '</div>';
   });
   c.innerHTML = h;
+  recompMajDisque();
 }
 document.getElementById('recompCorps').addEventListener('input', () => { syncFormEns(); recompMajDisque(); });
 document.getElementById('recompCorps').addEventListener('change', () => { syncFormEns(); recompMajDisque(); });
@@ -5239,7 +5240,7 @@ let recompSnap='';
 function recompPhoto() { try { recompSnap = JSON.stringify(flatReg(regEns)); } catch (e) { recompSnap = ''; } recompMajDisque(); }
 function recompMajDisque() {
   const b = document.getElementById('recompBtnHaut'); if (!b) return;
-  let modif = false; try { modif = !!regEns && JSON.stringify(flatReg(regEns)) !== recompSnap; } catch (e) {}
+  let modif = false; try { modif = recompSnap !== '' && !!regEns && JSON.stringify(flatReg(regEns)) !== recompSnap; } catch (e) {}
   b.classList.toggle('reg-modif', modif);
 }
 function majEcranRecompenses() {
@@ -6346,7 +6347,14 @@ function listeCalculs(){
   return reglagesEdition.desactives;
 }
 function fixerListeCalculs(arr){
-  if(estPorteeClasse()) reglagesEdition.desactivesClasses[calcPortee]=arr; else reglagesEdition.desactives=arr;
+  if(estPorteeClasse()){
+    // Si la classe suivait le choix général au départ et qu'on retrouve exactement ce choix, on revient à l'état initial
+    // (la classe suit de nouveau le choix général) : plus de modification à enregistrer.
+    let initial=null; try{ initial=JSON.parse(reglagesInstantane).desactivesClasses[calcPortee]; }catch(e){}
+    const general=JSON.stringify([...new Set(reglagesEdition.desactives||[])].sort());
+    if(!Array.isArray(initial) && JSON.stringify([...new Set(arr)].sort())===general) delete reglagesEdition.desactivesClasses[calcPortee];
+    else reglagesEdition.desactivesClasses[calcPortee]=arr;
+  } else reglagesEdition.desactives=arr;
 }
 function calculCoche(id){ return !listeCalculs().includes(id); }
 function basculerCalculs(ids,coche){
