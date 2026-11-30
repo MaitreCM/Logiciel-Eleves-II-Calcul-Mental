@@ -420,9 +420,17 @@ html.ens-pc #sEnsRecomp .reg-titre-bloc .app-title { margin:0 !important; }
 html.ens-pc #sEnsRecomp #recompGlobalNote { background:none; padding:0; margin:4px 0 0 !important; max-width:none; font-size:0.85rem; }
 html.ens-pc #sEnsRecomp .login-box { max-width:none !important; width:100%; }
 html.ens-pc #sEnsRecomp #recompCorps > .rc-champ { max-width:380px; }
-html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px 28px; align-items:start; }
+html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:1.6fr 1.6fr 0.8fr 0.8fr; gap:20px 28px; align-items:start; }
+html.ens-pc #sEnsRecomp .login-box { margin-top:6px !important; }
+html.ens-pc #sEnsRecomp #recompStatut:empty { display:none; }
 .rc-sec > .rc-titre:first-child { margin-top:4px; }
-.rc-note { margin:14px 0 4px; font-size:0.85rem; font-weight:700; color:var(--muted); }
+.rc-note { margin:0 0 8px; font-size:0.85rem; font-weight:700; color:var(--muted); }
+.rc-groupe { background:var(--surface); border-radius:10px; padding:8px 10px; margin:8px 0; }
+.rc-gt { font-weight:800; font-size:0.8rem; margin-bottom:2px; }
+.rc-gl { font-size:0.85rem; font-weight:700; line-height:2.1; }
+.rc-gn { font-size:0.72rem; color:var(--muted); font-weight:600; line-height:1.3; }
+.rc-in { width:66px; padding:4px 6px; border-radius:8px; border:2px solid var(--card2); background:var(--card); color:var(--text); font-family:'Nunito',sans-serif; font-weight:700; }
+#sEnsRecomp .rc-stats { white-space:normal; }
 .recomp-actif-haut { display:none; }
 .boutique-item[data-rar="O"] .vig { box-shadow:0 0 0 3px #6bcb77; }
 .boutique-titre[data-rar="O"] { color:#6bcb77; }
@@ -431,7 +439,7 @@ html.ens-pc #sEnsRecomp .rc-actif-haut { margin:0; gap:10px; white-space:nowrap;
 html.ens-pc #sEnsRecomp .rc-actif-haut input { width:20px; height:20px; accent-color:var(--accent3,#6bcb77); }
 html.ens-pc #sEnsRecomp #recompGlobalNote { display:none !important; }
 html.ens-pc #sEnsRecomp .rar-tabs { display:flex; flex-wrap:wrap; gap:8px; }
-html.ens-pc #sEnsRecomp .rar-tabs .progres-onglet { width:auto; min-height:0; padding:4px 16px; font-size:0.78rem; }
+html.ens-pc #sEnsRecomp .rar-tabs .progres-onglet { width:auto; min-width:170px; min-height:0; padding:5px 26px; font-size:0.8rem; }
 html.ens-pc #sEnsRecomp .boutique-grille { grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); }
 .ens-ligne-haut { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:10px 12px; width:100%; max-width:520px; margin:0 auto; }
 .btn-save-haut { display:flex; align-items:center; gap:8px; padding:9px 16px; font-size:0.85rem; font-weight:800; white-space:nowrap; }
@@ -4887,11 +4895,11 @@ const SHOP_IMGS={
 // Jetons : seules les bonnes réponses comptent dans le plafond par jour. Les bonus (séance réussie 80 %/90 %,
 // étoile remplie, régularité de la semaine) sont HORS plafond. Stockage : recompenses/{uid} (élève) et recompensesReglages/{classeId} (enseignant).
 // ================================================================
-const RAR_NOM = { C: 'Commun', R: 'Rare', E: 'Épique', L: 'Légendaire' }, RAR_ORDRE = ['C', 'R', 'E', 'L'], RAR_COUL = { C: '#cd7f32', R: '#c0c0c0', E: '#ffd700', L: '#c77dff' };
+const RAR_NOM = { O: 'Offerts', C: 'Commun', R: 'Rare', E: 'Épique', L: 'Légendaire' }, RAR_ORDRE = ['C', 'R', 'E', 'L'], RAR_COUL = { C: '#cd7f32', R: '#c0c0c0', E: '#ffd700', L: '#c77dff' };
 const RECOMP_DEFAUT = { actif: true, coefPrix: 1, prix: { C: 60, R: 160, E: 450, L: 800 }, repJeton: 1, entrainementDiv: 2, entrT1: 40, entrDiv2: 4, entrT2: 40, entrDiv3: 8, plafondJour: 300,
   bonusSeance: 10, seuilSeance: 80, bonusSeance2: 20, seuilSeance2: 90, bonusSemaine: 40, joursSemaine: 3, bonusSemaine2: 80, joursSemaine2: 5, etoiles: [20, 40, 80, 140, 240, 500], rarete: {} };
 let regRecomp = null, etatRecomp = null, classeIdEleve = null, jetonsCredites = null, dernierGain = null;
-let regEns = null, statsEns = { owners: {}, visants: {} };
+let regEns = null, statsEns = { owners: {}, visants: {}, choisis: {} };
 
 function nb(v, def, min, max) { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; }
 function recompFusion(d) {
@@ -4906,15 +4914,20 @@ function recompFusion(d) {
   r.bonusSemaine2 = nb(d.bonusSemaine2, 80, 0, 5000); r.joursSemaine2 = nb(d.joursSemaine2, 5, 1, 7);
   r.etoiles = D.etoiles.map((v, i) => nb(d.etoiles && d.etoiles[i], v, 0, 5000));
   r.rarete = {};
-  if (d.rarete) Object.keys(d.rarete).forEach(b => { if (AV_CAT[b] && RAR_ORDRE.indexOf(d.rarete[b]) >= 0) r.rarete[b] = d.rarete[b]; });
+  if (d.rarete) Object.keys(d.rarete).forEach(b => { if (baseConnue(b) && RAR_ORDRE.indexOf(d.rarete[b]) >= 0) r.rarete[b] = d.rarete[b]; });
   return r;
 }
 function idBase(id) { return String(id).replace(/_[FG]$/, ''); }
-function rareteDe(base, reg) { reg = reg || regRecomp || RECOMP_DEFAUT; return (reg.rarete && reg.rarete[base]) || AV_CAT[base].r; }
+// Avatars « offerts » : donnés d'office à tous les élèves (images F1…F12, G1…G12). Par défaut rareté 'O' (gratuits) ;
+// l'enseignant peut les passer en commun / rare / épique / légendaire : ils deviennent alors des avatars à débloquer.
+const OFFERTS_IDS = Object.keys(AVATAR_IMGS);
+function defautRarete(base) { return AV_CAT[base] ? AV_CAT[base].r : 'O'; }
+function baseConnue(b) { return !!AV_CAT[b] || Object.prototype.hasOwnProperty.call(AVATAR_IMGS, b); }
+function rareteDe(base, reg) { reg = reg || regRecomp || RECOMP_DEFAUT; return (reg.rarete && reg.rarete[base]) || defautRarete(base); }
 function prixRarete(k, reg) { reg = reg || regRecomp || RECOMP_DEFAUT; return Math.max(5, Math.round(reg.prix[k] * reg.coefPrix / 5) * 5); }
 function prixDe(base, reg) { return prixRarete(rareteDe(base, reg), reg); }
 function imgAvatar(id) { return AVATAR_IMGS[id] || SHOP_IMGS[id] || ''; }
-function nomAvatar(id) { const b = AV_CAT[idBase(id)]; return b ? (b['n' + id.slice(-1)] || b.n) : ''; }
+function nomAvatar(id) { const b = AV_CAT[idBase(id)]; if (b) return b['n' + id.slice(-1)] || b.n; if (AVATAR_IMGS[id]) return (id.charAt(0) === 'F' ? 'Fille ' : 'Garçon ') + id.slice(1); return ''; }
 // Objectif de l'élève : avatar visé, avec le prix, le manque et l'avancement (null s'il n'y en a pas ou s'il est déjà acheté).
 function objectifInfo() {
   const e = etatRecomp; if (!regRecomp || !e || !e.objectif || !avatarValide(e.objectif) || e.avatars.indexOf(e.objectif) >= 0) return null;
@@ -5111,6 +5124,7 @@ function dessinerBoutique() {
   RAR_ORDRE.forEach(k => {
     const ids = [];
     Object.keys(AV_CAT).forEach(b => { if (rareteDe(b, reg) !== k) return; ['F', 'G'].forEach(g => { if (AV_CAT[b][g] && (genreEleve === 'I' || genreEleve === g)) ids.push(b + '_' + g); }); });
+    OFFERTS_IDS.forEach(id => { if (rareteDe(id, reg) === k && (genreEleve === 'I' || genreEleve === id.charAt(0))) ids.push(id); });   // avatars offerts passés en payants
     if (!ids.length) return;
     const t = document.createElement('div'); t.className = 'boutique-titre'; t.dataset.rar = k; t.textContent = RAR_NOM[k] + ' · ' + prixRarete(k, reg) + ' 🪙'; liste.appendChild(t);
     const g = document.createElement('div'); g.className = 'boutique-grille';
@@ -5170,7 +5184,7 @@ function syncFormEns() {
     plafondJour: g('rcPlafond'), bonusSeance: g('rcBS'), seuilSeance: g('rcSeuil'), bonusSemaine: g('rcBW'), joursSemaine: g('rcJW'), bonusSeance2: g('rcBS2'), seuilSeance2: g('rcSeuil2'), bonusSemaine2: g('rcBW2'), joursSemaine2: g('rcJW2'),
     etoiles: [1, 2, 3, 4, 5, 6].map(i => g('rcE' + i)), prix: { C: g('rcPC'), R: g('rcPR'), E: g('rcPE'), L: g('rcPL') }, rarete: regEns.rarete });
 }
-let recompRarOuverte = 'C';   // rareté affichée (Commun au départ)
+let recompRarOuverte = 'O';   // onglet affiché (Offerts au départ)
 function choisirOngletRarete(k) {
   recompRarOuverte = k;
   document.querySelectorAll('#recompCorps [data-rartab]').forEach(b => b.classList.toggle('selected', b.dataset.rartab === k));
@@ -5184,47 +5198,46 @@ function dessinerRecompensesEns() {
   const slot = document.getElementById('recompActifHaut'); if (slot) slot.innerHTML = pc ? actifHtml : '';
   let h = pc ? '' : actifHtml;
   if (pc && modeGlobal) h += '<div class="rc-note">Ces réglages s\'appliquent à <b>toutes tes classes</b>. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.</div>';
-  h += '<details class="rc-details"><summary>Réglages détaillés</summary><div class="rc-cols"><div class="rc-sec"><div class="rc-titre">Gains</div>'
-    + ch('rcRep', 'Jetons par bonne réponse', r.repJeton, 0, 50, 0.5)
-    + ch('rcPlafond', 'Plafond de jetons par jour (uniquement les jetons gagnés en répondant aux calculs ; les bonus sont en plus)', r.plafondJour, 0, 5000) + ch('rcBS', 'Bonus de séance réussie (hors plafond)', r.bonusSeance, 0, 500)
-    + ch('rcSeuil', '… à partir de (% de réussite)', r.seuilSeance, 1, 100)
-    + ch('rcBS2', 'Bonus de séance excellente (remplace le précédent)', r.bonusSeance2, 0, 500) + ch('rcSeuil2', '… à partir de (% de réussite)', r.seuilSeance2, 1, 100) + ch('rcBW', 'Bonus de régularité (par semaine, hors plafond)', r.bonusSemaine, 0, 5000)
-    + ch('rcJW', '… pour ce nombre de jours travaillés', r.joursSemaine, 1, 7)
-    + ch('rcBW2', 'Bonus de régularité renforcée (total de la semaine)', r.bonusSemaine2, 0, 5000) + ch('rcJW2', '… pour ce nombre de jours travaillés', r.joursSemaine2, 1, 7)
-    + '</div><div class="rc-sec"><div class="rc-titre">Entraînement (le gain diminue dans la journée, sans jamais s\'arrêter)</div>'
-    + ch('rcDiv', '1 jeton pour … bonnes réponses', r.entrainementDiv, 1, 100) + ch('rcT1', '… pendant les … premières bonnes réponses du jour', r.entrT1, 0, 10000)
-    + ch('rcDiv2', 'Ensuite, 1 jeton pour … bonnes réponses', r.entrDiv2, 1, 100) + ch('rcT2', '… pendant les … suivantes', r.entrT2, 0, 10000)
-    + ch('rcDiv3', 'Après, 1 jeton pour … bonnes réponses', r.entrDiv3, 1, 100)
-    + '</div><div class="rc-sec"><div class="rc-titre">Bonus quand une étoile est remplie (hors plafond)</div>' + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
+  const nin = (id, v, mn, mx, st) => '<input type="number" class="rc-in" id="' + id + '" value="' + v + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '">';
+  const gp = (titre, corps, note) => '<div class="rc-groupe"><div class="rc-gt">' + titre + '</div><div class="rc-gl">' + corps + '</div>' + (note ? '<div class="rc-gn">' + note + '</div>' : '') + '</div>';
+  h += '<details class="rc-details"><summary>Réglages détaillés</summary><div class="rc-cols">'
+    + '<div class="rc-sec"><div class="rc-titre">Gains</div>'
+    + gp('Bonne réponse', nin('rcRep', r.repJeton, 0, 50, 0.5) + ' jeton(s) par bonne réponse')
+    + gp('Plafond par jour', 'Maximum ' + nin('rcPlafond', r.plafondJour, 0, 5000) + ' jetons par jour', 'Ne compte que les jetons gagnés en répondant aux calculs : les bonus s\'ajoutent en plus.')
+    + gp('Séance réussie', nin('rcBS', r.bonusSeance, 0, 500) + ' jetons dès ' + nin('rcSeuil', r.seuilSeance, 1, 100) + ' % de réussite', 'Bonus hors plafond.')
+    + gp('Séance excellente', nin('rcBS2', r.bonusSeance2, 0, 500) + ' jetons dès ' + nin('rcSeuil2', r.seuilSeance2, 1, 100) + ' % de réussite', 'Remplace le bonus précédent. Hors plafond.')
+    + gp('Régularité (par semaine)', nin('rcBW', r.bonusSemaine, 0, 5000) + ' jetons pour ' + nin('rcJW', r.joursSemaine, 1, 7) + ' jours travaillés', 'Bonus hors plafond.')
+    + gp('Régularité renforcée', nin('rcBW2', r.bonusSemaine2, 0, 5000) + ' jetons au total pour ' + nin('rcJW2', r.joursSemaine2, 1, 7) + ' jours travaillés', 'Total de la semaine, hors plafond.')
+    + '</div><div class="rc-sec"><div class="rc-titre">Entraînement</div><div class="rc-gn" style="margin:0 0 4px;">Le gain diminue dans la journée, sans jamais s\'arrêter.</div>'
+    + gp('Au début de la journée', '1 jeton pour ' + nin('rcDiv', r.entrainementDiv, 1, 100) + ' bonnes réponses<br>pendant les ' + nin('rcT1', r.entrT1, 0, 10000) + ' premières bonnes réponses du jour')
+    + gp('Ensuite', '1 jeton pour ' + nin('rcDiv2', r.entrDiv2, 1, 100) + ' bonnes réponses<br>pendant les ' + nin('rcT2', r.entrT2, 0, 10000) + ' suivantes')
+    + gp('Après', '1 jeton pour ' + nin('rcDiv3', r.entrDiv3, 1, 100) + ' bonnes réponses', 'Sans limite.')
+    + '</div><div class="rc-sec"><div class="rc-titre">Bonus quand une étoile est remplie</div><div class="rc-gn" style="margin:0 0 4px;">Hors plafond.</div>'
+    + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
     + '</div><div class="rc-sec"><div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('')
     + '</div></div><button class="btn btn-secondary" style="margin-top:10px;width:100%;" onclick="recompDefauts()">Valeurs par défaut</button></details>';
-  h += '<div class="rc-titre" style="margin-top:18px;">Classement des avatars</div><div style="font-size:0.78rem;color:var(--muted);">Touche un avatar pour changer sa rareté. 👥 = élèves qui l\'ont, 🎯 = élèves qui le visent.</div>';
-  if (pc) {
-    const nbAv = k => Object.keys(AV_CAT).filter(b => rareteDe(b, r) === k).reduce((n, b) => n + ['F', 'G'].filter(g => AV_CAT[b][g]).length, 0);
-    h += '<div class="progres-onglets eval-tabs rar-tabs">' + RAR_ORDRE.concat(['O']).map(k => '<button type="button" class="progres-onglet' + (k === recompRarOuverte ? ' selected' : '') + '" style="--clr:' + (k === 'O' ? '#6bcb77' : RAR_COUL[k]) + '" data-rartab="' + k + '" onclick="choisirOngletRarete(\'' + k + '\')"><span>' + (k === 'O' ? 'Offerts (' + Object.keys(AVATAR_IMGS).length : RAR_NOM[k] + ' (' + nbAv(k)) + ')</span></button>').join('') + '</div>';
-  }
-  RAR_ORDRE.forEach(k => {
-    if (pc) h += '<div class="rar-panel" data-rarpanel="' + k + '"' + (k === recompRarOuverte ? '' : ' hidden') + '>';
-    const bases = Object.keys(AV_CAT).filter(b => rareteDe(b, r) === k);
-    // une vignette par image : version fille ET version garçon (la rareté est commune aux deux)
+  h += '<div class="rc-titre" style="margin-top:18px;">Classement des avatars</div><div style="font-size:0.78rem;color:var(--muted);">Touche un avatar pour changer sa rareté. 👥 = élèves qui l\'ont débloqué, 🎯 = élèves qui le visent, 🙋 = élèves qui l\'ont comme avatar.</div>';
+  const idsDe = k => {   // images d'une rareté : boutique (versions fille et garçon) + avatars offerts reclassés
     const ids = [];
-    bases.forEach(b => { ['F', 'G'].forEach(g => { if (AV_CAT[b][g]) ids.push(b + '_' + g); }); });
-    h += '<div class="boutique-titre" data-rar="' + k + '">' + RAR_NOM[k] + ' (' + ids.length + ') · ' + prixRarete(k, r) + ' 🪙</div><div class="boutique-grille">';
+    Object.keys(AV_CAT).forEach(b => { if (rareteDe(b, r) === k) ['F', 'G'].forEach(g => { if (AV_CAT[b][g]) ids.push(b + '_' + g); }); });
+    OFFERTS_IDS.forEach(id => { if (rareteDe(id, r) === k) ids.push(id); });
+    return ids;
+  };
+  const ORDRE_ONGLETS = ['O'].concat(RAR_ORDRE), COUL = { O: '#6bcb77', C: RAR_COUL.C, R: RAR_COUL.R, E: RAR_COUL.E, L: RAR_COUL.L };
+  const ch2 = statsEns.choisis || {};
+  if (pc) h += '<div class="progres-onglets eval-tabs rar-tabs">' + ORDRE_ONGLETS.map(k => '<button type="button" class="progres-onglet' + (k === recompRarOuverte ? ' selected' : '') + '" style="--clr:' + COUL[k] + '" data-rartab="' + k + '" onclick="choisirOngletRarete(\'' + k + '\')"><span>' + RAR_NOM[k] + ' (' + idsDe(k).length + ')</span></button>').join('') + '</div>';
+  ORDRE_ONGLETS.forEach(k => {
+    const ids = idsDe(k);
+    if (pc) h += '<div class="rar-panel" data-rarpanel="' + k + '"' + (k === recompRarOuverte ? '' : ' hidden') + '>';
+    h += '<div class="boutique-titre" data-rar="' + k + '">' + RAR_NOM[k] + ' (' + ids.length + ') · ' + (k === 'O' ? 'donnés d\'office, gratuits' : prixRarete(k, r) + ' 🪙') + '</div><div class="boutique-grille">';
     ids.forEach(id => {
       const b = idBase(id);
-      h += '<button class="boutique-item" data-rar="' + k + '" onclick="choisirRareteEns(\'' + id + '\')"><span class="vig"><img src="' + imgAvatar(id) + '" alt=""></span><span>' + nomAvatar(id) + '</span><span class="rc-stats">👥 ' + (statsEns.owners[b] || 0) + ' · 🎯 ' + (statsEns.visants[b] || 0) + '</span></button>';
+      const stats = (k === 'O' ? '' : '👥 ' + (statsEns.owners[b] || 0) + ' · 🎯 ' + (statsEns.visants[b] || 0) + ' · ') + '🙋 ' + (ch2[b] || 0);
+      h += '<button class="boutique-item" data-rar="' + k + '" onclick="choisirRareteEns(\'' + id + '\')"><span class="vig"><img src="' + imgAvatar(id) + '" alt=""></span><span>' + nomAvatar(id) + '</span><span class="rc-stats">' + stats + '</span></button>';
     });
     h += '</div>';
     if (pc) h += '</div>';
   });
-  // Avatars « offerts » : donnés d'office à tous les élèves (pas à acheter, pas de rareté)
-  const htmlOfferts = () => {
-    const ids = Object.keys(AVATAR_IMGS);
-    let o = '<div class="boutique-titre" data-rar="O">Offerts (' + ids.length + ') · donnés d\'office, gratuits</div><div class="boutique-grille">';
-    ids.forEach(id => { o += '<div class="boutique-item" data-rar="O" style="cursor:default;"><span class="vig"><img src="' + AVATAR_IMGS[id] + '" alt=""></span><span>' + (id.charAt(0) === 'F' ? 'Fille ' : 'Garçon ') + id.slice(1) + '</span></div>'; });
-    return o + '</div>';
-  };
-  h += pc ? '<div class="rar-panel" data-rarpanel="O"' + (recompRarOuverte === 'O' ? '' : ' hidden') + '>' + htmlOfferts() + '</div>' : htmlOfferts();
   c.innerHTML = h;
   recompMajDisque();
 }
@@ -5234,10 +5247,12 @@ document.getElementById('recompCorps').addEventListener('change', () => { syncFo
 function recompDefauts() { regEns = recompFusion({ rarete: regEns.rarete }); dessinerRecompensesEns(); recompMajDisque(); }
 function choisirRareteEns(id) {
   syncFormEns();
-  const base = idBase(id);
-  const act = rareteDe(base, regEns);
-  afficherDialogue({ icone: '🎁', titre: nomAvatar(id), texte: 'Rareté actuelle : <b>' + RAR_NOM[act] + '</b><br><span style="font-size:0.8rem;">Elle s\'applique aux deux versions (fille et garçon).</span>',
-    boutons: RAR_ORDRE.map(k => ({ label: RAR_NOM[k], primaire: k === act, action: f => { f(); if (k === AV_CAT[base].r) delete regEns.rarete[base]; else regEns.rarete[base] = k; dessinerRecompensesEns(); } })).concat([{ label: 'Annuler', action: f => f() }]) });
+  const base = idBase(id), act = rareteDe(base, regEns), defaut = defautRarete(base), offert = defaut === 'O';
+  const choix = (offert ? ['O'] : []).concat(RAR_ORDRE);
+  afficherDialogue({ icone: '🎁', titre: nomAvatar(id), texte: 'Rareté actuelle : <b>' + RAR_NOM[act] + '</b><br><span style="font-size:0.8rem;">' + (offert
+      ? 'Un avatar offert est gratuit pour tous les élèves. En le passant en commun, rare, épique ou légendaire, il faudra le débloquer avec des jetons.'
+      : 'Elle s\'applique aux deux versions (fille et garçon).') + '</span>',
+    boutons: choix.map(k => ({ label: RAR_NOM[k], primaire: k === act, action: f => { f(); if (k === defaut) delete regEns.rarete[base]; else regEns.rarete[base] = k; dessinerRecompensesEns(); } })).concat([{ label: 'Annuler', action: f => f() }]) });
 }
 // ---------- Enseignant : réglages « toutes les classes » ----------
 let modeGlobal = false, baseGlobale = null;
@@ -5247,13 +5262,14 @@ function flatReg(r) { // tous les réglages à plat, pour repérer ceux que l'en
   const f = {}; CLES_REG.forEach(k => { f[k] = r[k]; });
   RAR_ORDRE.forEach(k => { f['prix.' + k] = r.prix[k]; }); r.etoiles.forEach((v, i) => { f['etoiles.' + i] = v; });
   Object.keys(AV_CAT).forEach(b => { f['rarete.' + b] = rareteDe(b, r); });
+  OFFERTS_IDS.forEach(b => { f['rarete.' + b] = rareteDe(b, r); });
   return f;
 }
 function appliquerDiff(reg, diff, nouv) {
   diff.forEach(k => {
     if (k.indexOf('prix.') === 0) reg.prix[k.slice(5)] = nouv[k];
     else if (k.indexOf('etoiles.') === 0) reg.etoiles[+k.slice(8)] = nouv[k];
-    else if (k.indexOf('rarete.') === 0) { const b = k.slice(7); if (nouv[k] === AV_CAT[b].r) delete reg.rarete[b]; else reg.rarete[b] = nouv[k]; }
+    else if (k.indexOf('rarete.') === 0) { const b = k.slice(7); if (nouv[k] === defautRarete(b)) delete reg.rarete[b]; else reg.rarete[b] = nouv[k]; }
     else reg[k] = nouv[k];
   });
 }
@@ -5279,6 +5295,10 @@ function retourRecompenses() {
   nav(dest);
 }
 async function compterEleveRecomp(uid) {
+  try {   // avatar actuellement choisi par l'élève
+    const pr = await window.FirebaseApp.getDoc(window.FirebaseApp.doc(window.FirebaseApp.db, 'profilsEleves', uid));
+    if (pr.exists() && typeof pr.data().avatar === 'string') { const b = idBase(pr.data().avatar); statsEns.choisis[b] = (statsEns.choisis[b] || 0) + 1; }
+  } catch (e) { /* ignoré */ }
   try {
     const sn = await window.FirebaseApp.getDoc(window.FirebaseApp.doc(window.FirebaseApp.db, 'recompenses', uid)); if (!sn.exists()) return;
     const d = sn.data(), vus = {}; (d.avatars || []).forEach(id => { vus[idBase(id)] = 1; });
@@ -5289,7 +5309,7 @@ async function compterEleveRecomp(uid) {
 async function ouvrirRecompensesGlobales() {
   const F = window.FirebaseApp, uid = F.auth.currentUser.uid;
   modeGlobal = true; majEcranRecompenses();
-  regEns = recompFusion({}); baseGlobale = flatReg(regEns); statsEns = { owners: {}, visants: {} };
+  regEns = recompFusion({}); baseGlobale = flatReg(regEns); statsEns = { owners: {}, visants: {}, choisis: {} };
   document.getElementById('recompStatut').textContent = ''; recompSnap = '';
   nav('EnsRecomp'); dessinerRecompensesEns();
   try { const s = await F.getDoc(F.doc(F.db, 'recompensesGlobales', uid)); if (s.exists()) { regEns = recompFusion(s.data()); baseGlobale = flatReg(regEns); } } catch (e) { console.warn(e); }
@@ -5343,7 +5363,7 @@ async function ouvrirRecompensesClasse() {
   if (!classeOuverte) return;
   const F = window.FirebaseApp, cid = classeOuverte.id;
   modeGlobal = false; majEcranRecompenses();
-  regEns = recompFusion({}); statsEns = { owners: {}, visants: {} };
+  regEns = recompFusion({}); statsEns = { owners: {}, visants: {}, choisis: {} };
   document.getElementById('recompStatut').textContent = ''; recompSnap = '';
   nav('EnsRecomp'); dessinerRecompensesEns();
   try {
@@ -5354,6 +5374,10 @@ async function ouvrirRecompensesClasse() {
   try {
     const eleves = await F.listerEleves(cid);
     await Promise.all(eleves.map(async el => {
+      try {   // avatar actuellement choisi par l'élève
+        const pr = await F.getDoc(F.doc(F.db, 'profilsEleves', el.uid || el.id));
+        if (pr.exists() && typeof pr.data().avatar === 'string') { const b = idBase(pr.data().avatar); statsEns.choisis[b] = (statsEns.choisis[b] || 0) + 1; }
+      } catch (e) { /* ignoré */ }
       try {
         const sn = await F.getDoc(F.doc(F.db, 'recompenses', el.uid || el.id)); if (!sn.exists()) return;
         const d = sn.data(), vus = {};
@@ -5505,7 +5529,7 @@ function appliquerAvatar(el,id){
   if(!el) return;
   if(avatarValide(id)){
     el.innerHTML='<img src="'+imgAvatar(id)+'" alt="Avatar">';
-    if(SHOP_IMGS[id]) el.dataset.rar=rareteDe(idBase(id)); else delete el.dataset.rar;
+    if(SHOP_IMGS[id]) el.dataset.rar=rareteDe(idBase(id)); else if(AVATAR_IMGS[id]&&rareteDe(id)!=='O') el.dataset.rar=rareteDe(id); else delete el.dataset.rar;
   } else { el.textContent='🙂'; delete el.dataset.rar; }
 }
 function majAvatarAccueil(){ document.querySelectorAll('.avatar-btn .avatar-rond').forEach(el=>appliquerAvatar(el,avatarActuel)); appliquerAvatar(document.getElementById('avatarMenuGrand'),avatarActuel); majPrenomAffiche(); majBoutiqueMenu(); }
@@ -5528,7 +5552,9 @@ function majPrenomAffiche(){
 function dessinerChoixAvatar(){
   const liste=document.getElementById('avatarListe');
   liste.innerHTML='';
-  const ids=Object.keys(AVATAR_IMGS);
+  // gratuits : les avatars offerts (sauf ceux que l'enseignant a passés en payants, à moins qu'ils soient déjà débloqués ou portés par l'élève)
+  const debloques=(etatRecomp&&etatRecomp.avatars)||[];
+  const ids=Object.keys(AVATAR_IMGS).filter(id=>rareteDe(id)==='O'||(id===avatarActuel&&debloques.indexOf(id)<0));
   const groupes=[['F','Filles'],['G','Garçons']].filter(([p])=>genreEleve==='I'||genreEleve===p).map(([p,t])=>[t,ids.filter(k=>k.charAt(0)===p)]).filter(g=>g[1].length);
   if(etatRecomp&&etatRecomp.avatars.length) groupes.push(['Débloqués avec tes jetons',etatRecomp.avatars.filter(avatarValide)]);
   groupes.forEach(([titre,groupe])=>{
