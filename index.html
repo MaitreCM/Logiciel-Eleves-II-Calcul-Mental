@@ -420,10 +420,18 @@ html.ens-pc #sEnsRecomp .reg-titre-bloc .app-title { margin:0 !important; }
 html.ens-pc #sEnsRecomp #recompGlobalNote { background:none; padding:0; margin:4px 0 0 !important; max-width:none; font-size:0.85rem; }
 html.ens-pc #sEnsRecomp .login-box { max-width:none !important; width:100%; }
 html.ens-pc #sEnsRecomp #recompCorps > .rc-champ { max-width:380px; }
-html.ens-pc #sEnsRecomp .rc-cols { column-count:3; column-gap:36px; }
-html.ens-pc #sEnsRecomp .rc-cols .rc-champ { break-inside:avoid; }
-html.ens-pc #sEnsRecomp .rc-cols .rc-titre { break-after:avoid; }
-html.ens-pc #sEnsRecomp .rc-cols > .rc-titre:first-child { margin-top:4px; }
+html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px 28px; align-items:start; }
+.rc-sec > .rc-titre:first-child { margin-top:4px; }
+.rc-note { margin:14px 0 4px; font-size:0.85rem; font-weight:700; color:var(--muted); }
+.recomp-actif-haut { display:none; }
+.boutique-item[data-rar="O"] .vig { box-shadow:0 0 0 3px #6bcb77; }
+.boutique-titre[data-rar="O"] { color:#6bcb77; }
+html.ens-pc #sEnsRecomp .recomp-actif-haut { display:block; flex-shrink:0; }
+html.ens-pc #sEnsRecomp .rc-actif-haut { margin:0; gap:10px; white-space:nowrap; background:var(--card2); padding:8px 14px; border-radius:12px; }
+html.ens-pc #sEnsRecomp .rc-actif-haut input { width:20px; height:20px; accent-color:var(--accent3,#6bcb77); }
+html.ens-pc #sEnsRecomp #recompGlobalNote { display:none !important; }
+html.ens-pc #sEnsRecomp .rar-tabs { display:flex; flex-wrap:wrap; gap:8px; }
+html.ens-pc #sEnsRecomp .rar-tabs .progres-onglet { width:auto; min-height:0; padding:4px 16px; font-size:0.78rem; }
 html.ens-pc #sEnsRecomp .boutique-grille { grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); }
 .ens-ligne-haut { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:10px 12px; width:100%; max-width:520px; margin:0 auto; }
 .btn-save-haut { display:flex; align-items:center; gap:8px; padding:9px 16px; font-size:0.85rem; font-weight:800; white-space:nowrap; }
@@ -4478,6 +4486,7 @@ window.MoteurAdaptatif = {
       <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" id="recompRetour" onclick="retourRecompenses()">← Retour à la classe</button>
       <button class="btn btn-secondary btn-save-haut" id="recompBtnHaut" onclick="enregistrerRecompensesEns()"><span><span class="reg-disk">💾</span> Enregistrer</span></button>
     </div>
+    <div id="recompActifHaut" class="recomp-actif-haut"></div>
     <div class="reg-titre-bloc">
       <div class="app-title" style="margin-top:18px;font-size:1.8rem;" id="recompTitreEcran">🎁 Récompenses</div>
       <div id="recompGlobalNote" style="display:none;background:var(--card2);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.82rem;font-weight:700;">Ces réglages s'appliquent à <b>toutes tes classes</b>. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.</div>
@@ -5171,25 +5180,28 @@ function dessinerRecompensesEns() {
   const r = regEns, c = document.getElementById('recompCorps'); if (!r || !c) return;
   const pc = document.documentElement.classList.contains('ens-pc');
   const ch = (id, l, v, mn, mx, st) => '<label class="rc-champ"><span>' + l + '</span><input type="number" id="' + id + '" value="' + v + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '"></label>';
-  let h = '<label class="rc-champ"><span>Récompenses activées</span><input type="checkbox" id="rcActif" ' + (r.actif ? 'checked' : '') + '></label>';
-  h += '<details class="rc-details"><summary>Réglages détaillés</summary><div class="rc-cols"><div class="rc-titre">Gains</div>'
+  const actifHtml = '<label class="rc-champ rc-actif-haut"><span>Récompenses activées</span><input type="checkbox" id="rcActif" ' + (r.actif ? 'checked' : '') + '></label>';
+  const slot = document.getElementById('recompActifHaut'); if (slot) slot.innerHTML = pc ? actifHtml : '';
+  let h = pc ? '' : actifHtml;
+  if (pc && modeGlobal) h += '<div class="rc-note">Ces réglages s\'appliquent à <b>toutes tes classes</b>. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.</div>';
+  h += '<details class="rc-details"><summary>Réglages détaillés</summary><div class="rc-cols"><div class="rc-sec"><div class="rc-titre">Gains</div>'
     + ch('rcRep', 'Jetons par bonne réponse', r.repJeton, 0, 50, 0.5)
     + ch('rcPlafond', 'Plafond de jetons par jour (uniquement les jetons gagnés en répondant aux calculs ; les bonus sont en plus)', r.plafondJour, 0, 5000) + ch('rcBS', 'Bonus de séance réussie (hors plafond)', r.bonusSeance, 0, 500)
     + ch('rcSeuil', '… à partir de (% de réussite)', r.seuilSeance, 1, 100)
     + ch('rcBS2', 'Bonus de séance excellente (remplace le précédent)', r.bonusSeance2, 0, 500) + ch('rcSeuil2', '… à partir de (% de réussite)', r.seuilSeance2, 1, 100) + ch('rcBW', 'Bonus de régularité (par semaine, hors plafond)', r.bonusSemaine, 0, 5000)
     + ch('rcJW', '… pour ce nombre de jours travaillés', r.joursSemaine, 1, 7)
     + ch('rcBW2', 'Bonus de régularité renforcée (total de la semaine)', r.bonusSemaine2, 0, 5000) + ch('rcJW2', '… pour ce nombre de jours travaillés', r.joursSemaine2, 1, 7)
-    + '<div class="rc-titre">Entraînement (le gain diminue dans la journée, sans jamais s\'arrêter)</div>'
+    + '</div><div class="rc-sec"><div class="rc-titre">Entraînement (le gain diminue dans la journée, sans jamais s\'arrêter)</div>'
     + ch('rcDiv', '1 jeton pour … bonnes réponses', r.entrainementDiv, 1, 100) + ch('rcT1', '… pendant les … premières bonnes réponses du jour', r.entrT1, 0, 10000)
     + ch('rcDiv2', 'Ensuite, 1 jeton pour … bonnes réponses', r.entrDiv2, 1, 100) + ch('rcT2', '… pendant les … suivantes', r.entrT2, 0, 10000)
     + ch('rcDiv3', 'Après, 1 jeton pour … bonnes réponses', r.entrDiv3, 1, 100)
-    + '<div class="rc-titre">Bonus quand une étoile est remplie (hors plafond)</div>' + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
-    + '<div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('')
-    + '</div><button class="btn btn-secondary" style="margin-top:10px;width:100%;" onclick="recompDefauts()">Valeurs par défaut</button></details>';
+    + '</div><div class="rc-sec"><div class="rc-titre">Bonus quand une étoile est remplie (hors plafond)</div>' + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
+    + '</div><div class="rc-sec"><div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('')
+    + '</div></div><button class="btn btn-secondary" style="margin-top:10px;width:100%;" onclick="recompDefauts()">Valeurs par défaut</button></details>';
   h += '<div class="rc-titre" style="margin-top:18px;">Classement des avatars</div><div style="font-size:0.78rem;color:var(--muted);">Touche un avatar pour changer sa rareté. 👥 = élèves qui l\'ont, 🎯 = élèves qui le visent.</div>';
   if (pc) {
     const nbAv = k => Object.keys(AV_CAT).filter(b => rareteDe(b, r) === k).reduce((n, b) => n + ['F', 'G'].filter(g => AV_CAT[b][g]).length, 0);
-    h += '<div class="progres-onglets eval-tabs rar-tabs">' + RAR_ORDRE.map(k => '<button type="button" class="progres-onglet' + (k === recompRarOuverte ? ' selected' : '') + '" style="--clr:' + RAR_COUL[k] + '" data-rartab="' + k + '" onclick="choisirOngletRarete(\'' + k + '\')"><span>' + RAR_NOM[k] + ' (' + nbAv(k) + ')</span></button>').join('') + '</div>';
+    h += '<div class="progres-onglets eval-tabs rar-tabs">' + RAR_ORDRE.concat(['O']).map(k => '<button type="button" class="progres-onglet' + (k === recompRarOuverte ? ' selected' : '') + '" style="--clr:' + (k === 'O' ? '#6bcb77' : RAR_COUL[k]) + '" data-rartab="' + k + '" onclick="choisirOngletRarete(\'' + k + '\')"><span>' + (k === 'O' ? 'Offerts (' + Object.keys(AVATAR_IMGS).length : RAR_NOM[k] + ' (' + nbAv(k)) + ')</span></button>').join('') + '</div>';
   }
   RAR_ORDRE.forEach(k => {
     if (pc) h += '<div class="rar-panel" data-rarpanel="' + k + '"' + (k === recompRarOuverte ? '' : ' hidden') + '>';
@@ -5205,10 +5217,19 @@ function dessinerRecompensesEns() {
     h += '</div>';
     if (pc) h += '</div>';
   });
+  // Avatars « offerts » : donnés d'office à tous les élèves (pas à acheter, pas de rareté)
+  const htmlOfferts = () => {
+    const ids = Object.keys(AVATAR_IMGS);
+    let o = '<div class="boutique-titre" data-rar="O">Offerts (' + ids.length + ') · donnés d\'office, gratuits</div><div class="boutique-grille">';
+    ids.forEach(id => { o += '<div class="boutique-item" data-rar="O" style="cursor:default;"><span class="vig"><img src="' + AVATAR_IMGS[id] + '" alt=""></span><span>' + (id.charAt(0) === 'F' ? 'Fille ' : 'Garçon ') + id.slice(1) + '</span></div>'; });
+    return o + '</div>';
+  };
+  h += pc ? '<div class="rar-panel" data-rarpanel="O"' + (recompRarOuverte === 'O' ? '' : ' hidden') + '>' + htmlOfferts() + '</div>' : htmlOfferts();
   c.innerHTML = h;
   recompMajDisque();
 }
 document.getElementById('recompCorps').addEventListener('input', () => { syncFormEns(); recompMajDisque(); });
+document.getElementById('recompActifHaut').addEventListener('change', () => { syncFormEns(); recompMajDisque(); });
 document.getElementById('recompCorps').addEventListener('change', () => { syncFormEns(); recompMajDisque(); });
 function recompDefauts() { regEns = recompFusion({ rarete: regEns.rarete }); dessinerRecompensesEns(); recompMajDisque(); }
 function choisirRareteEns(id) {
