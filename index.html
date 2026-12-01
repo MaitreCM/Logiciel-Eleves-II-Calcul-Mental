@@ -420,16 +420,19 @@ html.ens-pc #sEnsRecomp .reg-titre-bloc .app-title { margin:0 !important; }
 html.ens-pc #sEnsRecomp #recompGlobalNote { background:none; padding:0; margin:4px 0 0 !important; max-width:none; font-size:0.85rem; }
 html.ens-pc #sEnsRecomp .login-box { max-width:none !important; width:100%; }
 html.ens-pc #sEnsRecomp #recompCorps > .rc-champ { max-width:380px; }
-html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:1.6fr 1.6fr 0.8fr 0.8fr; gap:20px 28px; align-items:start; }
+html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:1.55fr 0.85fr 1.4fr; gap:20px 30px; align-items:start; }
 html.ens-pc #sEnsRecomp .login-box { margin-top:6px !important; }
 html.ens-pc #sEnsRecomp #recompStatut:empty { display:none; }
 .rc-sec > .rc-titre:first-child { margin-top:4px; }
 .rc-note { margin:0 0 8px; font-size:0.85rem; font-weight:700; color:var(--muted); }
-.rc-groupe { background:var(--surface); border-radius:10px; padding:8px 10px; margin:8px 0; }
-.rc-gt { font-weight:800; font-size:0.8rem; margin-bottom:2px; }
-.rc-gl { font-size:0.85rem; font-weight:700; line-height:2.1; }
+.rc-groupe { background:var(--surface); border-radius:10px; padding:6px 10px; margin:7px 0; }
+.rc-ligne { display:flex; align-items:center; flex-wrap:wrap; gap:2px 10px; }
+.rc-gt { font-weight:800; font-size:0.8rem; min-width:128px; }
+.rc-gl { font-size:0.85rem; font-weight:700; line-height:2; }
 .rc-gn { font-size:0.72rem; color:var(--muted); font-weight:600; line-height:1.3; }
-.rc-in { width:66px; padding:4px 6px; border-radius:8px; border:2px solid var(--card2); background:var(--card); color:var(--text); font-family:'Nunito',sans-serif; font-weight:700; }
+.rc-in { width:46px; padding:3px 4px; text-align:center; border-radius:8px; border:2px solid var(--card2); background:var(--card); color:var(--text); font-family:'Nunito',sans-serif; font-weight:700; -moz-appearance:textfield; appearance:textfield; }
+.rc-in.l3 { width:58px; }
+.rc-in::-webkit-outer-spin-button, .rc-in::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
 #sEnsRecomp .rc-stats { white-space:normal; }
 .recomp-actif-haut { display:none; }
 .boutique-item[data-rar="O"] .vig { box-shadow:0 0 0 3px #6bcb77; }
@@ -5198,23 +5201,24 @@ function dessinerRecompensesEns() {
   const slot = document.getElementById('recompActifHaut'); if (slot) slot.innerHTML = pc ? actifHtml : '';
   let h = pc ? '' : actifHtml;
   if (pc && modeGlobal) h += '<div class="rc-note">Ces réglages s\'appliquent à <b>toutes tes classes</b>. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.</div>';
-  const nin = (id, v, mn, mx, st) => '<input type="number" class="rc-in" id="' + id + '" value="' + v + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '">';
-  const gp = (titre, corps, note) => '<div class="rc-groupe"><div class="rc-gt">' + titre + '</div><div class="rc-gl">' + corps + '</div>' + (note ? '<div class="rc-gn">' + note + '</div>' : '') + '</div>';
+  const nin = (id, v, mn, mx, st, cls) => '<input type="number" class="rc-in' + (cls ? ' ' + cls : '') + '" id="' + id + '" value="' + v + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '">';
+  // une ligne = un libellé (facultatif) + la phrase avec ses cases ; la remarque éventuelle est dessous
+  const gp = (titre, corps, note) => '<div class="rc-groupe"><div class="rc-ligne">' + (titre ? '<span class="rc-gt">' + titre + '</span>' : '') + '<span class="rc-gl">' + corps + '</span></div>' + (note ? '<div class="rc-gn">' + note + '</div>' : '') + '</div>';
   h += '<details class="rc-details"><summary>Réglages détaillés</summary><div class="rc-cols">'
     + '<div class="rc-sec"><div class="rc-titre">Gains</div>'
     + gp('Bonne réponse', nin('rcRep', r.repJeton, 0, 50, 0.5) + ' jeton(s) par bonne réponse')
-    + gp('Plafond par jour', 'Maximum ' + nin('rcPlafond', r.plafondJour, 0, 5000) + ' jetons par jour', 'Ne compte que les jetons gagnés en répondant aux calculs : les bonus s\'ajoutent en plus.')
-    + gp('Séance réussie', nin('rcBS', r.bonusSeance, 0, 500) + ' jetons dès ' + nin('rcSeuil', r.seuilSeance, 1, 100) + ' % de réussite', 'Bonus hors plafond.')
-    + gp('Séance excellente', nin('rcBS2', r.bonusSeance2, 0, 500) + ' jetons dès ' + nin('rcSeuil2', r.seuilSeance2, 1, 100) + ' % de réussite', 'Remplace le bonus précédent. Hors plafond.')
-    + gp('Régularité (par semaine)', nin('rcBW', r.bonusSemaine, 0, 5000) + ' jetons pour ' + nin('rcJW', r.joursSemaine, 1, 7) + ' jours travaillés', 'Bonus hors plafond.')
-    + gp('Régularité renforcée', nin('rcBW2', r.bonusSemaine2, 0, 5000) + ' jetons au total pour ' + nin('rcJW2', r.joursSemaine2, 1, 7) + ' jours travaillés', 'Total de la semaine, hors plafond.')
-    + '</div><div class="rc-sec"><div class="rc-titre">Entraînement</div><div class="rc-gn" style="margin:0 0 4px;">Le gain diminue dans la journée, sans jamais s\'arrêter.</div>'
-    + gp('Au début de la journée', '1 jeton pour ' + nin('rcDiv', r.entrainementDiv, 1, 100) + ' bonnes réponses<br>pendant les ' + nin('rcT1', r.entrT1, 0, 10000) + ' premières bonnes réponses du jour')
-    + gp('Ensuite', '1 jeton pour ' + nin('rcDiv2', r.entrDiv2, 1, 100) + ' bonnes réponses<br>pendant les ' + nin('rcT2', r.entrT2, 0, 10000) + ' suivantes')
-    + gp('Après', '1 jeton pour ' + nin('rcDiv3', r.entrDiv3, 1, 100) + ' bonnes réponses', 'Sans limite.')
-    + '</div><div class="rc-sec"><div class="rc-titre">Bonus quand une étoile est remplie</div><div class="rc-gn" style="margin:0 0 4px;">Hors plafond.</div>'
-    + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
+    + gp('Plafond par jour', 'maximum de ' + nin('rcPlafond', r.plafondJour, 0, 5000, 1, 'l3') + ' jetons par jour', 'Ne compte que les jetons gagnés en répondant aux calculs : les bonus s\'ajoutent en plus.')
+    + gp('Séance réussie', nin('rcBS', r.bonusSeance, 0, 500, 1, 'l3') + ' jetons dès ' + nin('rcSeuil', r.seuilSeance, 1, 100, 1, 'l3') + ' % de réussite', 'Bonus hors plafond.')
+    + gp('Séance excellente', nin('rcBS2', r.bonusSeance2, 0, 500, 1, 'l3') + ' jetons dès ' + nin('rcSeuil2', r.seuilSeance2, 1, 100, 1, 'l3') + ' % de réussite', 'Remplace le bonus précédent. Hors plafond.')
+    + gp('Régularité par semaine', nin('rcBW', r.bonusSemaine, 0, 5000, 1, 'l3') + ' jetons pour ' + nin('rcJW', r.joursSemaine, 1, 7) + ' jours travaillés', 'Bonus hors plafond.')
+    + gp('Régularité renforcée', nin('rcBW2', r.bonusSemaine2, 0, 5000, 1, 'l3') + ' jetons au total pour ' + nin('rcJW2', r.joursSemaine2, 1, 7) + ' jours travaillés', 'Total de la semaine, hors plafond.')
     + '</div><div class="rc-sec"><div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('')
+    + '<div class="rc-titre" style="margin-top:18px;">Bonus quand une étoile est remplie</div><div class="rc-gn" style="margin:0 0 2px;">Hors plafond.</div>'
+    + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
+    + '</div><div class="rc-sec"><div class="rc-titre">Entraînement</div><div class="rc-gn" style="margin:0 0 4px;">Le gain diminue dans la journée, sans jamais s\'arrêter.</div>'
+    + gp('', '1 jeton pour ' + nin('rcDiv', r.entrainementDiv, 1, 100) + ' bonnes réponses, pendant les ' + nin('rcT1', r.entrT1, 0, 10000, 1, 'l3') + ' premières bonnes réponses du jour')
+    + gp('', 'Ensuite, 1 jeton pour ' + nin('rcDiv2', r.entrDiv2, 1, 100) + ' bonnes réponses, pendant les ' + nin('rcT2', r.entrT2, 0, 10000, 1, 'l3') + ' suivantes')
+    + gp('', 'Après, 1 jeton pour ' + nin('rcDiv3', r.entrDiv3, 1, 100) + ' bonnes réponses')
     + '</div></div><button class="btn btn-secondary" style="margin-top:10px;width:100%;" onclick="recompDefauts()">Valeurs par défaut</button></details>';
   h += '<div class="rc-titre" style="margin-top:18px;">Classement des avatars</div><div style="font-size:0.78rem;color:var(--muted);">Touche un avatar pour changer sa rareté. 👥 = élèves qui l\'ont débloqué, 🎯 = élèves qui le visent, 🙋 = élèves qui l\'ont comme avatar.</div>';
   const idsDe = k => {   // images d'une rareté : boutique (versions fille et garçon) + avatars offerts reclassés
