@@ -430,9 +430,8 @@ html.ens-pc #sEnsRecomp #recompStatut:empty { display:none; }
 .rc-gt { font-weight:800; font-size:0.8rem; min-width:128px; }
 .rc-gl { font-size:0.85rem; font-weight:700; line-height:2; }
 .rc-gn { font-size:0.72rem; color:var(--muted); font-weight:600; line-height:1.3; }
-.rc-in { width:46px; padding:3px 4px; text-align:center; border-radius:8px; border:2px solid var(--card2); background:var(--card); color:var(--text); font-family:'Nunito',sans-serif; font-weight:700; -moz-appearance:textfield; appearance:textfield; }
-.rc-in.l3 { width:58px; }
-.rc-in::-webkit-outer-spin-button, .rc-in::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.rc-in { width:56px; padding:3px 2px 3px 6px; border-radius:8px; border:2px solid var(--card2); background:var(--card); color:var(--text); font-family:'Nunito',sans-serif; font-weight:700; }   /* les petites flèches ▲▼ du navigateur restent visibles */
+.rc-in.l3 { width:68px; }
 #sEnsRecomp .rc-stats { white-space:normal; }
 .recomp-actif-haut { display:none; }
 .boutique-item[data-rar="O"] .vig { box-shadow:0 0 0 3px #6bcb77; }
@@ -5216,8 +5215,8 @@ function dessinerRecompensesEns() {
     + '<div class="rc-titre" style="margin-top:18px;">Bonus quand une étoile est remplie</div><div class="rc-gn" style="margin:0 0 2px;">Hors plafond.</div>'
     + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
     + '</div><div class="rc-sec"><div class="rc-titre">Entraînement</div><div class="rc-gn" style="margin:0 0 4px;">Le gain diminue dans la journée, sans jamais s\'arrêter.</div>'
-    + gp('', '1 jeton pour ' + nin('rcDiv', r.entrainementDiv, 1, 100) + ' bonnes réponses, pendant les ' + nin('rcT1', r.entrT1, 0, 10000, 1, 'l3') + ' premières bonnes réponses du jour')
-    + gp('', 'Ensuite, 1 jeton pour ' + nin('rcDiv2', r.entrDiv2, 1, 100) + ' bonnes réponses, pendant les ' + nin('rcT2', r.entrT2, 0, 10000, 1, 'l3') + ' suivantes')
+    + gp('', '1 jeton pour ' + nin('rcDiv', r.entrainementDiv, 1, 100) + ' bonnes réponses,<br>pendant les ' + nin('rcT1', r.entrT1, 0, 10000, 1, 'l3') + ' premières bonnes réponses du jour')
+    + gp('', 'Ensuite, 1 jeton pour ' + nin('rcDiv2', r.entrDiv2, 1, 100) + ' bonnes réponses,<br>pendant les ' + nin('rcT2', r.entrT2, 0, 10000, 1, 'l3') + ' suivantes')
     + gp('', 'Après, 1 jeton pour ' + nin('rcDiv3', r.entrDiv3, 1, 100) + ' bonnes réponses')
     + '</div></div><button class="btn btn-secondary" style="margin-top:10px;width:100%;" onclick="recompDefauts()">Valeurs par défaut</button></details>';
   h += '<div class="rc-titre" style="margin-top:18px;">Classement des avatars</div><div style="font-size:0.78rem;color:var(--muted);">Touche un avatar pour changer sa rareté. 👥 = élèves qui l\'ont débloqué, 🎯 = élèves qui le visent, 🙋 = élèves qui l\'ont comme avatar.</div>';
