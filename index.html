@@ -420,7 +420,7 @@ html.ens-pc #sEnsRecomp .reg-titre-bloc .app-title { margin:0 !important; }
 html.ens-pc #sEnsRecomp #recompGlobalNote { background:none; padding:0; margin:4px 0 0 !important; max-width:none; font-size:0.85rem; }
 html.ens-pc #sEnsRecomp .login-box { max-width:none !important; width:100%; }
 html.ens-pc #sEnsRecomp #recompCorps > .rc-champ { max-width:380px; }
-html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:1.55fr 0.85fr 1.4fr; gap:20px 30px; align-items:start; }
+html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:0.7fr 0.8fr 1.55fr 1.3fr; gap:20px 26px; align-items:start; }
 html.ens-pc #sEnsRecomp .login-box { margin-top:6px !important; }
 html.ens-pc #sEnsRecomp #recompStatut:empty { display:none; }
 .rc-sec > .rc-titre:first-child { margin-top:4px; }
@@ -5204,6 +5204,9 @@ function dessinerRecompensesEns() {
   // une ligne = un libellé (facultatif) + la phrase avec ses cases ; la remarque éventuelle est dessous
   const gp = (titre, corps, note) => '<div class="rc-groupe"><div class="rc-ligne">' + (titre ? '<span class="rc-gt">' + titre + '</span>' : '') + '<span class="rc-gl">' + corps + '</span></div>' + (note ? '<div class="rc-gn">' + note + '</div>' : '') + '</div>';
   h += '<details class="rc-details"><summary>Réglages détaillés</summary><div class="rc-cols">'
+    + '<div class="rc-sec"><div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('') + '</div>'
+    + '<div class="rc-sec"><div class="rc-titre">Bonus quand une étoile est remplie</div><div class="rc-gn" style="margin:0 0 2px;">Hors plafond.</div>'
+    + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('') + '</div>'
     + '<div class="rc-sec"><div class="rc-titre">Gains</div>'
     + gp('Bonne réponse', nin('rcRep', r.repJeton, 0, 50, 0.5) + ' jeton(s) par bonne réponse')
     + gp('Plafond par jour', 'maximum de ' + nin('rcPlafond', r.plafondJour, 0, 5000, 1, 'l3') + ' jetons par jour', 'Ne compte que les jetons gagnés en répondant aux calculs : les bonus s\'ajoutent en plus.')
@@ -5211,9 +5214,6 @@ function dessinerRecompensesEns() {
     + gp('Séance excellente', nin('rcBS2', r.bonusSeance2, 0, 500, 1, 'l3') + ' jetons dès ' + nin('rcSeuil2', r.seuilSeance2, 1, 100, 1, 'l3') + ' % de réussite', 'Remplace le bonus précédent. Hors plafond.')
     + gp('Régularité par semaine', nin('rcBW', r.bonusSemaine, 0, 5000, 1, 'l3') + ' jetons pour ' + nin('rcJW', r.joursSemaine, 1, 7) + ' jours travaillés', 'Bonus hors plafond.')
     + gp('Régularité renforcée', nin('rcBW2', r.bonusSemaine2, 0, 5000, 1, 'l3') + ' jetons au total pour ' + nin('rcJW2', r.joursSemaine2, 1, 7) + ' jours travaillés', 'Total de la semaine, hors plafond.')
-    + '</div><div class="rc-sec"><div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('')
-    + '<div class="rc-titre" style="margin-top:18px;">Bonus quand une étoile est remplie</div><div class="rc-gn" style="margin:0 0 2px;">Hors plafond.</div>'
-    + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('')
     + '</div><div class="rc-sec"><div class="rc-titre">Entraînement</div><div class="rc-gn" style="margin:0 0 4px;">Le gain diminue dans la journée, sans jamais s\'arrêter.</div>'
     + gp('', '1 jeton pour ' + nin('rcDiv', r.entrainementDiv, 1, 100) + ' bonnes réponses,<br>pendant les ' + nin('rcT1', r.entrT1, 0, 10000, 1, 'l3') + ' premières bonnes réponses du jour')
     + gp('', 'Ensuite, 1 jeton pour ' + nin('rcDiv2', r.entrDiv2, 1, 100) + ' bonnes réponses,<br>pendant les ' + nin('rcT2', r.entrT2, 0, 10000, 1, 'l3') + ' suivantes')
