@@ -1056,6 +1056,7 @@ body.cat-proport { --clr-active: #0652dd; }
 .rc-champ input[type=range] { flex:1; max-width:200px; }
 .rc-details { margin-top:10px; background:var(--card2); border-radius:12px; padding:10px 12px; }
 .rc-details summary { cursor:pointer; font-weight:800; }
+.rc-details[open] > summary { background:var(--accent2); color:#1a1200; margin:-10px -12px 12px; padding:10px 12px; border-radius:12px 12px 0 0; }
 .rc-titre { font-weight:800; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:14px 0 4px; }
 .rc-stats { color:var(--muted); font-weight:700; }
 
@@ -4916,7 +4917,7 @@ function recompFusion(d) {
   r.bonusSemaine2 = nb(d.bonusSemaine2, 80, 0, 5000); r.joursSemaine2 = nb(d.joursSemaine2, 5, 1, 7);
   r.etoiles = D.etoiles.map((v, i) => nb(d.etoiles && d.etoiles[i], v, 0, 5000));
   r.rarete = {};
-  if (d.rarete) Object.keys(d.rarete).forEach(b => { if (baseConnue(b) && RAR_ORDRE.indexOf(d.rarete[b]) >= 0) r.rarete[b] = d.rarete[b]; });
+  if (d.rarete) Object.keys(d.rarete).forEach(b => { if (baseConnue(b) && (RAR_ORDRE.indexOf(d.rarete[b]) >= 0 || (d.rarete[b] === 'O' && AV_CAT[b]))) r.rarete[b] = d.rarete[b]; });   /* 'O' = offert (gratuit) */
   return r;
 }
 function idBase(id) { return String(id).replace(/_[FG]$/, ''); }
@@ -5251,10 +5252,10 @@ function recompDefauts() { regEns = recompFusion({ rarete: regEns.rarete }); des
 function choisirRareteEns(id) {
   syncFormEns();
   const base = idBase(id), act = rareteDe(base, regEns), defaut = defautRarete(base), offert = defaut === 'O';
-  const choix = (offert ? ['O'] : []).concat(RAR_ORDRE);
+  const choix = ['O'].concat(RAR_ORDRE);
   afficherDialogue({ icone: '🎁', titre: nomAvatar(id), texte: 'Rareté actuelle : <b>' + RAR_NOM[act] + '</b><br><span style="font-size:0.8rem;">' + (offert
       ? 'Un avatar offert est gratuit pour tous les élèves. En le passant en commun, rare, épique ou légendaire, il faudra le débloquer avec des jetons.'
-      : 'Elle s\'applique aux deux versions (fille et garçon).') + '</span>',
+      : 'Elle s\'applique aux deux versions (fille et garçon). « Offerts » = gratuit pour tous les élèves, sans achat.') + '</span>',
     boutons: choix.map(k => ({ label: RAR_NOM[k], primaire: k === act, action: f => { f(); if (k === defaut) delete regEns.rarete[base]; else regEns.rarete[base] = k; dessinerRecompensesEns(); } })).concat([{ label: 'Annuler', action: f => f() }]) });
 }
 // ---------- Enseignant : réglages « toutes les classes » ----------
@@ -5532,7 +5533,8 @@ function appliquerAvatar(el,id){
   if(!el) return;
   if(avatarValide(id)){
     el.innerHTML='<img src="'+imgAvatar(id)+'" alt="Avatar">';
-    if(SHOP_IMGS[id]) el.dataset.rar=rareteDe(idBase(id)); else if(AVATAR_IMGS[id]&&rareteDe(id)!=='O') el.dataset.rar=rareteDe(id); else delete el.dataset.rar;
+    const rr=SHOP_IMGS[id]?rareteDe(idBase(id)):(AVATAR_IMGS[id]?rareteDe(id):'O');
+    if(rr!=='O') el.dataset.rar=rr; else delete el.dataset.rar;
   } else { el.textContent='🙂'; delete el.dataset.rar; }
 }
 function majAvatarAccueil(){ document.querySelectorAll('.avatar-btn .avatar-rond').forEach(el=>appliquerAvatar(el,avatarActuel)); appliquerAvatar(document.getElementById('avatarMenuGrand'),avatarActuel); majPrenomAffiche(); majBoutiqueMenu(); }
@@ -5555,11 +5557,16 @@ function majPrenomAffiche(){
 function dessinerChoixAvatar(){
   const liste=document.getElementById('avatarListe');
   liste.innerHTML='';
-  // gratuits : les avatars offerts (sauf ceux que l'enseignant a passés en payants, à moins qu'ils soient déjà débloqués ou portés par l'élève)
+  // avatar « libre » = offert (gratuit) : les avatars de base, et ceux de la boutique que l'enseignant a classés « Offerts »
+  const estLibre=id=>AVATAR_IMGS[id]?rareteDe(id)==='O':(SHOP_IMGS[id]?rareteDe(idBase(id))==='O':false);
+  const genreAv=id=>AVATAR_IMGS[id]?id.charAt(0):id.slice(-1);
   const debloques=(etatRecomp&&etatRecomp.avatars)||[];
-  const ids=Object.keys(AVATAR_IMGS).filter(id=>rareteDe(id)==='O'||(id===avatarActuel&&debloques.indexOf(id)<0));
-  const groupes=[['F','Filles'],['G','Garçons']].filter(([p])=>genreEleve==='I'||genreEleve===p).map(([p,t])=>[t,ids.filter(k=>k.charAt(0)===p)]).filter(g=>g[1].length);
-  if(etatRecomp&&etatRecomp.avatars.length) groupes.push(['Débloqués avec tes jetons',etatRecomp.avatars.filter(avatarValide)]);
+  const tous=Object.keys(AVATAR_IMGS).concat(Object.keys(AV_CAT).reduce((a,b)=>a.concat(['F','G'].filter(g=>AV_CAT[b][g]).map(g=>b+'_'+g)),[]));
+  // gratuits (+ l'avatar actuel d'un élève si l'enseignant l'a passé en payant, tant qu'il ne l'a pas débloqué)
+  const ids=tous.filter(id=>estLibre(id)||(id===avatarActuel&&AVATAR_IMGS[id]&&debloques.indexOf(id)<0));
+  const groupes=[['F','Filles'],['G','Garçons']].filter(([p])=>genreEleve==='I'||genreEleve===p).map(([p,t])=>[t,ids.filter(k=>genreAv(k)===p)]).filter(g=>g[1].length);
+  const payes=debloques.filter(id=>avatarValide(id)&&!estLibre(id));
+  if(payes.length) groupes.push(['Débloqués avec tes jetons',payes]);
   groupes.forEach(([titre,groupe])=>{
     if(groupes.length>1){ const h=document.createElement('div'); h.className='avatar-groupe'; h.textContent=titre; liste.appendChild(h); }
     const grille=document.createElement('div'); grille.className='avatar-grille';
