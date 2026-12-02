@@ -424,8 +424,9 @@ html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:0.7fr 0.8
 html.ens-pc #sEnsRecomp .login-box { margin-top:6px !important; }
 html.ens-pc #sEnsRecomp #recompStatut:empty { display:none; }
 .rc-sec > .rc-titre:first-child { margin-top:4px; }
-.pastille-legende { position:static !important; display:inline-flex; vertical-align:middle; margin:0 2px; }
 .pastille-choisi { position:absolute; top:2px; right:2px; z-index:2; min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#ffd93d; color:#1a1200; font-size:0.65rem; font-weight:900; display:flex; align-items:center; justify-content:center; }
+.pastille-choisi.pastille-legende { position:static; display:inline-flex; vertical-align:middle; margin:0 1px; }
+#sEnsRecomp .boutique-item { overflow:hidden; }   /* le halo lumineux s'arrête au bord de la carte */
 .rc-note { margin:0 0 8px; font-size:0.85rem; font-weight:700; color:var(--muted); }
 .rc-groupe { background:var(--surface); border-radius:10px; padding:6px 10px; margin:7px 0; }
 .rc-ligne { display:flex; align-items:center; flex-wrap:wrap; gap:2px 10px; }
@@ -5224,7 +5225,7 @@ function dessinerRecompensesEns() {
     + gp('', 'Ensuite, 1 jeton pour ' + nin('rcDiv2', r.entrDiv2, 1, 100) + ' bonnes réponses,<br>pendant les ' + nin('rcT2', r.entrT2, 0, 10000, 1, 'l3') + ' suivantes')
     + gp('', 'Après, 1 jeton pour ' + nin('rcDiv3', r.entrDiv3, 1, 100) + ' bonnes réponses')
     + '</div></div><button class="btn btn-secondary" style="margin-top:10px;width:100%;" onclick="recompDefauts()">Valeurs par défaut</button></details>';
-  h += '<div class="rc-titre" style="margin-top:18px;">Classement des avatars</div><div style="font-size:0.78rem;color:var(--muted);">Touche un avatar pour changer sa rareté. 👥 = élèves qui l\'ont débloqué, 🎯 = élèves qui le visent, <span class="pastille-choisi pastille-legende">1</span> = nombre d\'élèves ayant choisi cet avatar.</div>';
+  h += '<div class="rc-titre" style="margin-top:18px;">Classement des avatars</div><div style="font-size:0.78rem;color:var(--muted);">Touche un avatar pour changer sa rareté. 👥 = élèves qui l\'ont débloqué, 🎯 = élèves qui le visent, <span class="pastille-choisi pastille-legende">1</span> <span class="pastille-choisi pastille-legende">2</span> <span class="pastille-choisi pastille-legende">3</span> = nombre d\'élèves ayant choisi cet avatar.</div>';
   const idsDe = k => {   // images d'une rareté : boutique (versions fille et garçon) + avatars offerts reclassés
     const ids = [];
     Object.keys(AV_CAT).forEach(b => { if (rareteDe(b, r) === k) ['F', 'G'].forEach(g => { if (AV_CAT[b][g]) ids.push(b + '_' + g); }); });
