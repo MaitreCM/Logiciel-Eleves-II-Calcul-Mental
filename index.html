@@ -4311,7 +4311,7 @@ window.MoteurAdaptatif = {
   <button class="btn btn-secondary reg-save-haut" id="regBtnHaut" style="visibility:hidden;" onclick="enregistrerReglages()"><span><span class="reg-disk">💾</span> Enregistrer</span><small id="regStatutHaut"></small></button>
   <div class="reg-titre-bloc">
     <div class="app-title" style="margin-top:18px;font-size:1.8rem;">⚙️ Réglages du logiciel</div>
-    <div class="progres-legende">Ces réglages valent pour toutes tes classes. Un champ laissé vide reprend la valeur du niveau au-dessus : compétence → catégorie → général.</div>
+    <div class="progres-legende">Ces réglages valent pour TOUTES TES CLASSES. Un champ laissé vide reprend la valeur du niveau au-dessus : compétence → catégorie → général.</div>
   </div>
   </div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
@@ -4504,7 +4504,7 @@ window.MoteurAdaptatif = {
     <div id="recompActifHaut" class="recomp-actif-haut"></div>
     <div class="reg-titre-bloc">
       <div class="app-title" style="margin-top:18px;font-size:1.8rem;" id="recompTitreEcran">🎁 Récompenses</div>
-      <div id="recompGlobalNote" style="display:none;background:var(--card2);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.82rem;font-weight:700;">Ces réglages s'appliquent à <b>toutes tes classes</b>. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.</div>
+      <div id="recompGlobalNote" style="display:none;background:var(--card2);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.82rem;font-weight:700;">Ces réglages s'appliquent à TOUTES TES CLASSES. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.</div>
     </div>
   </div>
   <div class="login-box" style="margin-top:20px;max-width:560px;">
@@ -5204,7 +5204,7 @@ function dessinerRecompensesEns() {
   const actifHtml = '<label class="rc-champ rc-actif-haut"><span>Récompenses activées</span><input type="checkbox" id="rcActif" ' + (r.actif ? 'checked' : '') + '></label>';
   const slot = document.getElementById('recompActifHaut'); if (slot) slot.innerHTML = pc ? actifHtml : '';
   let h = pc ? '' : actifHtml;
-  if (pc && modeGlobal) h += '<div class="rc-note">Ces réglages s\'appliquent à <b>toutes tes classes</b>. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.</div>';
+  if (pc) h += '<div class="rc-note">' + noteRecomp() + '</div>';
   const nin = (id, v, mn, mx, st, cls) => '<input type="number" class="rc-in' + (cls ? ' ' + cls : '') + '" id="' + id + '" value="' + v + '" min="' + mn + '" max="' + mx + '" step="' + (st || 1) + '">';
   // une ligne = un libellé (facultatif) + la phrase avec ses cases ; la remarque éventuelle est dessous
   const gp = (titre, corps, note) => '<div class="rc-groupe"><div class="rc-ligne">' + (titre ? '<span class="rc-gt">' + titre + '</span>' : '') + '<span class="rc-gl">' + corps + '</span></div>' + (note ? '<div class="rc-gn">' + note + '</div>' : '') + '</div>';
@@ -5292,11 +5292,17 @@ function recompMajDisque() {
   let modif = false; try { modif = recompSnap !== '' && !!regEns && JSON.stringify(flatReg(regEns)) !== recompSnap; } catch (e) {}
   b.classList.toggle('reg-modif', modif);
 }
+// Légende de l'écran Récompenses (selon qu'on règle toutes les classes ou une seule)
+function noteRecomp() {
+  return modeGlobal
+    ? 'Ces réglages s\'appliquent à TOUTES TES CLASSES. Seuls les éléments que tu modifies ici sont changés dans chaque classe : ils remplacent ceux de la classe, les autres réglages de chaque classe ne bougent pas.'
+    : 'Ces réglages s\'appliquent à CETTE CLASSE uniquement : les autres classes ne changent pas. Pour régler toutes les classes d\'un coup, utilise « Récompenses pour toutes les classes » dans le menu Paramètres.';
+}
 function majEcranRecompenses() {
   const t = document.getElementById('recompTitreEcran'), b = document.getElementById('recompRetour'), n = document.getElementById('recompGlobalNote');
   if (t) t.textContent = modeGlobal ? '🎁 Récompenses pour toutes les classes' : '🎁 Récompenses';
   if (b) b.textContent = modeGlobal ? '← Retour aux classes' : '← Retour à la classe';
-  if (n) n.style.display = modeGlobal ? 'block' : 'none';
+  if (n) { n.style.display = 'block'; n.innerHTML = noteRecomp(); }
 }
 function recompModifie() {   // des réglages de récompenses ont-ils été changés sans être enregistrés ?
   try { syncFormEns(); return recompSnap !== '' && !!regEns && JSON.stringify(flatReg(regEns)) !== recompSnap; } catch (e) { return false; }
@@ -6493,8 +6499,8 @@ function rendreCalculs(){
   corps.innerHTML='';
   document.getElementById('calcTitre').textContent=estPorteeClasse()?'🧮 Calculs de la classe '+((classeOuverte&&classeOuverte.nom)||''):'🧮 Choix des calculs';
   document.getElementById('calcLegende').textContent=estPorteeClasse()
-    ? "Coche les calculs que les élèves de CETTE classe peuvent faire. Les autres classes ne changent pas. Les calculs décochés apparaissent grisés chez les élèves."
-    : "Coche les calculs que les élèves de TOUTES tes classes peuvent faire. Les calculs décochés apparaissent grisés chez les élèves. Par défaut, tout est autorisé.";
+    ? "Coche les calculs que les élèves de CETTE CLASSE peuvent faire. Les autres classes ne changent pas. Les calculs décochés apparaissent grisés chez les élèves."
+    : "Coche les calculs que les élèves de TOUTES TES CLASSES peuvent faire. Les calculs décochés apparaissent grisés chez les élèves. Par défaut, tout est autorisé.";
   const note=document.createElement('div'); note.className='progres-legende'; note.id='calcNote'; note.style.fontWeight='800'; corps.appendChild(note);
   const tous=ORDRE_CATS.flatMap(cat=>TYPES[cat].map(t=>t.id));
   const act=document.createElement('div'); act.className='calc-actions';
