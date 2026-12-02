@@ -424,6 +424,7 @@ html.ens-pc #sEnsRecomp .rc-cols { display:grid; grid-template-columns:0.7fr 0.8
 html.ens-pc #sEnsRecomp .login-box { margin-top:6px !important; }
 html.ens-pc #sEnsRecomp #recompStatut:empty { display:none; }
 .rc-sec > .rc-titre:first-child { margin-top:4px; }
+.pastille-choisi { position:absolute; top:2px; right:2px; z-index:2; min-width:17px; height:17px; padding:0 4px; box-sizing:border-box; border-radius:9px; background:#ffd93d; color:#1a1200; font-size:0.65rem; font-weight:900; display:flex; align-items:center; justify-content:center; }
 .rc-note { margin:0 0 8px; font-size:0.85rem; font-weight:700; color:var(--muted); }
 .rc-groupe { background:var(--surface); border-radius:10px; padding:6px 10px; margin:7px 0; }
 .rc-ligne { display:flex; align-items:center; flex-wrap:wrap; gap:2px 10px; }
@@ -1055,8 +1056,9 @@ body.cat-proport { --clr-active: #0652dd; }
 .rc-champ input[type=number] { width:84px; padding:6px 8px; border-radius:8px; border:2px solid var(--card2); background:var(--surface); color:var(--text); font-family:'Nunito',sans-serif; font-weight:700; }
 .rc-champ input[type=range] { flex:1; max-width:200px; }
 .rc-details { margin-top:10px; background:var(--card2); border-radius:12px; padding:10px 12px; }
-.rc-details summary { cursor:pointer; font-weight:800; }
-.rc-details[open] > summary { background:var(--accent2); color:#1a1200; margin:-10px -12px 12px; padding:10px 12px; border-radius:12px 12px 0 0; }
+.rc-details summary { cursor:pointer; font-weight:800; background:var(--card); color:var(--muted); border:2px solid var(--surface); border-radius:12px; padding:9px 14px; transition:color .15s, border-color .15s; }
+.rc-details summary:hover { color:var(--text); border-color:var(--muted); }
+.rc-details[open] > summary { margin-bottom:12px; }
 .rc-titre { font-weight:800; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:14px 0 4px; }
 .rc-stats { color:var(--muted); font-weight:700; }
 
@@ -5205,7 +5207,8 @@ function dessinerRecompensesEns() {
   // une ligne = un libellé (facultatif) + la phrase avec ses cases ; la remarque éventuelle est dessous
   const gp = (titre, corps, note) => '<div class="rc-groupe"><div class="rc-ligne">' + (titre ? '<span class="rc-gt">' + titre + '</span>' : '') + '<span class="rc-gl">' + corps + '</span></div>' + (note ? '<div class="rc-gn">' + note + '</div>' : '') + '</div>';
   h += '<details class="rc-details"><summary>Réglages détaillés</summary><div class="rc-cols">'
-    + '<div class="rc-sec"><div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('') + '</div>'
+    + '<div class="rc-sec"><div class="rc-titre">Prix de base</div>' + RAR_ORDRE.map(k => ch('rcP' + k, RAR_NOM[k], r.prix[k], 5, 100000)).join('')
+    + '<div class="rc-gn" style="margin-top:12px;">Pour changer une valeur : utilise les petites flèches ▲▼, ou clique sur la valeur et tape directement le nombre.</div></div>'
     + '<div class="rc-sec"><div class="rc-titre">Bonus quand une étoile est remplie</div><div class="rc-gn" style="margin:0 0 2px;">Hors plafond.</div>'
     + r.etoiles.map((v, i) => ch('rcE' + (i + 1), 'Étoile ' + (i + 1), v, 0, 5000)).join('') + '</div>'
     + '<div class="rc-sec"><div class="rc-titre">Gains</div>'
@@ -5236,8 +5239,11 @@ function dessinerRecompensesEns() {
     h += '<div class="boutique-titre" data-rar="' + k + '">' + RAR_NOM[k] + ' (' + ids.length + ') · ' + (k === 'O' ? 'donnés d\'office, gratuits' : prixRarete(k, r) + ' 🪙') + '</div><div class="boutique-grille">';
     ids.forEach(id => {
       const b = idBase(id);
-      const stats = (k === 'O' ? '' : '👥 ' + (statsEns.owners[b] || 0) + ' · 🎯 ' + (statsEns.visants[b] || 0) + ' · ') + '🙋 ' + (ch2[b] || 0);
-      h += '<button class="boutique-item" data-rar="' + k + '" onclick="choisirRareteEns(\'' + id + '\')"><span class="vig"><img src="' + imgAvatar(id) + '" alt=""></span><span>' + nomAvatar(id) + '</span><span class="rc-stats">' + stats + '</span></button>';
+      const stats = (k === 'O' ? '' : '👥 ' + (statsEns.owners[b] || 0) + ' · 🎯 ' + (statsEns.visants[b] || 0) + ' · ') + '🙋 ' + (ch2[id] || 0);
+      // halo lumineux autour du cercle : de plus en plus large quand plusieurs élèves ont cet avatar
+      const nb = ch2[id] || 0, rayon = 6 + Math.min(nb, 6) * 3, al = Math.min(0.55 + nb * 0.1, 1);
+      const halo = nb ? ' style="filter:drop-shadow(0 0 3px rgba(255,217,61,' + al + ')) drop-shadow(0 0 ' + rayon + 'px rgba(255,217,61,' + al + '));"' : '';
+      h += '<button class="boutique-item" data-rar="' + k + '" onclick="choisirRareteEns(\'' + id + '\')">' + (nb ? '<b class="pastille-choisi">' + nb + '</b>' : '') + '<span class="vig"' + halo + '><img src="' + imgAvatar(id) + '" alt=""></span><span>' + nomAvatar(id) + '</span><span class="rc-stats">' + stats + '</span></button>';
     });
     h += '</div>';
     if (pc) h += '</div>';
@@ -5301,7 +5307,7 @@ function retourRecompenses() {
 async function compterEleveRecomp(uid) {
   try {   // avatar actuellement choisi par l'élève
     const pr = await window.FirebaseApp.getDoc(window.FirebaseApp.doc(window.FirebaseApp.db, 'profilsEleves', uid));
-    if (pr.exists() && typeof pr.data().avatar === 'string') { const b = idBase(pr.data().avatar); statsEns.choisis[b] = (statsEns.choisis[b] || 0) + 1; }
+    if (pr.exists() && typeof pr.data().avatar === 'string') { const b = pr.data().avatar; statsEns.choisis[b] = (statsEns.choisis[b] || 0) + 1; }
   } catch (e) { /* ignoré */ }
   try {
     const sn = await window.FirebaseApp.getDoc(window.FirebaseApp.doc(window.FirebaseApp.db, 'recompenses', uid)); if (!sn.exists()) return;
@@ -5380,7 +5386,7 @@ async function ouvrirRecompensesClasse() {
     await Promise.all(eleves.map(async el => {
       try {   // avatar actuellement choisi par l'élève
         const pr = await F.getDoc(F.doc(F.db, 'profilsEleves', el.uid || el.id));
-        if (pr.exists() && typeof pr.data().avatar === 'string') { const b = idBase(pr.data().avatar); statsEns.choisis[b] = (statsEns.choisis[b] || 0) + 1; }
+        if (pr.exists() && typeof pr.data().avatar === 'string') { const b = pr.data().avatar; statsEns.choisis[b] = (statsEns.choisis[b] || 0) + 1; }
       } catch (e) { /* ignoré */ }
       try {
         const sn = await F.getDoc(F.doc(F.db, 'recompenses', el.uid || el.id)); if (!sn.exists()) return;
