@@ -566,6 +566,12 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
   color: var(--muted);
 }
 .g-chip span { color: var(--text); }
+.g-chip-num { font-size:0.95rem; font-weight:800; color:var(--text); padding:5px 14px; }
+/* Barre de temps du calcul : même hauteur que le bouton Pause */
+.g-timer { flex:1 1 60px; min-width:50px; height:28px; box-sizing:border-box; border-radius:50px; background:var(--card); border:1.5px solid var(--surface); overflow:hidden; }
+.g-timer-fill { height:100%; width:0; background:var(--accent3); border-radius:50px; transition:width .12s linear, background .25s; }
+.g-timer-fill.orange { background:#ff9f43; }
+.g-timer-fill.rouge { background:var(--accent1); }
 .g-chip-quit {
   background: var(--card);
   border-radius: 50px;
@@ -618,9 +624,10 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 .calcul-etoiles { margin-left:12px; font-size:0.62em; letter-spacing:1px; vertical-align:middle; white-space:nowrap; }
 .calcul-label {
   font-family: 'Fredoka One', cursive;
-  font-size: clamp(1.4rem, 5vw, 2rem);
+  font-size: clamp(1.15rem, 4vw, 1.7rem);
   color: var(--text);
-  white-space: nowrap;
+  text-align: center;
+  line-height: 1.2;
 }
 .timer-wrap {
   position: relative;
@@ -4603,8 +4610,9 @@ window.MoteurAdaptatif = {
 <div class="screen" id="s4">
   <div class="game-header">
     <button class="g-chip g-chip-quit" onclick="quitGame()">✕ Quitter</button>
-    <div class="g-chip">Q <span id="gQNum">1</span>/<span id="gQTotal">10</span></div>
-    <div class="g-chip">✅ <span id="gScore">0</span></div>
+    <div class="g-chip g-chip-num">Calcul <span id="gQNum">1</span>/<span id="gQTotal">10</span></div>
+    <div class="g-chip">✅ Réussis : <span id="gScore">0</span></div>
+    <div class="g-timer" id="gTimer" aria-hidden="true"><div class="g-timer-fill" id="gTimerFill"></div></div>
     <button class="g-chip g-chip-pause" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
   </div>
   <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
@@ -8723,6 +8731,35 @@ function niveauPourQuestion(){
 }
 
 // ---- Chronomètre silencieux (jamais affiché) ----
+// ---- Titre du calcul et barre de temps (verte, orange aux 3/4, rouge à la fin puis calcul suivant) ----
+function titreCalcul(q){
+  const id=(q&&q.subId)||selTypeId;
+  const t=Object.values(TYPES).flat().find(x=>x.id===id);
+  return t?t.name.replace(/\n/g,' '):'Calcul '+(curQ+1)+'/'+nbQ;
+}
+let limiteQ=20, minuteurBarreId=null;
+function limiteQuestion(q){   // durée de la barre = 2 × le temps de référence du calcul (réglable par l'enseignant)
+  let T=0;
+  try{ T=MoteurAdaptatif.tempsReference((q&&q.subId)||selTypeId, etatProg.palier, reglagesActifs); }catch(e){}
+  return Math.max(8,2*(T||10));
+}
+function lancerBarreTemps(q){
+  limiteQ=limiteQuestion(q);
+  const f=document.getElementById('gTimerFill');
+  if(f){ f.style.width='0%'; f.className='g-timer-fill'; }
+  clearInterval(minuteurBarreId);
+  minuteurBarreId=setInterval(majBarreTemps,100);
+}
+function arreterBarreTemps(){ clearInterval(minuteurBarreId); minuteurBarreId=null; }
+function majBarreTemps(){
+  if(!partieActive||answered){ arreterBarreTemps(); return; }
+  if(paused) return;                                  // le temps passé en pause ne compte pas
+  const r=Math.min(1,tempsEcoule()/limiteQ);
+  const f=document.getElementById('gTimerFill');
+  f.style.width=(r*100)+'%';
+  f.className='g-timer-fill'+(r>=1?' rouge':r>=0.75?' orange':'');
+  if(r>=1){ arreterBarreTemps(); conclure(questions[curQ],false,null,true); }   // temps écoulé : calcul suivant automatiquement
+}
 function demarrerChrono(){ tDebutQ=performance.now(); pauseCumulMs=0; pauseDebutMs=null; }
 function suspendreChrono(){ if(pauseDebutMs===null) pauseDebutMs=performance.now(); }
 function reprendreChrono(){ if(pauseDebutMs!==null){ pauseCumulMs+=performance.now()-pauseDebutMs; pauseDebutMs=null; } }
@@ -9140,8 +9177,8 @@ function showQuestion(){
   document.getElementById('gQNum').textContent=curQ+1;
   document.getElementById('gScore').textContent=score;
   document.getElementById('progressFill').style.width=(curQ/nbQ*100)+'%';
-  document.getElementById('calculLabel').textContent='Calcul '+(curQ+1)+'/'+nbQ;
-  document.getElementById('calculEtoiles').textContent=q._niv?'⭐'.repeat(q._niv):'';
+  document.getElementById('calculLabel').textContent=titreCalcul(q);   // titre du type de calcul (ex. « Additionner 2 entiers »)
+  document.getElementById('calculEtoiles').textContent='';
 
   const isMaison = q.isMaison;
   const isFrac = q.isFrac;
@@ -9195,6 +9232,7 @@ function showQuestion(){
     if(!isTouchDevice())setTimeout(()=>inp.focus(),80);
   }
   bStart();demarrerChrono();
+  lancerBarreTemps(q);
 }
 
 const DUAL_IDS=['ansQ','ansR','ansT'];
@@ -9297,6 +9335,7 @@ function np(k){
 // ---- Enregistrement d'une réponse + mise à jour du moteur adaptatif ----
 function conclure(q, ok, givenStr, nonReponse){
   answered=true;
+  arreterBarreTemps();
   const palierAvant=etatProg.palier, compteurAvant=etatProg.compteur;
   const tps = nonReponse ? null : tempsEcoule();
   const res = modeEntrainement ? {nouvelEtat:etatProg, pointsAppliques:0, aProgresse:false}
@@ -9391,7 +9430,7 @@ function recordAns(given,ok,skipped){
 function nextQ(){if(!partieActive)return;curQ++;if(curQ>=nbQ)endGame();else showQuestion();}
 
 function endGame(){
-  partieActive=false;
+  partieActive=false; arreterBarreTemps();
   nav(5,'fwd');
   const total=nbQ,correct=answers.filter(a=>a.ok).length;
   const wrong=answers.filter(a=>!a.ok&&!a.skipped).length;
