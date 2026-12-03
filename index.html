@@ -567,6 +567,9 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 }
 .g-chip span { color: var(--text); }
 .g-chip-num { font-size:0.95rem; font-weight:800; color:var(--text); padding:5px 14px; }
+.g-chip-score { padding:5px 11px; }
+.g-chip-stars { font-size:0.8rem; letter-spacing:1px; padding:5px 10px; white-space:nowrap; }
+.g-chip-stars:empty { display:none; }
 /* Barre de temps du calcul : même hauteur que le bouton Pause */
 .g-timer { flex:1 1 60px; min-width:50px; height:28px; box-sizing:border-box; border-radius:50px; background:var(--card); border:1.5px solid var(--surface); overflow:hidden; }
 .g-timer-fill { height:100%; width:0; background:var(--accent3); border-radius:50px; transition:width .12s linear, background .25s; }
@@ -625,9 +628,12 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 .calcul-label {
   font-family: 'Fredoka One', cursive;
   font-size: clamp(1.15rem, 4vw, 1.7rem);
-  color: var(--text);
   text-align: center;
   line-height: 1.2;
+  background: linear-gradient(135deg, var(--accent2), var(--accent1));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 .timer-wrap {
   position: relative;
@@ -4611,7 +4617,8 @@ window.MoteurAdaptatif = {
   <div class="game-header">
     <button class="g-chip g-chip-quit" onclick="quitGame()">✕ Quitter</button>
     <div class="g-chip g-chip-num">Calcul <span id="gQNum">1</span>/<span id="gQTotal">10</span></div>
-    <div class="g-chip">✅ Réussis : <span id="gScore">0</span></div>
+    <div class="g-chip g-chip-num g-chip-score">✅ <span id="gScore">0</span></div>
+    <div class="g-chip g-chip-stars" id="gEtoiles"></div>
     <div class="g-timer" id="gTimer" aria-hidden="true"><div class="g-timer-fill" id="gTimerFill"></div></div>
     <button class="g-chip g-chip-pause" id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
   </div>
@@ -8738,10 +8745,10 @@ function titreCalcul(q){
   return t?t.name.replace(/\n/g,' '):'Calcul '+(curQ+1)+'/'+nbQ;
 }
 let limiteQ=20, minuteurBarreId=null;
-function limiteQuestion(q){   // durée de la barre = 2 × le temps de référence du calcul (réglable par l'enseignant)
+function limiteQuestion(q){   // durée de la barre = le temps défini pour ce calcul (temps de référence réglable par l'enseignant)
   let T=0;
   try{ T=MoteurAdaptatif.tempsReference((q&&q.subId)||selTypeId, etatProg.palier, reglagesActifs); }catch(e){}
-  return Math.max(8,2*(T||10));
+  return Math.max(5,T||10);
 }
 function lancerBarreTemps(q){
   limiteQ=limiteQuestion(q);
@@ -9179,6 +9186,7 @@ function showQuestion(){
   document.getElementById('progressFill').style.width=(curQ/nbQ*100)+'%';
   document.getElementById('calculLabel').textContent=titreCalcul(q);   // titre du type de calcul (ex. « Additionner 2 entiers »)
   document.getElementById('calculEtoiles').textContent='';
+  document.getElementById('gEtoiles').textContent=q._niv?'⭐'.repeat(q._niv):'';   // niveau travaillé
 
   const isMaison = q.isMaison;
   const isFrac = q.isFrac;
