@@ -569,7 +569,6 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 .g-chip-num { font-size:0.95rem; font-weight:800; color:var(--text); padding:5px 14px; }
 .g-chip-score { padding:5px 11px; }
 .g-chip-stars { font-size:0.8rem; letter-spacing:1px; padding:5px 10px; white-space:nowrap; }
-.g-chip-stars:empty { display:none; }
 /* Barre de temps du calcul : même hauteur que le bouton Pause */
 .g-timer { flex:1 1 60px; min-width:50px; height:28px; box-sizing:border-box; border-radius:50px; background:var(--card); border:1.5px solid var(--surface); overflow:hidden; }
 .g-timer-fill { height:100%; width:0; background:var(--accent3); border-radius:50px; transition:width .12s linear, background .25s; }
@@ -9186,7 +9185,9 @@ function showQuestion(){
   document.getElementById('progressFill').style.width=(curQ/nbQ*100)+'%';
   document.getElementById('calculLabel').textContent=titreCalcul(q);   // titre du type de calcul (ex. « Additionner 2 entiers »)
   document.getElementById('calculEtoiles').textContent='';
-  document.getElementById('gEtoiles').textContent=q._niv?'⭐'.repeat(q._niv):'';   // niveau travaillé
+  // étoiles du niveau travaillé : la case garde toujours la largeur de 5 étoiles (étoiles absentes = invisibles), donc la barre de temps ne change pas de taille
+  { const n=Math.max(0,Math.min(5,q._niv||0)), g=Math.floor((5-n)/2), d=5-n-g, vide=k=>'<span style="visibility:hidden">'+'⭐'.repeat(k)+'</span>';
+    const ge=document.getElementById('gEtoiles'); ge.innerHTML=vide(g)+'⭐'.repeat(n)+vide(d); ge.style.visibility=n?'':'hidden'; }
 
   const isMaison = q.isMaison;
   const isFrac = q.isFrac;
