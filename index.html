@@ -9185,9 +9185,9 @@ function showQuestion(){
   document.getElementById('progressFill').style.width=(curQ/nbQ*100)+'%';
   document.getElementById('calculLabel').textContent=titreCalcul(q);   // titre du type de calcul (ex. « Additionner 2 entiers »)
   document.getElementById('calculEtoiles').textContent='';
-  // étoiles du niveau travaillé : la case garde toujours la largeur de 5 étoiles (réservée par 5 étoiles invisibles) ; les étoiles du niveau sont centrées exactement par-dessus
-  { const n=Math.max(0,Math.min(5,q._niv||0)), ge=document.getElementById('gEtoiles');
-    ge.innerHTML='<span style="visibility:hidden">⭐⭐⭐⭐⭐</span><span style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;text-indent:1px;">'+'⭐'.repeat(n)+'</span>';
+  // étoiles du niveau travaillé : la case garde toujours la largeur de 6 étoiles (réservée par 6 étoiles invisibles) ; les étoiles du niveau sont centrées exactement par-dessus
+  { const n=Math.max(0,Math.min(6,q._niv||0)), ge=document.getElementById('gEtoiles');
+    ge.innerHTML='<span style="visibility:hidden">⭐⭐⭐⭐⭐⭐</span><span style="position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;text-indent:1px;">'+'⭐'.repeat(n)+'</span>';
     ge.style.visibility=n?'':'hidden'; }
 
   const isMaison = q.isMaison;
