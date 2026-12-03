@@ -1105,6 +1105,58 @@ body.cat-proport { --clr-active: #0652dd; }
 .menu-objectif { margin:2px 6px 6px; padding:8px 10px; border-radius:10px; background:var(--card2); font-size:0.78rem; font-weight:700; text-align:center; cursor:pointer; }
 .obj-actions { display:flex; justify-content:center; gap:14px; margin-top:6px; }
 .obj-lien { background:none; border:none; color:var(--muted); font-family:'Nunito',sans-serif; font-weight:800; font-size:0.74rem; text-decoration:underline; cursor:pointer; padding:2px 4px; }
+/* ========== CATALOGUE DES CALCULS (espace enseignant, lecture seule) ========== */
+#sEnsCatalogue { justify-content:flex-start; }
+html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:28px; }
+.cat-wrap { width:100%; }
+.cat-haut { display:flex; align-items:center; gap:10px; width:100%; }
+.cat-sous { width:100%; text-align:center; color:var(--muted); font-size:0.82rem; font-weight:700; margin:2px 0 12px; line-height:1.4; }
+.cat-onglets { margin-bottom:12px; }
+html.ens-pc .cat-onglets { grid-template-columns:repeat(6,1fr); }
+html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(230px,1fr) minmax(250px,1.05fr) 2.3fr; gap:16px; align-items:start; }
+.cat-col-titre { font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin:0 0 8px; }
+.cat-liste { display:flex; flex-direction:column; gap:7px; }
+.cat-comp { text-align:left; background:var(--card); border:2px solid transparent; border-radius:12px; padding:9px 12px; color:var(--text); font-family:'Nunito',sans-serif; cursor:pointer; display:flex; flex-direction:column; gap:3px; transition:all .13s; }
+.cat-comp:hover { background:var(--card2); }
+.cat-comp.selected { border-color:var(--clr); background:var(--card2); }
+.cat-comp.off { opacity:.5; }
+.cat-comp-nom { font-weight:800; font-size:0.86rem; line-height:1.3; }
+.cat-comp-frise { font-size:0.72rem; color:var(--muted); font-weight:700; }
+.cat-synth { background:var(--card); border-radius:14px; padding:12px 14px; border-left:5px solid var(--clr); margin-bottom:10px; }
+.cat-synth-nom { font-weight:800; font-size:0.95rem; color:var(--clr); margin-bottom:4px; }
+.cat-synth-temps { font-weight:800; font-size:0.9rem; margin-bottom:4px; }
+.cat-synth-prog { font-size:0.78rem; color:var(--muted); font-weight:600; line-height:1.4; }
+.cat-synth-off { margin-top:6px; font-size:0.75rem; font-weight:800; color:var(--accent1); }
+.cat-pals { display:flex; flex-direction:column; gap:7px; }
+.cat-pal { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; align-items:center; text-align:left; background:var(--card); border:2px solid transparent; border-radius:12px; padding:9px 12px; color:var(--text); font-family:'Nunito',sans-serif; cursor:pointer; transition:all .13s; }
+.cat-pal:hover { background:var(--card2); }
+.cat-pal.selected { border-color:var(--clr); background:var(--card2); }
+.cat-pal-et { font-size:0.8rem; grid-row:1 / span 2; min-width:5.4em; }
+.cat-pal-t { font-weight:900; font-size:1.15rem; color:var(--clr); }
+.cat-pal-d { font-size:0.72rem; color:var(--muted); font-weight:600; line-height:1.3; }
+.cat-badge-reg { display:inline-block; margin-left:6px; font-size:0.65rem; font-weight:800; color:var(--accent2); border:1px solid var(--accent2); border-radius:50px; padding:0 6px; vertical-align:middle; }
+.cat-barre { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-bottom:10px; }
+.cat-barre button { background:var(--card); border:2px solid transparent; border-radius:10px; padding:9px 0; color:var(--text); font-family:'Nunito',sans-serif; font-weight:800; font-size:0.85rem; cursor:pointer; }
+.cat-barre button.selected { border-color:var(--clr); background:var(--card2); color:var(--clr); }
+.cat-detail { background:var(--card); border-radius:14px; padding:12px 14px; margin-bottom:12px; text-align:center; }
+.cat-detail-t { font-weight:900; font-size:1.7rem; color:var(--clr); }
+.cat-detail-d { font-size:0.8rem; color:var(--muted); font-weight:700; margin-top:2px; }
+.cat-ex-entete { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 10px; margin-bottom:10px; }
+.cat-ex-entete .cat-col-titre { margin:0; }
+.cat-ex-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.cat-ex-btns .btn { padding:8px 14px; font-size:0.8rem; margin:0; width:auto; }
+.cat-ex-grid { display:grid; grid-template-columns:1fr; gap:6px; }
+html.ens-pc .cat-ex-grid { grid-auto-flow:column; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(5,auto); gap:8px 12px; }
+.cat-ex { display:grid; grid-template-columns:2em 1fr auto; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; cursor:pointer; }
+.cat-ex:hover { background:var(--card2); }
+.cat-ex-n { color:var(--muted); font-weight:800; font-size:0.8rem; text-align:center; }
+.cat-ex-t { font-weight:800; font-size:1.25rem; white-space:pre-line; }
+html.ens-pc .cat-ex-t { font-size:1.45rem; }
+.cat-ex-note { display:block; font-size:0.68rem; font-weight:700; color:var(--muted); }
+.cat-rep { font-weight:900; font-size:1.15rem; color:var(--accent3); opacity:0; transition:opacity .2s; text-align:right; }
+.cat-ex.revele .cat-rep { opacity:1; }
+.cat-vide { text-align:center; color:var(--muted); font-weight:700; padding:24px 10px; }
+
 </style>
 </head>
 <body>
@@ -4265,6 +4317,7 @@ window.MoteurAdaptatif = {
       <div class="app-title ens-section ens-titre-pc">Suivi des élèves</div>
       <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirResultats()">📊 Résultats des élèves</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirEvaluation()">📄 Évaluation / entraînement imprimable</button>
+      <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirCatalogue()">📚 Catalogue des calculs</button>
     </div>
 
     <div class="ens-bloc">
@@ -4362,6 +4415,18 @@ window.MoteurAdaptatif = {
     <div class="progres-legende" id="calcLegende"></div>
     <div id="calcCorps"></div>
   </div>
+</div>
+
+<!-- ====================================================
+     ÉCRAN ENSEIGNANT : CATALOGUE DES CALCULS (consultation : tous les calculs, tous les niveaux ⭐, temps et exemples)
+===================================================== -->
+<div class="screen" id="sEnsCatalogue">
+  <div class="cat-haut" style="margin-top:6px;">
+    <button class="btn btn-secondary" id="catBtnRetour" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterCatalogue()">← Retour</button>
+  </div>
+  <div class="app-title" style="margin-top:14px;font-size:1.8rem;">📚 Catalogue des calculs</div>
+  <div class="cat-sous">Ce qui est demandé aux élèves, niveau par niveau (consultation uniquement)</div>
+  <div id="catCorps" style="width:100%;"></div>
 </div>
 
 <!-- ====================================================
@@ -6586,6 +6651,189 @@ async function transmettreCalculsAuxEleves(){
   st.style.color='var(--accent1)';
   st.textContent='⚠️ Enregistré, mais PAS encore transmis aux élèves'+(echecs?' (classe : '+echecs.join(', ')+')':'')+'. ';
   const b=document.createElement('button'); b.className='res-retry'; b.textContent='Réessayer'; b.onclick=transmettreCalculsAuxEleves; st.appendChild(b);
+}
+
+// ================================================================
+// CATALOGUE DES CALCULS (lecture seule) : catégories → compétences → paliers (⭐) + exemples tirés du vrai générateur
+// ================================================================
+const CAT_NB_EX_PC=15, CAT_NB_EX_MOBILE=10;
+let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catRevele=new Set(), catTout=false;
+const _catDesc=new Map();
+const catModePC=()=>document.documentElement.classList.contains('ens-pc');
+const catNomType=t=>t.name.replace(/\n/g,' ');
+function catEl(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function catReglages(){ return reglagesActifs||MoteurAdaptatif.reglagesParDefaut; }
+function catTemps(id,p){ try{ return MoteurAdaptatif.tempsReference(id,p,catReglages()); }catch(e){ return null; } }
+function catTempsAuto(id,p){ try{ return MoteurAdaptatif.estimerTempsReference(id,p); }catch(e){ return null; } }
+function catFmtTemps(s){ if(s==null) return '—'; if(s<60) return s+' s'; const m=Math.floor(s/60), r=s%60; return m+' min'+(r?' '+String(r).padStart(2,'0')+' s':''); }
+function catFrise(id){ const t=[1,2,3,4,5,6].map(p=>catTemps(id,p)); return t.some(x=>x==null)?'':'⏱ '+t.join(' · ')+' s'; }
+// Courte description d'un palier, déduite d'exemples tirés au hasard (chiffres max, nombre de termes, décimaux)
+function catDescription(id,p){
+  const cle=id+':'+p; if(_catDesc.has(cle)) return _catDesc.get(cle);
+  let ch=0, dec=false, tm=2, ok=false;
+  for(let i=0;i<20;i++){
+    let q; try{ q=adapterQuestion(MoteurCM.genQ(id,p),id,p); }catch(e){ continue; }
+    const txt=String((q.raw&&q.raw.text)||q.text||'');
+    const nb=txt.match(/\d+(?:[.,]\d+)?/g)||[]; if(!nb.length) continue; ok=true;
+    nb.forEach(n=>{ const parts=n.replace(',','.').split('.'); ch=Math.max(ch,parts[0].length); if(parts[1]) dec=true; });
+    tm=Math.max(tm,(txt.match(/[+\-−×÷]/g)||[]).length+1);
+  }
+  const parts=[];
+  if(ok){ parts.push("nombres jusqu'à "+ch+' chiffre'+(ch>1?'s':'')); if(dec) parts.push('décimaux'); if(tm>2) parts.push(tm+' termes'); }
+  const d=parts.join(' · '); _catDesc.set(cle,d); return d;
+}
+function catMettreEnForme(q){
+  let t;
+  if(q.isFrac) t=fracLabel(q)+' = ?';
+  else if(q.isMaison) t=q.raw.text;
+  else t=q.text;
+  let note=q.consigne||'';
+  if(q.isChoice&&q.options) note=(note?note+' · ':'')+'choix : '+q.options.join(' / ');
+  let rep; try{ rep=reponseAttendue({isDual:q.isDual,values:q.values,labels:q.labels,ans:q.answer,alts:q.acceptees||[]}); }catch(e){ rep=String(q.answer); }
+  return {t,note,rep};
+}
+function catTirer(id,p,n){
+  const res=[], vus=new Set();
+  for(let e=0;res.length<n&&e<n*60;e++){
+    let q; try{ q=adapterQuestion(MoteurCM.genQ(id,p),id,p); }catch(x){ continue; }
+    let k; try{ k=cleDedoublonnage(q); }catch(x){ k=q.text; }
+    if(vus.has(k)) continue; vus.add(k); res.push(catMettreEnForme(q));
+  }
+  for(let e=0;res.length<n&&e<n*60;e++){   // peu de variété possible : on accepte des doublons
+    try{ res.push(catMettreEnForme(adapterQuestion(MoteurCM.genQ(id,p),id,p))); }catch(x){}
+  }
+  return res;
+}
+function catRegenerer(){
+  catExemples=catSub?catTirer(catSub,catPalier,catModePC()?CAT_NB_EX_PC:CAT_NB_EX_MOBILE):[];
+  catRevele=new Set(); catTout=false;
+}
+async function ouvrirCatalogue(){
+  catEtape=1; catSub=null; catPalier=1; catExemples=[];
+  document.getElementById('catCorps').innerHTML='<div class="progres-msg">⏳ Chargement…</div>';
+  nav('EnsCatalogue','fwd');
+  try{ await chargerReglagesPourAffichage(); }catch(e){ /* temps par défaut */ }
+  if(catModePC()) catChoisirCat(catCat); else { catCat=catCat||'add'; rendreCatalogue(); }
+}
+function quitterCatalogue(){
+  if(!catModePC()&&catEtape>1){ catEtape--; if(catEtape===1) catSub=null; rendreCatalogue(); window.scrollTo(0,0); return; }
+  nav('EnsAdmin','back');
+}
+function catChoisirCat(cat){
+  catCat=cat; catPalier=1;
+  if(catModePC()){ catSub=TYPES[cat][0].id; catRegenerer(); }
+  else { catSub=null; catEtape=2; }
+  rendreCatalogue(); if(!catModePC()) window.scrollTo(0,0);
+}
+function catChoisirSub(id){ catSub=id; catPalier=1; catEtape=3; catRegenerer(); rendreCatalogue(); window.scrollTo(0,0); }
+function catChoisirPalier(p){ catPalier=p; catRegenerer(); rendreCatalogue(); }
+function catNouveaux(){ catRegenerer(); rendreCatalogue(); }
+function catToutBasculer(){
+  catTout=!catTout; catRevele=new Set(catTout?catExemples.map((_,i)=>i):[]);
+  document.querySelectorAll('.cat-ex').forEach((e,i)=>e.classList.toggle('revele',catRevele.has(i)));
+  const b=document.getElementById('catBtnRep'); if(b) b.textContent=catTout?'🚫 Masquer les réponses':'👁 Afficher les réponses';
+}
+function catBasculerLigne(i,el){
+  if(catRevele.has(i)) catRevele.delete(i); else catRevele.add(i);
+  el.classList.toggle('revele',catRevele.has(i));
+}
+// ---- Morceaux d'interface ----
+function catOnglets(){
+  const tabs=catEl('div','progres-onglets eval-tabs cat-onglets');
+  ORDRE_CATS.forEach(cat=>{
+    const b=catEl('button','progres-onglet'+(cat===catCat&&(catModePC()||catEtape>1)?' selected':'')); b.type='button';
+    b.style.setProperty('--clr',COULEURS_CAT[cat]);
+    b.innerHTML='<span class="po-icon">'+(CAT_ICONS[cat]||'')+'</span><span>'+CAT_NAMES[cat]+'</span>';
+    b.onclick=()=>catChoisirCat(cat); tabs.appendChild(b);
+  });
+  return tabs;
+}
+function catListe(){
+  const l=catEl('div','cat-liste');
+  TYPES[catCat].forEach(t=>{
+    const b=catEl('button','cat-comp'+(t.id===catSub?' selected':'')+(calculActif(t.id)?'':' off')); b.type='button';
+    b.appendChild(catEl('span','cat-comp-nom',catNomType(t)));
+    const f=catFrise(t.id); if(f) b.appendChild(catEl('span','cat-comp-frise',f));
+    b.onclick=()=>catModePC()?(catSub=t.id,catPalier=1,catRegenerer(),rendreCatalogue()):catChoisirSub(t.id);
+    l.appendChild(b);
+  });
+  return l;
+}
+function catSynthese(){
+  const t=catTrouverType(catSub), box=catEl('div','cat-synth');
+  box.appendChild(catEl('div','cat-synth-nom',catNomType(t)));
+  box.appendChild(catEl('div','cat-synth-temps','⭐ '+catFmtTemps(catTemps(catSub,1))+'  →  ⭐⭐⭐⭐⭐⭐ '+catFmtTemps(catTemps(catSub,6))));
+  const d1=catDescription(catSub,1), d6=catDescription(catSub,6);
+  if(d1||d6) box.appendChild(catEl('div','cat-synth-prog','Départ : '+(d1||'—')+'\nArrivée : '+(d6||'—')));
+  box.lastChild&&(box.lastChild.style.whiteSpace='pre-line');
+  if(!calculActif(catSub)) box.appendChild(catEl('div','cat-synth-off','⚠️ Non proposé aux élèves (décoché dans « Choix des calculs »)'));
+  return box;
+}
+function catTrouverType(id){ for(const c of ORDRE_CATS){ const t=TYPES[c].find(x=>x.id===id); if(t) return t; } return null; }
+function catReglé(id,p){ const a=catTempsAuto(id,p), r=catTemps(id,p); return a!=null&&r!=null&&a!==r; }
+function catPaliersPC(){
+  const l=catEl('div','cat-pals');
+  for(let p=1;p<=6;p++){
+    const b=catEl('button','cat-pal'+(p===catPalier?' selected':'')); b.type='button';
+    b.appendChild(catEl('span','cat-pal-et','⭐'.repeat(p)));
+    const t=catEl('span','cat-pal-t','⏱ '+catFmtTemps(catTemps(catSub,p)));
+    if(catReglé(catSub,p)) t.appendChild(catEl('span','cat-badge-reg','✎ réglé par vous'));
+    b.appendChild(t); b.appendChild(catEl('span','cat-pal-d',catDescription(catSub,p)||' '));
+    b.onclick=()=>catChoisirPalier(p); l.appendChild(b);
+  }
+  return l;
+}
+function catPaliersMobile(){
+  const frag=document.createDocumentFragment(), barre=catEl('div','cat-barre');
+  for(let p=1;p<=6;p++){
+    const b=catEl('button',p===catPalier?'selected':'',p+'⭐'); b.type='button'; b.onclick=()=>catChoisirPalier(p); barre.appendChild(b);
+  }
+  frag.appendChild(barre);
+  const det=catEl('div','cat-detail');
+  const t=catEl('div','cat-detail-t','⏱ '+catFmtTemps(catTemps(catSub,catPalier)));
+  if(catReglé(catSub,catPalier)) t.appendChild(catEl('span','cat-badge-reg','✎ réglé par vous'));
+  det.appendChild(t);
+  det.appendChild(catEl('div','cat-detail-d','Palier '+'⭐'.repeat(catPalier)+(catDescription(catSub,catPalier)?' · '+catDescription(catSub,catPalier):'')));
+  frag.appendChild(det);
+  return frag;
+}
+function catBlocExemples(){
+  const bloc=catEl('div');
+  const ent=catEl('div','cat-ex-entete');
+  ent.appendChild(catEl('div','cat-col-titre','⭐'.repeat(catPalier)+' · '+catExemples.length+' exemples'));
+  const btns=catEl('div','cat-ex-btns');
+  const b1=catEl('button','btn btn-secondary','🔄 Nouveaux exemples'); b1.type='button'; b1.onclick=catNouveaux;
+  const b2=catEl('button','btn btn-secondary',catTout?'🚫 Masquer les réponses':'👁 Afficher les réponses'); b2.type='button'; b2.id='catBtnRep'; b2.onclick=catToutBasculer;
+  btns.appendChild(b1); btns.appendChild(b2); ent.appendChild(btns); bloc.appendChild(ent);
+  if(!catExemples.length){ bloc.appendChild(catEl('div','cat-vide','Aucun exemple disponible pour ce palier.')); return bloc; }
+  const g=catEl('div','cat-ex-grid');
+  catExemples.forEach((x,i)=>{
+    const r=catEl('div','cat-ex'+(catRevele.has(i)?' revele':''));
+    r.appendChild(catEl('span','cat-ex-n',String(i+1)));
+    const c=catEl('span'); c.appendChild(catEl('span','cat-ex-t',x.t)); if(x.note) c.appendChild(catEl('span','cat-ex-note',x.note)); r.appendChild(c);
+    r.appendChild(catEl('span','cat-rep',x.rep));
+    r.onclick=()=>catBasculerLigne(i,r); g.appendChild(r);
+  });
+  bloc.appendChild(g);
+  return bloc;
+}
+function rendreCatalogue(){
+  const corps=document.getElementById('catCorps'), pc=catModePC(); corps.innerHTML='';
+  const wrap=catEl('div','cat-wrap'); wrap.style.setProperty('--clr',COULEURS_CAT[catCat]); corps.appendChild(wrap);
+  const retour=document.getElementById('catBtnRetour');
+  if(retour) retour.textContent=(!pc&&catEtape===3)?'← '+CAT_NAMES[catCat]:(!pc&&catEtape===2)?'← Catégories':'← Retour';
+  if(pc){
+    wrap.appendChild(catOnglets());
+    const cols=catEl('div','cat-cols');
+    const c1=catEl('div'); c1.appendChild(catEl('div','cat-col-titre','Calculs')); c1.appendChild(catListe());
+    const c2=catEl('div'); c2.appendChild(catEl('div','cat-col-titre','Niveaux')); c2.appendChild(catSynthese()); c2.appendChild(catPaliersPC());
+    const c3=catEl('div'); c3.appendChild(catBlocExemples());
+    cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); wrap.appendChild(cols);
+    return;
+  }
+  if(catEtape===1){ wrap.appendChild(catEl('div','cat-sous','Choisis une catégorie de calculs')); wrap.appendChild(catOnglets()); return; }
+  if(catEtape===2){ wrap.appendChild(catOnglets()); wrap.appendChild(catEl('div','cat-col-titre',CAT_NAMES[catCat]+' · choisis un calcul')); wrap.appendChild(catListe()); return; }
+  wrap.appendChild(catSynthese()); wrap.appendChild(catPaliersMobile()); wrap.appendChild(catBlocExemples());
 }
 
 // ================================================================
