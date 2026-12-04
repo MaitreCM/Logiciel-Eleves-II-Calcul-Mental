@@ -1109,13 +1109,16 @@ body.cat-proport { --clr-active: #0652dd; }
 #sEnsCatalogue { justify-content:flex-start; }
 html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:28px; }
 .cat-wrap { width:100%; }
-.cat-haut { display:flex; align-items:center; gap:16px; width:100%; margin-top:6px; }
-.cat-haut .app-title { margin:0; font-size:1.6rem; text-align:left; }
-.cat-sous { width:100%; text-align:left; color:var(--muted); font-size:0.82rem; font-weight:700; margin:8px 0 12px; line-height:1.4; }
+.cat-haut { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:100%; margin-top:6px; }
+.cat-haut .app-title { margin:0; width:100%; text-align:center; }
+html.ens-pc .cat-haut { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; }
+html.ens-pc .cat-haut .app-title { width:auto; }
+html.ens-pc .cat-haut .btn { justify-self:start; }
+.cat-sous { width:100%; text-align:center; color:var(--muted); font-size:0.82rem; font-weight:700; margin:8px 0 12px; line-height:1.4; }
 .cat-statut { width:100%; min-height:1.2em; font-size:0.8rem; font-weight:800; margin:0 0 8px; }
 .cat-onglets { margin-bottom:12px; }
 html.ens-pc .cat-onglets { grid-template-columns:repeat(6,1fr); }
-html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(230px,1fr) minmax(190px,0.62fr) 2.4fr; gap:16px; align-items:start; }
+html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(210px,0.8fr) minmax(330px,1.3fr) minmax(430px,1.9fr); gap:16px; align-items:start; }
 .cat-col-titre { font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin:0 0 8px; }
 .cat-liste { display:flex; flex-direction:column; gap:7px; }
 .cat-comp { text-align:left; background:var(--card); border:2px solid transparent; border-radius:12px; padding:10px 12px; color:var(--text); font-family:'Nunito',sans-serif; cursor:pointer; transition:all .13s; font-weight:800; font-size:0.86rem; line-height:1.3; }
@@ -1123,27 +1126,33 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(230px,1fr) mi
 .cat-comp.selected { border-color:var(--clr); background:var(--card2); }
 .cat-comp.off { opacity:.5; }
 .cat-nom-sub { font-weight:800; font-size:0.95rem; color:var(--clr); margin:0 0 10px; }
-.cat-pals { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.cat-pal { display:flex; flex-direction:column; align-items:center; gap:5px; background:var(--card); border:2px solid transparent; border-radius:12px; padding:9px 6px; color:var(--text); cursor:pointer; transition:all .13s; }
+.cat-pals { display:flex; flex-direction:column; gap:8px; }
+.cat-pal { display:flex; align-items:center; gap:12px; background:var(--card); border:2px solid transparent; border-radius:12px; padding:9px 10px; color:var(--text); cursor:pointer; transition:all .13s; }
 .cat-pal:hover { background:var(--card2); }
 .cat-pal.selected { border-color:var(--clr); background:var(--card2); }
-.cat-pal-et { font-size:0.74rem; line-height:1.2; text-align:center; }
-.cat-pal-ligne { display:flex; align-items:center; gap:4px; font-weight:800; color:var(--muted); font-size:0.8rem; }
-.cat-pal-inp { width:3.4em; text-align:center; font-family:'Nunito',sans-serif; font-weight:900; font-size:1.05rem; color:var(--clr); background:var(--surface); border:2px solid rgba(128,128,128,.35); border-radius:8px; padding:3px 2px; }
+.cat-pal-et { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; width:2.7em; flex-shrink:0; font-size:0.85rem; line-height:1.15; }
+.cat-pal-et span { display:inline-block; }
+.cat-pal-droite { flex:1; min-width:0; }
+.cat-pal-ligne { display:flex; align-items:center; gap:5px; font-weight:800; color:var(--muted); font-size:0.8rem; margin-bottom:4px; }
+.cat-pal-inp { width:3.6em; text-align:center; font-family:'Nunito',sans-serif; font-weight:900; font-size:1.05rem; color:var(--clr); background:var(--surface); border:2px solid rgba(128,128,128,.35); border-radius:8px; padding:3px 2px; }
 .cat-pal-inp:focus { outline:none; border-color:var(--clr); }
 .cat-pal-inp.modif { border-color:var(--accent2); }
 .cat-pal-inp:disabled { opacity:.6; }
+.cat-pal-d { font-size:0.76rem; color:var(--text); font-weight:600; line-height:1.35; }
+.cat-pal-n { font-size:0.72rem; color:var(--clr); font-weight:800; line-height:1.35; margin-top:3px; }
 .cat-ex-entete { margin-bottom:10px; }
 .cat-ex-entete .cat-col-titre { margin:0 0 3px; }
 .cat-ex-aide { font-size:0.75rem; color:var(--muted); font-weight:700; }
 .cat-ex-grid { display:grid; grid-template-columns:1fr; gap:6px; }
-html.ens-pc .cat-ex-grid { grid-auto-flow:column; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(5,auto); gap:8px 12px; }
+html.ens-pc .cat-ex-grid { grid-auto-flow:column; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(10,auto); gap:8px 12px; }
 .cat-ex { display:grid; grid-template-columns:2em 1fr; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
 .cat-ex-n { color:var(--muted); font-weight:800; font-size:0.8rem; text-align:center; }
 .cat-ex-t { font-weight:800; font-size:1.25rem; white-space:pre-line; }
-html.ens-pc .cat-ex-t { font-size:1.45rem; }
+html.ens-pc .cat-ex-t { font-size:1.3rem; }
 .cat-ex-note { display:block; font-size:0.68rem; font-weight:700; color:var(--muted); }
 .cat-vide { text-align:center; color:var(--muted); font-weight:700; padding:24px 10px; }
+
+#sEnsAdmin .ens-section.ens-attendus, html.ens-pc #sEnsAdmin .ens-bloc .ens-section.ens-attendus { margin-top:3.2rem; }
 
 </style>
 </head>
@@ -4305,7 +4314,7 @@ window.MoteurAdaptatif = {
       <div class="app-title ens-section ens-titre-pc">Suivi des élèves</div>
       <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirResultats()">📊 Résultats des élèves</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirEvaluation()">📄 Évaluation / entraînement imprimable</button>
-      <div class="app-title ens-section">Les attendus</div>
+      <div class="app-title ens-section ens-attendus">Les attendus</div>
       <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirCatalogue()">📚 Répertoire des calculs</button>
     </div>
 
@@ -4413,6 +4422,7 @@ window.MoteurAdaptatif = {
   <div class="cat-haut">
     <button class="btn btn-secondary" id="catBtnRetour" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterCatalogue()">← Retour</button>
     <div class="app-title">📚 Répertoire des calculs</div>
+    <span></span>
   </div>
   <div class="cat-sous">Ce qui est demandé aux élèves, niveau par niveau (consultation ou modification du temps uniquement)</div>
   <div class="cat-statut" id="catStatut"></div>
@@ -6647,7 +6657,7 @@ async function transmettreCalculsAuxEleves(){
 // RÉPERTOIRE DES CALCULS : catégories → compétences → niveaux (⭐) + exemples tirés du vrai générateur
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
-const CAT_NB_EX_PC=15, CAT_NB_EX_MOBILE=10;
+const CAT_NB_EX_PC=20, CAT_NB_EX_MOBILE=10;
 let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
@@ -6657,6 +6667,127 @@ function catTemps(id,p){ try{ return MoteurAdaptatif.tempsReference(id,p,catRegl
 function catTempsAuto(id,p){ try{ return MoteurAdaptatif.estimerTempsReference(id,p); }catch(e){ return null; } }
 function catReglé(id,p){ const a=catTempsAuto(id,p), r=catTemps(id,p); return a!=null&&r!=null&&a!==r; }
 function catTrouverType(id){ for(const c of ORDRE_CATS){ const t=TYPES[c].find(x=>x.id===id); if(t) return t; } return null; }
+// ---- Descriptif détaillé de chaque niveau : déduit d'exemples tirés du vrai générateur ----
+const _catDescCache=new Map();
+const catFmtNb=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
+function catNombres(txt){ return (String(txt).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')); }
+// Nombre de colonnes avec retenue (addition) ou emprunt (soustraction) ; null si non applicable
+function catRetenues(op,nums){
+  const dec=Math.max(...nums.map(n=>(n.split('.')[1]||'').length));
+  const v=nums.map(n=>Math.round(Number(n)*Math.pow(10,dec)));
+  if(v.some(x=>!Number.isFinite(x)||x>1e12)) return null;
+  if(op==='+'){
+    const t=v.map(String), L=Math.max(...t.map(s=>s.length)); let carry=0, n=0;
+    for(let i=0;i<L;i++){ let s=carry; t.forEach(x=>{ const d=x[x.length-1-i]; s+=d?+d:0; }); carry=Math.floor(s/10); if(carry>0) n++; }
+    return n;
+  }
+  const a=String(v[0]), b=String(v.slice(1).reduce((x,y)=>x+y,0));
+  if(Number(b)>Number(a)) return null;
+  let n=0, emprunt=0;
+  for(let i=0;i<a.length;i++){ const da=+a[a.length-1-i], db=b[b.length-1-i]?+b[b.length-1-i]:0; if(da-emprunt<db){ n++; emprunt=1; } else emprunt=0; }
+  return n;
+}
+function catAnalyse(id,p){
+  const N=60, cat=MoteurAdaptatif.CATEGORIE_PAR_SOUS_COMPETENCE[id];
+  const S={n:0,maxV:0,termes:[],decs:new Set(),retenues:[],ops:new Set(),trous:0,choix:0,dual:null,decRes:0,
+           multiples10:0,fin9:0,fin89:0,arrondis:new Set(),unites:{},fracs:[],autre:[], second:new Set(), digits2:[], premiers:new Set()};
+  for(let i=0;i<N;i++){
+    let q; try{ q=adapterQuestion(MoteurCM.genQ(id,p),id,p); }catch(e){ continue; }
+    S.n++;
+    const txt=String((q.raw&&q.raw.text)||q.text||'');
+    if(q.isFrac){ S.fracs.push(q.fracDisplay); continue; }
+    if(q.isChoice) S.choix++;
+    if(q.isDual) S.dual=(q.labels||[]).filter(Boolean);
+    if(/\?/.test(txt)) S.trous++;
+    const nb=catNombres(txt);
+    (txt.match(/[+×÷−]|\s-\s/g)||[]).forEach(o=>S.ops.add(o.trim()));
+    nb.forEach(x=>{ const [e,d]=x.split('.'); S.maxV=Math.max(S.maxV,Number(x)); if(d) S.decs.add(d.length); });
+    S.termes.push(nb.length);
+    if(nb.length>=2){ S.second.add(nb[1]); S.premiers.add(nb[0]); S.digits2.push(nb[1].split('.')[0].length); }
+    if(nb.length&&nb.every(x=>Number(x)%10===0)) S.multiples10++;
+    if(nb.some(x=>!x.includes('.')&&x.endsWith('9'))) S.fin9++;
+    if(nb.some(x=>!x.includes('.')&&/[89]$/.test(x))) S.fin89++;
+    if(typeof q.answer==='number'&&!Number.isInteger(q.answer)&&!q.isDual) S.decRes++;
+    (txt+' '+(q.consigne||'')).replace(/(unité|dizaine|centaine|millier)/g,(m,u)=>{ S.arrondis.add(u); });
+    if(cat==='grandeurs'){
+      (txt.match(/\d\s*([A-Za-zéÉ]+[23³]?)/g)||[]).forEach(m=>{ const u=m.replace(/^\d\s*/,'').replace('3','³').replace('2','²'); S.unites[u]=(S.unites[u]||0)+1; });
+      if(/€/.test(txt)) S.unites['€']=(S.unites['€']||0)+1;
+    }
+    if(!q.isDual&&!nb.length) S.autre.push(txt);
+    // retenues (calculs « a + b », « a − b » sans trou)
+    if(!/\?/.test(txt)&&nb.length>=2&&(cat==='addition'||cat==='soustraction')){
+      const op=cat==='addition'?'+':'-';
+      if(S.ops.size===1&&(cat==='addition'?S.ops.has('+'):(S.ops.has('−')||S.ops.has('-')))){ const r=catRetenues(op,nb); if(r!==null) S.retenues.push(r); }
+    }
+  }
+  const F=[], pc=(k)=>S.n?k/S.n:0;
+  if(!S.n) return F;
+  // 1) fractions
+  if(S.fracs.length){
+    const types=new Set(S.fracs.map(f=>f.type));
+    const nom={qte:"fraction d'une quantité",sub_ent:'entier − fraction',add_ent:'entier + fraction',add:'fractions à additionner',sub:'fractions à soustraire'};
+    F.push([...types].map(t=>nom[t]||'fractions').join(', '));
+    const memeDen=S.fracs.every(f=>f.d2===undefined||f.d1===f.d2);
+    if(S.fracs.some(f=>f.d2!==undefined)) F.push(memeDen?'même dénominateur':'dénominateurs différents');
+    F.push('dénominateurs jusqu\'à '+Math.max(...S.fracs.map(f=>Math.max(f.d1||0,f.d2||0))));
+    return F;
+  }
+  // 2) nature des questions
+  if(S.choix>pc(0)) F.push('réponse à choisir parmi des propositions');
+  if(id==='tablesMultiplication'||id==='tablesMultiplicationATrou'){
+    const cfg=((MoteurCM.paliersConfig[id]||[])[p-1])||{};
+    if(Array.isArray(cfg.tables)){
+      F.push((id==='tablesMultiplicationATrou'?'facteur manquant · ':'')+'tables de '+cfg.tables.join(', '));
+      if(cfg.facteurMax) F.push("autre facteur jusqu'à "+cfg.facteurMax);
+      return F;
+    }
+  }
+  const unites=Object.entries(S.unites).filter(e=>e[1]>=3).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,6);
+  if(unites.length) F.push('unités : '+unites.join(', '));
+  if(S.arrondis.size){ const o={unité:"à l'unité",dizaine:'à la dizaine',centaine:'à la centaine',millier:'au millier'}; F.push('arrondi '+[...S.arrondis].map(x=>o[x]).join(' ou ')); }
+  // 3) taille des nombres
+  let p10=10; while(p10<=S.maxV) p10*=10;
+  F.push('nombres < '+catFmtNb(p10));
+  if(S.decs.size){ const d=[...S.decs].sort(); F.push('décimaux ('+d[0]+(d.length>1?' à '+d[d.length-1]:'')+' chiffre'+(d[d.length-1]>1?'s':'')+' après la virgule)'); }
+  // 4) nombre de termes
+  const tmax=Math.max(...S.termes), tmin=Math.min(...S.termes);
+  if(tmax>2) F.push(tmax+(unites.length?' valeurs':' nombres'));
+  // 5) multiplicateur / diviseur
+  const mul=S.ops.has('×'), div=S.ops.has('÷');
+  if((mul||div)&&S.second.size){
+    if(S.second.size<=4) F.push((mul?'multiplicateur : ':'diviseur : ')+[...S.second].sort((a,b)=>a-b).map(x=>catFmtNb(x).replace('.',',')).join(', '));
+    else{ const lo=Math.min(...S.digits2), hi=Math.max(...S.digits2); F.push((mul?'multiplicateur':'diviseur')+' de '+(lo===hi?lo:lo+' à '+hi)+' chiffre'+(hi>1?'s':'')); }
+  }
+  // 6) retenues
+  if(S.retenues.length>=10){
+    const avec=S.retenues.filter(r=>r>=1).length/S.retenues.length, plus=S.retenues.filter(r=>r>=2).length/S.retenues.length;
+    const mot='retenue';
+    if(avec===0) F.push('sans retenue');
+    else if(avec>=0.9) F.push(plus>=0.5?'plusieurs '+mot+'s':'avec '+mot);
+    else F.push('avec ou sans '+mot);
+  }
+  // 7) particularités
+  if(pc(S.multiples10)>=0.9) F.push('multiples de 10');
+  else if(pc(S.fin9)>=0.9) F.push('un nombre finissant par 9');
+  else if(pc(S.fin89)>=0.9) F.push('un nombre finissant par 8 ou 9');
+  if(cat!=='grandeurs'&&S.trous>0&&pc(S.trous)>=0.9&&id!=='maisonsDesNombres'&&id!=='complementsNbEntiers') F.push('nombre manquant à trouver');
+  if(id==='complementsNbEntiers'||id==='maisonsDesNombres') F.push('compléter pour atteindre le total');
+  if(S.dual&&S.dual.length) F.push('réponses : '+S.dual.map(x=>x.toLowerCase()).join(' et '));
+  if(S.decRes>0) F.push(pc(S.decRes)>=0.5?'résultat décimal':'résultat parfois décimal');
+  return F;
+}
+// Pour les 6 niveaux d'une compétence : {texte, nouveau} (nouveau = ce qui change par rapport au niveau précédent)
+function catDescriptions(id){
+  if(_catDescCache.has(id)) return _catDescCache.get(id);
+  const res=[]; let prec=[];
+  for(let p=1;p<=6;p++){
+    const f=catAnalyse(id,p);
+    const nouveau=p===1?[]:f.filter(x=>!prec.includes(x));
+    res.push({texte:f.join(' · '),nouveau:nouveau.join(' · ')});
+    prec=f;
+  }
+  _catDescCache.set(id,res); return res;
+}
 function catMettreEnForme(q){
   let t;
   if(q.isFrac) t=fracLabel(q)+' = ?';
@@ -6752,12 +6883,13 @@ function catListe(){
   });
   return l;
 }
-// Les 6 niveaux en « dé » (1 2 / 3 4 / 5 6) : clic sur la case = exemples du niveau ; le temps (en secondes) se modifie dans la case
+// Les 6 niveaux : étoiles (2 par ligne, peu larges) + temps modifiable + descriptif ; clic sur la case = exemples du niveau
 function catPaliers(){
-  const g=catEl('div','cat-pals');
+  const g=catEl('div','cat-pals'), desc=catDescriptions(catSub);
   for(let p=1;p<=6;p++){
     const c=catEl('div','cat-pal'+(p===catPalier?' selected':''));
-    c.appendChild(catEl('div','cat-pal-et','⭐'.repeat(p)));
+    const et=catEl('div','cat-pal-et'); for(let k=0;k<p;k++) et.appendChild(catEl('span',null,'⭐')); c.appendChild(et);
+    const droite=catEl('div','cat-pal-droite');
     const ligne=catEl('div','cat-pal-ligne');
     const inp=catEl('input','cat-pal-inp'+(catReglé(catSub,p)?' modif':'')); inp.type='text'; inp.inputMode='decimal';
     inp.value=catTemps(catSub,p); inp.disabled=!catEdition; inp.title=catEdition?'Temps en secondes (vide = temps automatique)':'Modification impossible hors connexion';
@@ -6765,7 +6897,11 @@ function catPaliers(){
     inp.onclick=e=>e.stopPropagation();
     inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); };
     inp.onchange=()=>catEnregistrerTemps(catSub,p,inp);
-    ligne.appendChild(inp); ligne.appendChild(catEl('span',null,'s')); c.appendChild(ligne);
+    ligne.appendChild(catEl('span',null,'⏱')); ligne.appendChild(inp); ligne.appendChild(catEl('span',null,'s')); droite.appendChild(ligne);
+    const d=desc[p-1];
+    droite.appendChild(catEl('div','cat-pal-d',d.texte||'—'));
+    if(d.nouveau) droite.appendChild(catEl('div','cat-pal-n','Nouveau : '+d.nouveau));
+    c.appendChild(droite);
     c.onclick=()=>catChoisirPalier(p); g.appendChild(c);
   }
   return g;
