@@ -6678,7 +6678,7 @@ async function transmettreCalculsAuxEleves(){
 // RÉPERTOIRE DES CALCULS : catégories → compétences → niveaux (⭐) + exemples tirés du vrai générateur
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
-const CAT_NB_EX_PC=8, CAT_NB_EX_MOBILE=10;
+const CAT_NB_EX_PC=10, CAT_NB_EX_MOBILE=10;
 let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null, catCorr=false;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
@@ -6942,6 +6942,20 @@ function catPaliers(){
 const _catOeil='<svg class="cat-oeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>';
 const CAT_OEIL=_catOeil+'</svg>', CAT_OEIL_BARRE=_catOeil+'<path d="M3 3l18 18"/></svg>';
 const catLibelleCorr=on=>(on?CAT_OEIL_BARRE:CAT_OEIL)+' Correction';
+// Ordinateur : on tire 10 exemples ; si, avec leur correction, l'un d'eux passerait sur 2 lignes, on n'en garde que 6.
+// La mesure se fait avant tout affichage (même traitement, sans pause) : les exemples en trop sont supprimés, pas cachés.
+function catAjusterNb(){
+  if(!catModePC()||catExemples.length<=6) return;
+  const lignes=[...document.querySelectorAll('.cat-ex')]; if(lignes.length<=6) return;
+  const etaient=lignes.map(r=>r.classList.contains('revele'));
+  lignes.forEach(r=>r.classList.add('revele'));          // on mesure avec les réponses à la place des « ? »
+  const surDeuxLignes=lignes.some(r=>{
+    const t=r.querySelector('.cat-ex-t'); if(!t) return false;
+    return t.getBoundingClientRect().height>parseFloat(getComputedStyle(t).fontSize)*1.9;
+  });
+  lignes.forEach((r,k)=>r.classList.toggle('revele',etaient[k]));
+  if(surDeuxLignes){ catExemples=catExemples.slice(0,6); lignes.slice(6).forEach(r=>r.remove()); }
+}
 function catBasculerCorr(){
   catCorr=!catCorr;
   document.querySelectorAll('.cat-ex').forEach(e=>e.classList.toggle('revele',catCorr));
@@ -6986,6 +7000,7 @@ function rendreCatalogue(){
     const c2=catEl('div'); c2.appendChild(catEl('div','cat-col-titre','Niveaux')); c2.appendChild(catPaliers());
     const c3=catEl('div'); c3.appendChild(catBlocExemples());
     cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); wrap.appendChild(cols);
+    catAjusterNb();
     return;
   }
   if(catEtape===1){ wrap.appendChild(catEl('div','cat-col-titre','Choisis une catégorie de calculs')); wrap.appendChild(catOnglets()); return; }
