@@ -1147,7 +1147,7 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .cat-ex-entete { margin-bottom:10px; text-align:center; }
 .cat-ex-entete .cat-col-titre { margin:0; }
 .cat-ex-titreligne { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; margin-bottom:3px; }
-.cat-corr-btn { padding:5px 12px; font-family:'Nunito',sans-serif; font-weight:800; font-size:0.74rem; color:var(--text); background:transparent; border:2px solid var(--clr); border-radius:50px; cursor:pointer; }
+.cat-corr-btn { white-space:nowrap; padding:4px 10px; font-family:'Nunito',sans-serif; font-weight:800; font-size:0.74rem; color:var(--text); background:transparent; border:2px solid var(--clr); border-radius:50px; cursor:pointer; }
 .cat-corr-btn:hover { background:var(--card2); }
 .cat-corr-btn.on { background:var(--clr); color:#102a14; }
 .cat-a { display:none; font-weight:900; color:var(--accent3); }
@@ -6678,7 +6678,7 @@ async function transmettreCalculsAuxEleves(){
 // RÉPERTOIRE DES CALCULS : catégories → compétences → niveaux (⭐) + exemples tirés du vrai générateur
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
-const CAT_NB_EX_PC=10, CAT_NB_EX_MOBILE=10;
+const CAT_NB_EX_PC=8, CAT_NB_EX_MOBILE=10;
 let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null, catCorr=false;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
@@ -6941,7 +6941,7 @@ function catPaliers(){
 }
 const _catOeil='<svg class="cat-oeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>';
 const CAT_OEIL=_catOeil+'</svg>', CAT_OEIL_BARRE=_catOeil+'<path d="M3 3l18 18"/></svg>';
-const catLibelleCorr=on=>(on?CAT_OEIL_BARRE:CAT_OEIL)+(on?' Masquer les corrections':' Afficher les corrections');
+const catLibelleCorr=on=>(on?CAT_OEIL_BARRE:CAT_OEIL)+' Correction';
 function catBasculerCorr(){
   catCorr=!catCorr;
   document.querySelectorAll('.cat-ex').forEach(e=>e.classList.toggle('revele',catCorr));
