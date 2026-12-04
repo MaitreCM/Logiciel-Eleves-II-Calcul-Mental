@@ -1119,7 +1119,7 @@ html.ens-pc .cat-haut .btn { justify-self:start; }
 .cat-statut { width:100%; min-height:1.1em; font-size:0.8rem; font-weight:800; margin:0 0 2px; text-align:center; }
 .cat-onglets { margin-bottom:12px; }
 html.ens-pc .cat-onglets { grid-template-columns:repeat(6,1fr); }
-html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(245px,0.83fr) minmax(350px,1.46fr) minmax(420px,1.7fr); gap:16px; align-items:start; }
+html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(260px,0.84fr) minmax(420px,1.55fr) minmax(320px,1fr); gap:16px; align-items:start; }
 .cat-col-titre { font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin:0 0 8px; }
 .cat-liste { display:flex; flex-direction:column; gap:7px; }
 .cat-comp { text-align:left; background:var(--card); border:2px solid transparent; border-radius:12px; padding:10px 12px; color:var(--text); font-family:'Nunito',sans-serif; cursor:pointer; transition:all .13s; font-weight:800; font-size:0.86rem; line-height:1.3; }
@@ -1148,11 +1148,11 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(245px,0.83fr)
 .cat-ex-entete .cat-col-titre { margin:0 0 3px; }
 .cat-ex-aide { font-size:0.75rem; color:var(--muted); font-weight:700; }
 .cat-ex-grid { display:grid; grid-template-columns:1fr; gap:6px; }
-html.ens-pc .cat-ex-grid { grid-auto-flow:column; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(10,auto); gap:8px 12px; }
+html.ens-pc .cat-ex-grid { gap:7px; }
 .cat-ex { display:grid; grid-template-columns:1fr; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
 .cat-ex-n { color:var(--muted); font-weight:800; font-size:0.8rem; text-align:center; }
 .cat-ex-t { font-weight:800; font-size:1.25rem; white-space:pre-line; }
-html.ens-pc .cat-ex-t { font-size:1.2rem; }
+html.ens-pc .cat-ex-t { font-size:1.3rem; }
 html.ens-pc .cat-ex { grid-template-columns:1fr; padding:8px 12px; }
 .cat-ex-note { display:block; font-size:0.68rem; font-weight:700; color:var(--muted); }
 .cat-vide { text-align:center; color:var(--muted); font-weight:700; padding:24px 10px; }
@@ -4320,7 +4320,7 @@ window.MoteurAdaptatif = {
       <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirResultats()">📊 Résultats des élèves</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirEvaluation()">📄 Évaluation / entraînement imprimable</button>
       <div class="app-title ens-section ens-attendus">Les attendus</div>
-      <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirCatalogue()">📚 Répertoire des calculs</button>
+      <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirCatalogue()"><svg class="cat-ico" viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(9 28 20)"><rect x="14" y="4" width="23" height="29" rx="2" fill="#fff" stroke="#b9bccd" stroke-width="1.2"/>  <path d="M18 11h14M18 15h14M18 19h10" stroke="#c4c7d6" stroke-width="1.2" stroke-linecap="round"/></g><g><rect x="5" y="9" width="24" height="31" rx="2" fill="#fff" stroke="#9aa0b8" stroke-width="1.3"/>  <path d="M23 9v6h6" fill="#e8eaf3" stroke="#9aa0b8" stroke-width="1.1" stroke-linejoin="round"/>  <text x="8.5" y="21" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">12+8</text>  <text x="8.5" y="28.5" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">7×6=</text>  <path d="M8.5 34h14" stroke="#b9bccd" stroke-width="1.1" stroke-linecap="round"/></g></svg> Répertoire des calculs</button>
     </div>
 
     <div class="ens-bloc">
@@ -4431,8 +4431,8 @@ window.MoteurAdaptatif = {
         <path d="M18 11h14M18 15h14M18 19h10" stroke="#c4c7d6" stroke-width="1.2" stroke-linecap="round"/></g>
       <g><rect x="5" y="9" width="24" height="31" rx="2" fill="#fff" stroke="#9aa0b8" stroke-width="1.3"/>
         <path d="M23 9v6h6" fill="#e8eaf3" stroke="#9aa0b8" stroke-width="1.1" stroke-linejoin="round"/>
-        <text x="8.5" y="21" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#2f5fd0">12+8</text>
-        <text x="8.5" y="28.5" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#d9483b">7×6=</text>
+        <text x="8.5" y="21" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">12+8</text>
+        <text x="8.5" y="28.5" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">7×6=</text>
         <path d="M8.5 34h14" stroke="#b9bccd" stroke-width="1.1" stroke-linecap="round"/></g>
     </svg> Répertoire des calculs</div>
     <span></span>
@@ -6670,7 +6670,7 @@ async function transmettreCalculsAuxEleves(){
 // RÉPERTOIRE DES CALCULS : catégories → compétences → niveaux (⭐) + exemples tirés du vrai générateur
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
-const CAT_NB_EX_PC=20, CAT_NB_EX_MOBILE=10;
+const CAT_NB_EX_PC=12, CAT_NB_EX_MOBILE=10;
 let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
