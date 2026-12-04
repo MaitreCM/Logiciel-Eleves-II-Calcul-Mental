@@ -1150,16 +1150,18 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .cat-corr-btn { padding:5px 12px; font-family:'Nunito',sans-serif; font-weight:800; font-size:0.74rem; color:var(--text); background:transparent; border:2px solid var(--clr); border-radius:50px; cursor:pointer; }
 .cat-corr-btn:hover { background:var(--card2); }
 .cat-corr-btn.on { background:var(--clr); color:#102a14; }
-.cat-rep { font-weight:900; font-size:1.15rem; color:var(--accent3); opacity:0; transition:opacity .2s; text-align:right; padding-left:10px; }
-.cat-ex.revele .cat-rep { opacity:1; }
+.cat-a { display:none; font-weight:900; color:var(--accent3); }
+.cat-ex.revele .cat-a { display:inline; }
+.cat-ex.revele .cat-q { display:none; }
+.cat-oeil { width:1.25em; height:1.25em; vertical-align:-0.25em; margin-right:4px; }
 .cat-ex-aide { font-size:0.75rem; color:var(--muted); font-weight:700; }
 .cat-ex-grid { display:grid; grid-template-columns:1fr; gap:6px; }
 html.ens-pc .cat-ex-grid { gap:7px; }
-.cat-ex { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
+.cat-ex { display:grid; grid-template-columns:1fr; align-items:center; text-align:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
 .cat-ex-n { color:var(--muted); font-weight:800; font-size:0.8rem; text-align:center; }
 .cat-ex-t { font-weight:800; font-size:1.25rem; white-space:pre-line; }
 html.ens-pc .cat-ex-t { font-size:1.3rem; }
-html.ens-pc .cat-ex { grid-template-columns:1fr auto; padding:8px 12px; }
+html.ens-pc .cat-ex { grid-template-columns:1fr; padding:8px 12px; }
 .cat-ex-note { display:block; font-size:0.68rem; font-weight:700; color:var(--muted); }
 .cat-vide { text-align:center; color:var(--muted); font-weight:700; padding:24px 10px; }
 
@@ -6676,7 +6678,7 @@ async function transmettreCalculsAuxEleves(){
 // RÉPERTOIRE DES CALCULS : catégories → compétences → niveaux (⭐) + exemples tirés du vrai générateur
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
-const CAT_NB_EX_PC=12, CAT_NB_EX_MOBILE=10;
+const CAT_NB_EX_PC=10, CAT_NB_EX_MOBILE=10;
 let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null, catCorr=false;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
@@ -6937,17 +6939,20 @@ function catPaliers(){
   }
   return g;
 }
+const _catOeil='<svg class="cat-oeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>';
+const CAT_OEIL=_catOeil+'</svg>', CAT_OEIL_BARRE=_catOeil+'<path d="M3 3l18 18"/></svg>';
+const catLibelleCorr=on=>(on?CAT_OEIL_BARRE:CAT_OEIL)+(on?' Masquer les corrections':' Afficher les corrections');
 function catBasculerCorr(){
   catCorr=!catCorr;
   document.querySelectorAll('.cat-ex').forEach(e=>e.classList.toggle('revele',catCorr));
-  const b=document.getElementById('catBtnCorr'); if(b){ b.classList.toggle('on',catCorr); b.textContent=catCorr?'🙈 Masquer les corrections':'👁 Afficher les corrections'; }
+  const b=document.getElementById('catBtnCorr'); if(b){ b.classList.toggle('on',catCorr); b.innerHTML=catLibelleCorr(catCorr); }
 }
 function catBlocExemples(){
   const bloc=catEl('div');
   const ent=catEl('div','cat-ex-entete');
   const ligne=catEl('div','cat-ex-titreligne');
   ligne.appendChild(catEl('div','cat-col-titre','⭐'.repeat(catPalier)+' · Exemples'));
-  const bc=catEl('button','cat-corr-btn'+(catCorr?' on':''),catCorr?'🙈 Masquer les corrections':'👁 Afficher les corrections'); bc.type='button'; bc.id='catBtnCorr'; bc.onclick=catBasculerCorr;
+  const bc=catEl('button','cat-corr-btn'+(catCorr?' on':'')); bc.innerHTML=catLibelleCorr(catCorr); bc.type='button'; bc.id='catBtnCorr'; bc.onclick=catBasculerCorr;
   ligne.appendChild(bc); ent.appendChild(ligne);
   ent.appendChild(catEl('div','cat-ex-aide','Pour renouveler les exemples, clique sur la case du niveau.'));
   bloc.appendChild(ent);
@@ -6955,8 +6960,15 @@ function catBlocExemples(){
   const g=catEl('div','cat-ex-grid');
   catExemples.forEach(x=>{
     const r=catEl('div','cat-ex'+(catCorr?' revele':''));
-    const c=catEl('span'); c.appendChild(catEl('span','cat-ex-t',x.t)); if(x.note) c.appendChild(catEl('span','cat-ex-note',x.note)); r.appendChild(c);
-    r.appendChild(catEl('span','cat-rep',x.rep));
+    const c=catEl('span'), t=catEl('span','cat-ex-t'), k=x.t.indexOf('?');
+    if(k>=0){
+      t.appendChild(document.createTextNode(x.t.slice(0,k)));
+      t.appendChild(catEl('span','cat-q','?')); t.appendChild(catEl('span','cat-a',x.rep));
+      t.appendChild(document.createTextNode(x.t.slice(k+1)));
+    }else{
+      t.appendChild(document.createTextNode(x.t)); t.appendChild(catEl('span','cat-a',' = '+x.rep));
+    }
+    c.appendChild(t); if(x.note) c.appendChild(catEl('span','cat-ex-note',x.note)); r.appendChild(c);
     g.appendChild(r);
   });
   bloc.appendChild(g);
