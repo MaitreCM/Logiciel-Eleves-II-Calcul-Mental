@@ -1111,14 +1111,15 @@ html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:
 .cat-wrap { width:100%; }
 .cat-haut { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:100%; margin-top:6px; }
 .cat-haut .app-title { margin:0; width:100%; text-align:center; }
+.cat-ico { height:1.05em; width:auto; vertical-align:-0.14em; margin-right:0.2em; -webkit-text-fill-color:initial; }
 html.ens-pc .cat-haut { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; }
 html.ens-pc .cat-haut .app-title { width:auto; }
 html.ens-pc .cat-haut .btn { justify-self:start; }
-.cat-sous { width:100%; text-align:center; color:var(--muted); font-size:0.82rem; font-weight:700; margin:8px 0 12px; line-height:1.4; }
-.cat-statut { width:100%; min-height:1.2em; font-size:0.8rem; font-weight:800; margin:0 0 8px; }
+.cat-sous { width:100%; text-align:center; color:var(--muted); font-size:0.82rem; font-weight:700; margin:8px 0 4px; line-height:1.4; }
+.cat-statut { width:100%; min-height:1.1em; font-size:0.8rem; font-weight:800; margin:0 0 2px; text-align:center; }
 .cat-onglets { margin-bottom:12px; }
 html.ens-pc .cat-onglets { grid-template-columns:repeat(6,1fr); }
-html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(215px,0.74fr) minmax(380px,1.55fr) minmax(420px,1.7fr); gap:16px; align-items:start; }
+html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(245px,0.83fr) minmax(350px,1.46fr) minmax(420px,1.7fr); gap:16px; align-items:start; }
 .cat-col-titre { font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin:0 0 8px; }
 .cat-liste { display:flex; flex-direction:column; gap:7px; }
 .cat-comp { text-align:left; background:var(--card); border:2px solid transparent; border-radius:12px; padding:10px 12px; color:var(--text); font-family:'Nunito',sans-serif; cursor:pointer; transition:all .13s; font-weight:800; font-size:0.86rem; line-height:1.3; }
@@ -1130,10 +1131,10 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(215px,0.74fr)
 .cat-pal { display:flex; align-items:flex-start; gap:12px; background:var(--card); border:2px solid transparent; border-radius:12px; padding:10px 12px; color:var(--text); cursor:pointer; transition:all .13s; }
 .cat-pal:hover { background:var(--card2); }
 .cat-pal.selected { border-color:var(--clr); background:var(--card2); }
-.cat-pal-rail { display:flex; flex-direction:column; align-items:flex-start; gap:6px; flex-shrink:0; width:6.5em; }
-.cat-pal-et { display:flex; flex-wrap:nowrap; justify-content:flex-start; font-size:0.8rem; line-height:1.2; white-space:nowrap; }
+.cat-pal-rail { display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0; width:6.5em; }
+.cat-pal-et { display:flex; flex-wrap:nowrap; justify-content:center; width:100%; font-size:0.8rem; line-height:1.2; white-space:nowrap; }
 .cat-pal-et span { display:inline-block; }
-.cat-pal-ligne { display:flex; align-items:center; gap:3px; font-weight:800; color:var(--muted); font-size:0.8rem; }
+.cat-pal-ligne { display:flex; align-items:center; justify-content:center; width:100%; gap:3px; font-weight:800; color:var(--muted); font-size:0.8rem; }
 .cat-pal-inp { width:2.9em; text-align:center; font-family:'Nunito',sans-serif; font-weight:900; font-size:1.05rem; color:var(--clr); background:var(--surface); border:2px solid rgba(128,128,128,.35); border-radius:8px; padding:3px 2px; }
 .cat-pal-inp:focus { outline:none; border-color:var(--clr); }
 .cat-pal-inp.modif { border-color:var(--accent2); }
@@ -1142,17 +1143,17 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(215px,0.74fr)
 .cat-pal-fl { width:1.5em; height:1.1em; padding:0; line-height:1; font-size:0.62rem; color:var(--text); background:var(--surface); border:1px solid rgba(128,128,128,.4); border-radius:5px; cursor:pointer; }
 .cat-pal-fl:hover:not(:disabled) { background:var(--clr); color:#102a14; }
 .cat-pal-fl:disabled { opacity:.4; cursor:not-allowed; }
-.cat-pal-d { flex:1; min-width:0; padding-top:1px; font-size:0.84rem; color:var(--text); font-weight:600; line-height:1.45; }
+.cat-pal-d { flex:1; min-width:0; padding-top:1px; font-size:0.84rem; color:var(--text); font-weight:600; line-height:1.45; min-height:calc(3 * 1.45 * 0.84rem + 1px); }
 .cat-ex-entete { margin-bottom:10px; text-align:center; }
 .cat-ex-entete .cat-col-titre { margin:0 0 3px; }
 .cat-ex-aide { font-size:0.75rem; color:var(--muted); font-weight:700; }
 .cat-ex-grid { display:grid; grid-template-columns:1fr; gap:6px; }
 html.ens-pc .cat-ex-grid { grid-auto-flow:column; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(10,auto); gap:8px 12px; }
-.cat-ex { display:grid; grid-template-columns:2em 1fr; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
+.cat-ex { display:grid; grid-template-columns:1fr; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
 .cat-ex-n { color:var(--muted); font-weight:800; font-size:0.8rem; text-align:center; }
 .cat-ex-t { font-weight:800; font-size:1.25rem; white-space:pre-line; }
 html.ens-pc .cat-ex-t { font-size:1.2rem; }
-html.ens-pc .cat-ex { grid-template-columns:1.6em 1fr; padding:8px 10px; gap:6px; }
+html.ens-pc .cat-ex { grid-template-columns:1fr; padding:8px 12px; }
 .cat-ex-note { display:block; font-size:0.68rem; font-weight:700; color:var(--muted); }
 .cat-vide { text-align:center; color:var(--muted); font-weight:700; padding:24px 10px; }
 
@@ -4425,7 +4426,15 @@ window.MoteurAdaptatif = {
 <div class="screen" id="sEnsCatalogue">
   <div class="cat-haut">
     <button class="btn btn-secondary" id="catBtnRetour" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterCatalogue()">← Retour</button>
-    <div class="app-title">📚 Répertoire des calculs</div>
+    <div class="app-title"><svg class="cat-ico" viewBox="0 0 44 44" aria-hidden="true">
+      <g transform="rotate(9 28 20)"><rect x="14" y="4" width="23" height="29" rx="2" fill="#fff" stroke="#b9bccd" stroke-width="1.2"/>
+        <path d="M18 11h14M18 15h14M18 19h10" stroke="#c4c7d6" stroke-width="1.2" stroke-linecap="round"/></g>
+      <g><rect x="5" y="9" width="24" height="31" rx="2" fill="#fff" stroke="#9aa0b8" stroke-width="1.3"/>
+        <path d="M23 9v6h6" fill="#e8eaf3" stroke="#9aa0b8" stroke-width="1.1" stroke-linejoin="round"/>
+        <text x="8.5" y="21" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#2f5fd0">12+8</text>
+        <text x="8.5" y="28.5" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#d9483b">7×6=</text>
+        <path d="M8.5 34h14" stroke="#b9bccd" stroke-width="1.1" stroke-linecap="round"/></g>
+    </svg> Répertoire des calculs</div>
     <span></span>
   </div>
   <div class="cat-sous">Ce qui est demandé aux élèves, niveau par niveau (consultation ou modification du temps uniquement)</div>
@@ -6931,7 +6940,6 @@ function catBlocExemples(){
   const g=catEl('div','cat-ex-grid');
   catExemples.forEach((x,i)=>{
     const r=catEl('div','cat-ex');
-    r.appendChild(catEl('span','cat-ex-n',String(i+1)));
     const c=catEl('span'); c.appendChild(catEl('span','cat-ex-t',x.t)); if(x.note) c.appendChild(catEl('span','cat-ex-note',x.note)); r.appendChild(c);
     g.appendChild(r);
   });
