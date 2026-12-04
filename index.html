@@ -1119,10 +1119,10 @@ html.ens-pc .cat-haut .btn { justify-self:start; }
 .cat-statut { width:100%; min-height:1.1em; font-size:0.8rem; font-weight:800; margin:0 0 2px; text-align:center; }
 .cat-onglets { margin-bottom:12px; }
 html.ens-pc .cat-onglets { grid-template-columns:repeat(6,1fr); }
-html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(260px,0.84fr) minmax(420px,1.55fr) minmax(320px,1fr); gap:16px; align-items:start; }
+html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr) minmax(400px,1.45fr) minmax(320px,1fr); gap:16px; align-items:start; }
 .cat-col-titre { font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin:0 0 8px; }
 .cat-liste { display:flex; flex-direction:column; gap:7px; }
-.cat-comp { text-align:left; background:var(--card); border:2px solid transparent; border-radius:12px; padding:10px 12px; color:var(--text); font-family:'Nunito',sans-serif; cursor:pointer; transition:all .13s; font-weight:800; font-size:0.86rem; line-height:1.3; }
+.cat-comp { text-align:center; background:var(--card); border:2px solid transparent; border-radius:12px; padding:10px 12px; color:var(--text); font-family:'Nunito',sans-serif; cursor:pointer; transition:all .13s; font-weight:800; font-size:0.86rem; line-height:1.3; }
 .cat-comp:hover { background:var(--card2); }
 .cat-comp.selected { border-color:var(--clr); background:var(--card2); }
 .cat-comp.off { opacity:.5; }
@@ -1145,15 +1145,21 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(260px,0.84fr)
 .cat-pal-fl:disabled { opacity:.4; cursor:not-allowed; }
 .cat-pal-d { flex:1; min-width:0; padding-top:1px; font-size:0.84rem; color:var(--text); font-weight:600; line-height:1.45; min-height:calc(3 * 1.45 * 0.84rem + 1px); }
 .cat-ex-entete { margin-bottom:10px; text-align:center; }
-.cat-ex-entete .cat-col-titre { margin:0 0 3px; }
+.cat-ex-entete .cat-col-titre { margin:0; }
+.cat-ex-titreligne { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; margin-bottom:3px; }
+.cat-corr-btn { padding:5px 12px; font-family:'Nunito',sans-serif; font-weight:800; font-size:0.74rem; color:var(--text); background:transparent; border:2px solid var(--clr); border-radius:50px; cursor:pointer; }
+.cat-corr-btn:hover { background:var(--card2); }
+.cat-corr-btn.on { background:var(--clr); color:#102a14; }
+.cat-rep { font-weight:900; font-size:1.15rem; color:var(--accent3); opacity:0; transition:opacity .2s; text-align:right; padding-left:10px; }
+.cat-ex.revele .cat-rep { opacity:1; }
 .cat-ex-aide { font-size:0.75rem; color:var(--muted); font-weight:700; }
 .cat-ex-grid { display:grid; grid-template-columns:1fr; gap:6px; }
 html.ens-pc .cat-ex-grid { gap:7px; }
-.cat-ex { display:grid; grid-template-columns:1fr; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
+.cat-ex { display:grid; grid-template-columns:1fr auto; align-items:center; gap:8px; background:var(--card); border-radius:10px; padding:10px 12px; }
 .cat-ex-n { color:var(--muted); font-weight:800; font-size:0.8rem; text-align:center; }
 .cat-ex-t { font-weight:800; font-size:1.25rem; white-space:pre-line; }
 html.ens-pc .cat-ex-t { font-size:1.3rem; }
-html.ens-pc .cat-ex { grid-template-columns:1fr; padding:8px 12px; }
+html.ens-pc .cat-ex { grid-template-columns:1fr auto; padding:8px 12px; }
 .cat-ex-note { display:block; font-size:0.68rem; font-weight:700; color:var(--muted); }
 .cat-vide { text-align:center; color:var(--muted); font-weight:700; padding:24px 10px; }
 
@@ -6671,7 +6677,7 @@ async function transmettreCalculsAuxEleves(){
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
 const CAT_NB_EX_PC=12, CAT_NB_EX_MOBILE=10;
-let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null;
+let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null, catCorr=false;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
 function catEl(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
@@ -6808,7 +6814,8 @@ function catMettreEnForme(q){
   else t=q.text;
   let note=q.consigne||'';
   if(q.isChoice&&q.options) note=(note?note+' · ':'')+'choix : '+q.options.join(' / ');
-  return {t,note};
+  let rep; try{ rep=reponseAttendue({isDual:q.isDual,values:q.values,labels:q.labels,ans:q.answer,alts:q.acceptees||[]}); }catch(e){ rep=String(q.answer); }
+  return {t,note,rep};
 }
 function catTirer(id,p,n){
   const res=[], vus=new Set();
@@ -6824,7 +6831,7 @@ function catTirer(id,p,n){
 }
 function catRegenerer(){ catExemples=catSub?catTirer(catSub,catPalier,catModePC()?CAT_NB_EX_PC:CAT_NB_EX_MOBILE):[]; }
 async function ouvrirCatalogue(){
-  catEtape=1; catSub=null; catPalier=1; catExemples=[];
+  catEtape=1; catSub=null; catPalier=1; catExemples=[]; catCorr=false;
   const st=document.getElementById('catStatut'); if(st) st.textContent='';
   document.getElementById('catCorps').innerHTML='<div class="progres-msg">⏳ Chargement…</div>';
   nav('EnsCatalogue','fwd');
@@ -6930,17 +6937,26 @@ function catPaliers(){
   }
   return g;
 }
+function catBasculerCorr(){
+  catCorr=!catCorr;
+  document.querySelectorAll('.cat-ex').forEach(e=>e.classList.toggle('revele',catCorr));
+  const b=document.getElementById('catBtnCorr'); if(b){ b.classList.toggle('on',catCorr); b.textContent=catCorr?'🙈 Masquer les corrections':'👁 Afficher les corrections'; }
+}
 function catBlocExemples(){
   const bloc=catEl('div');
   const ent=catEl('div','cat-ex-entete');
-  ent.appendChild(catEl('div','cat-col-titre','⭐'.repeat(catPalier)+' · Exemples'));
+  const ligne=catEl('div','cat-ex-titreligne');
+  ligne.appendChild(catEl('div','cat-col-titre','⭐'.repeat(catPalier)+' · Exemples'));
+  const bc=catEl('button','cat-corr-btn'+(catCorr?' on':''),catCorr?'🙈 Masquer les corrections':'👁 Afficher les corrections'); bc.type='button'; bc.id='catBtnCorr'; bc.onclick=catBasculerCorr;
+  ligne.appendChild(bc); ent.appendChild(ligne);
   ent.appendChild(catEl('div','cat-ex-aide','Pour renouveler les exemples, clique sur la case du niveau.'));
   bloc.appendChild(ent);
   if(!catExemples.length){ bloc.appendChild(catEl('div','cat-vide','Aucun exemple disponible pour ce niveau.')); return bloc; }
   const g=catEl('div','cat-ex-grid');
-  catExemples.forEach((x,i)=>{
-    const r=catEl('div','cat-ex');
+  catExemples.forEach(x=>{
+    const r=catEl('div','cat-ex'+(catCorr?' revele':''));
     const c=catEl('span'); c.appendChild(catEl('span','cat-ex-t',x.t)); if(x.note) c.appendChild(catEl('span','cat-ex-note',x.note)); r.appendChild(c);
+    r.appendChild(catEl('span','cat-rep',x.rep));
     g.appendChild(r);
   });
   bloc.appendChild(g);
