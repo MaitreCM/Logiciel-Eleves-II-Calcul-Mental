@@ -6680,7 +6680,7 @@ async function transmettreCalculsAuxEleves(){
 // RÉPERTOIRE DES CALCULS : catégories → compétences → niveaux (⭐) + exemples tirés du vrai générateur
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
-const CAT_NB_EX_PC=10, CAT_NB_EX_MOBILE=10;
+const CAT_NB_EX_PC=12, CAT_NB_EX_MOBILE=10;
 let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null, catInstantane='', catCorr=false;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
@@ -6971,24 +6971,21 @@ function catPaliers(){
 const _catOeil='<svg class="cat-oeil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/>';
 const CAT_OEIL=_catOeil+'</svg>', CAT_OEIL_BARRE=_catOeil+'<path d="M3 3l18 18"/></svg>';
 const catLibelleCorr=on=>(on?CAT_OEIL_BARRE:CAT_OEIL)+' Correction';
-// Ordinateur : on tire 10 exemples, puis, AVANT tout affichage, on limite pour ne pas trop descendre :
-//  - 7 exemples si des consignes sont écrites sous les calculs (ex. « Arrondis chaque nombre à la dizaine… », « choix : … ») ;
-//  - 6 exemples si, avec leur correction, l'un d'eux passerait sur 2 lignes.
-// Les deux règles se cumulent (la plus stricte l'emporte). Les exemples en trop sont supprimés, pas cachés.
+// Ordinateur : on tire 12 exemples, puis, AVANT tout affichage, on retire les derniers jusqu'à ce que la colonne des exemples
+// (corrections affichées, donc cas le plus haut) ne dépasse plus le bas de la dernière case de niveau.
+// Les exemples en trop sont supprimés, pas cachés ; on en garde au moins 4.
 function catAjusterNb(){
   if(!catModePC()) return;
-  let lignes=[...document.querySelectorAll('.cat-ex')]; if(!lignes.length) return;
-  const garder=n=>{ if(lignes.length>n){ catExemples=catExemples.slice(0,n); lignes.slice(n).forEach(r=>r.remove()); lignes=lignes.slice(0,n); } };
-  if(catExemples.some(x=>x.note)) garder(7);
-  if(lignes.length<=6) return;
+  const lignes=[...document.querySelectorAll('.cat-ex')]; if(lignes.length<=4) return;
+  const pals=document.querySelectorAll('.cat-pals .cat-pal'); if(!pals.length) return;
+  const limite=pals[pals.length-1].getBoundingClientRect().bottom;
+  if(!(limite>0)) return;                                  // écran non visible : pas de mesure possible
   const etaient=lignes.map(r=>r.classList.contains('revele'));
-  lignes.forEach(r=>r.classList.add('revele'));          // on mesure avec les réponses à la place des « ? »
-  const surDeuxLignes=lignes.some(r=>{
-    const t=r.querySelector('.cat-ex-t'); if(!t) return false;
-    return t.getBoundingClientRect().height>parseFloat(getComputedStyle(t).fontSize)*1.9;
-  });
-  lignes.forEach((r,k)=>r.classList.toggle('revele',etaient[k]));
-  if(surDeuxLignes) garder(6);
+  lignes.forEach(r=>r.classList.add('revele'));            // on mesure avec les réponses à la place des « ? »
+  let n=lignes.length;
+  while(n>4&&lignes[n-1].getBoundingClientRect().bottom>limite){ lignes[n-1].remove(); n--; }
+  lignes.slice(0,n).forEach((r,k)=>r.classList.toggle('revele',etaient[k]));
+  catExemples=catExemples.slice(0,n);
 }
 function catBasculerCorr(){
   catCorr=!catCorr;
