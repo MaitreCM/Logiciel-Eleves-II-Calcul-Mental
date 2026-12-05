@@ -1116,8 +1116,7 @@ html.ens-pc .cat-haut { display:grid; grid-template-columns:1fr auto 1fr; align-
 html.ens-pc .cat-haut .app-title { width:auto; }
 .cat-haut-g { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 html.ens-pc .cat-haut-g { justify-self:start; }
-.cat-sous { width:100%; text-align:center; color:var(--muted); font-size:0.82rem; font-weight:700; margin:8px 0 4px; line-height:1.4; }
-.cat-statut { width:100%; min-height:1.1em; font-size:0.8rem; font-weight:800; margin:0 0 2px; text-align:center; }
+.cat-sous { width:100%; text-align:center; color:var(--muted); font-size:0.82rem; font-weight:700; margin:8px 0 18px; line-height:1.4; }
 .cat-onglets { margin-bottom:12px; }
 html.ens-pc .cat-onglets { grid-template-columns:repeat(6,1fr); }
 html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr) minmax(400px,1.45fr) minmax(320px,1fr); gap:16px; align-items:start; }
@@ -4450,7 +4449,6 @@ window.MoteurAdaptatif = {
     <span></span>
   </div>
   <div class="cat-sous">Ce qui est demandé aux élèves, niveau par niveau (consultation ou modification du temps uniquement)</div>
-  <div class="cat-statut" id="catStatut"></div>
   <div id="catCorps" style="width:100%;"></div>
 </div>
 
@@ -6839,7 +6837,6 @@ function catTirer(id,p,n){
 function catRegenerer(){ catExemples=catSub?catTirer(catSub,catPalier,catModePC()?CAT_NB_EX_PC:CAT_NB_EX_MOBILE):[]; }
 async function ouvrirCatalogue(){
   catEtape=1; catSub=null; catPalier=1; catExemples=[]; catCorr=false;
-  const st=document.getElementById('catStatut'); if(st) st.textContent='';
   const bs=document.getElementById('catBtnSave'); if(bs){ bs.style.visibility='hidden'; bs.classList.remove('reg-modif'); }
   document.getElementById('catCorps').innerHTML='<div class="progres-msg">⏳ Chargement…</div>';
   nav('EnsCatalogue','fwd');
@@ -6878,20 +6875,21 @@ function catNormaliser(){
 }
 // Les temps modifiés restent en brouillon (catEdition) jusqu'au clic sur « Enregistrer » (même principe que les autres fenêtres)
 const catModifie=()=>!!catEdition&&JSON.stringify(reglagesNettoyes(catEdition))!==catInstantane;
-function catMajEtat(){
-  const b=document.getElementById('catBtnSave'); if(b) b.classList.toggle('reg-modif',catModifie());   // disquette grisée = tout est enregistré
-  const st=document.getElementById('catStatut'); if(st) st.textContent='';   // seule la disquette signale les modifications
+function catMajEtat(){ const b=document.getElementById('catBtnSave'); if(b) b.classList.toggle('reg-modif',catModifie()); }   // disquette grisée = tout est enregistré
+// Fenêtre d'erreur (la seule information affichée : en temps normal, la page reste sobre)
+function catErreur(titre,texte){
+  afficherDialogue({icone:'⚠️',titre,texte,couleur:'var(--accent1)',boutons:[{label:'OK',primaire:true,action:f=>f()}]});
 }
 // Modifie le temps d'un niveau dans le brouillon (champ vide = retour au temps automatique)
 function catModifierTemps(id,p,inp){
-  const st=document.getElementById('catStatut'); if(!catEdition) return;
+  if(!catEdition) return;
   const brut=String(inp.value).trim().replace(',','.');
   catEdition.temps=catEdition.temps||{};
   const t=catEdition.temps[id]||{};
   if(brut==='') delete t[p];
   else{
     const n=Number(brut);
-    if(!Number.isFinite(n)||n<1){ st.style.color='var(--accent1)'; st.textContent='⚠️ Temps du niveau '+p+' : au moins 1 seconde.'; inp.value=catTemps(id,p); return; }
+    if(!Number.isFinite(n)||n<1){ inp.value=catTemps(id,p); catErreur('Temps incorrect','Le temps du niveau '+p+' doit être d\'au moins 1 seconde.'); return; }
     // Un temps identique au temps automatique n'est pas un réglage : on ne le mémorise pas (la disquette redevient grisée)
     delete t[p]; if(Object.keys(t).length) catEdition.temps[id]=t; else delete catEdition.temps[id];
     if(Math.round(n)!==catTemps(id,p)) t[p]=Math.round(n);
@@ -6901,20 +6899,21 @@ function catModifierTemps(id,p,inp){
   catMajEtat();
 }
 // Enregistre les temps et les transmet aux élèves
+let catEnCours=false;
 async function catEnregistrer(){
-  const st=document.getElementById('catStatut'); if(!catEdition) return;
-  const msg=(texte,couleur)=>{ st.style.color=couleur; st.textContent=texte; };
+  if(!catEdition||catEnCours||!catModifie()) return;
+  catEnCours=true;
   const data=reglagesNettoyes(catEdition), json=JSON.stringify(data); data.maj=new Date();
-  msg('⏳ Enregistrement…','var(--muted)');
   try{
-    const F=window.FirebaseApp;
-    await F.setDoc(F.doc(F.db,'reglages',F.auth.currentUser.uid),data);
-  }catch(e){ console.warn('Enregistrement des temps impossible :',e); msg('⚠️ Non enregistré (problème de connexion). Réessaie.','var(--accent1)'); return; }
-  catInstantane=json; reglagesActifs=JSON.parse(json); reglagesInstantane=json; reglagesEnsCharges=true;
-  const b=document.getElementById('catBtnSave'); if(b) b.classList.toggle('reg-modif',catModifie());
-  let echecs; try{ echecs=await publierReglagesPourEleves(JSON.parse(json)); }catch(e){ echecs=null; }
-  if(echecs&&echecs.length===0) msg('✅ Temps enregistrés et transmis à tes élèves','var(--accent3)');
-  else msg('⚠️ Enregistré, mais PAS encore transmis à tes élèves'+(echecs&&echecs.length?' (classe : '+echecs.join(', ')+')':'')+'. Clique à nouveau sur Enregistrer pour réessayer.','var(--accent1)');
+    try{
+      const F=window.FirebaseApp;
+      await F.setDoc(F.doc(F.db,'reglages',F.auth.currentUser.uid),data);
+    }catch(e){ console.warn('Enregistrement des temps impossible :',e); catErreur('Non enregistré','Problème de connexion : les temps n\'ont pas été enregistrés. Réessaie dans un instant.'); return; }
+    catInstantane=json; reglagesActifs=JSON.parse(json); reglagesInstantane=json; reglagesEnsCharges=true;
+    catMajEtat();
+    let echecs; try{ echecs=await publierReglagesPourEleves(JSON.parse(json)); }catch(e){ echecs=null; }
+    if(!(echecs&&echecs.length===0)) catErreur('Enregistré, mais pas transmis','Tes temps sont enregistrés, mais pas encore transmis à tes élèves'+(echecs&&echecs.length?' (classe : '+echecs.join(', ')+')':'')+'. Clique à nouveau sur Enregistrer pour réessayer.');
+  }finally{ catEnCours=false; }
 }
 // ---- Morceaux d'interface ----
 function catOnglets(){
