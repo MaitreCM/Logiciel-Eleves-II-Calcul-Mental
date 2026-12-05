@@ -6817,7 +6817,8 @@ function catMettreEnForme(q){
   let note=q.consigne||'';
   if(q.isChoice&&q.options) note=(note?note+' · ':'')+'choix : '+q.options.join(' / ');
   let rep; try{ rep=reponseAttendue({isDual:q.isDual,values:q.values,labels:q.labels,ans:q.answer,alts:q.acceptees||[]}); }catch(e){ rep=String(q.answer); }
-  return {t,note,rep};
+  const vals=q.isDual?(q.values||[]).map(v=>fmt(v)):null;
+  return {t,note,rep,vals};
 }
 function catTirer(id,p,n){
   const res=[], vus=new Set();
@@ -6961,6 +6962,26 @@ function catBasculerCorr(){
   document.querySelectorAll('.cat-ex').forEach(e=>e.classList.toggle('revele',catCorr));
   const b=document.getElementById('catBtnCorr'); if(b){ b.classList.toggle('on',catCorr); b.innerHTML=catLibelleCorr(catCorr); }
 }
+// Écrit le calcul ; à l'affichage des corrections, la réponse remplace le « ? » du RÉSULTAT (pas celui de la question) :
+//  - « … combien de temps s'est écoulé ? = ? » : le dernier « ? » ;
+//  - « 4 mm = ? cm ? mm » (plusieurs réponses) : chaque « ? » reçoit sa valeur ;
+//  - sinon : le seul « ? », ou à défaut le dernier.
+function catRemplirTexte(t,x){
+  const pos=[]; for(let i=0;i<x.t.length;i++) if(x.t[i]==='?') pos.push(i);
+  if(!pos.length){ t.appendChild(document.createTextNode(x.t)); t.appendChild(catEl('span','cat-a',' = '+x.rep)); return; }
+  const rempl=new Map();
+  if(/\? = \?$/.test(x.t)) rempl.set(pos[pos.length-1],x.rep);
+  else if(x.vals&&x.vals.length===pos.length&&pos.length>1) pos.forEach((q,i)=>rempl.set(q,x.vals[i]));
+  else rempl.set(pos[pos.length-1],x.rep);
+  let debut=0;
+  pos.forEach(q=>{
+    t.appendChild(document.createTextNode(x.t.slice(debut,q)));
+    if(rempl.has(q)){ t.appendChild(catEl('span','cat-q','?')); t.appendChild(catEl('span','cat-a',rempl.get(q))); }
+    else t.appendChild(document.createTextNode('?'));
+    debut=q+1;
+  });
+  t.appendChild(document.createTextNode(x.t.slice(debut)));
+}
 function catBlocExemples(){
   const bloc=catEl('div');
   const ent=catEl('div','cat-ex-entete');
@@ -6974,14 +6995,8 @@ function catBlocExemples(){
   const g=catEl('div','cat-ex-grid');
   catExemples.forEach(x=>{
     const r=catEl('div','cat-ex'+(catCorr?' revele':''));
-    const c=catEl('span'), t=catEl('span','cat-ex-t'), k=x.t.indexOf('?');
-    if(k>=0){
-      t.appendChild(document.createTextNode(x.t.slice(0,k)));
-      t.appendChild(catEl('span','cat-q','?')); t.appendChild(catEl('span','cat-a',x.rep));
-      t.appendChild(document.createTextNode(x.t.slice(k+1)));
-    }else{
-      t.appendChild(document.createTextNode(x.t)); t.appendChild(catEl('span','cat-a',' = '+x.rep));
-    }
+    const c=catEl('span'), t=catEl('span','cat-ex-t');
+    catRemplirTexte(t,x);
     c.appendChild(t); if(x.note) c.appendChild(catEl('span','cat-ex-note',x.note)); r.appendChild(c);
     g.appendChild(r);
   });
