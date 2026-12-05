@@ -1114,7 +1114,8 @@ html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:
 .cat-ico { height:1.05em; width:auto; vertical-align:-0.14em; margin-right:0.2em; -webkit-text-fill-color:initial; }
 html.ens-pc .cat-haut { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; }
 html.ens-pc .cat-haut .app-title { width:auto; }
-html.ens-pc .cat-haut .btn { justify-self:start; }
+.cat-haut-g { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+html.ens-pc .cat-haut-g { justify-self:start; }
 .cat-sous { width:100%; text-align:center; color:var(--muted); font-size:0.82rem; font-weight:700; margin:8px 0 4px; line-height:1.4; }
 .cat-statut { width:100%; min-height:1.1em; font-size:0.8rem; font-weight:800; margin:0 0 2px; text-align:center; }
 .cat-onglets { margin-bottom:12px; }
@@ -4433,7 +4434,10 @@ window.MoteurAdaptatif = {
 ===================================================== -->
 <div class="screen" id="sEnsCatalogue">
   <div class="cat-haut">
-    <button class="btn btn-secondary" id="catBtnRetour" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterCatalogue()">← Retour</button>
+    <div class="cat-haut-g">
+      <button class="btn btn-secondary" id="catBtnRetour" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterCatalogue()">← Retour</button>
+      <button class="btn btn-secondary btn-save-haut" id="catBtnSave" style="visibility:hidden;" onclick="catEnregistrer()"><span><span class="reg-disk">💾</span> Enregistrer</span></button>
+    </div>
     <div class="app-title"><svg class="cat-ico" viewBox="0 0 44 44" aria-hidden="true">
       <g transform="rotate(9 28 20)"><rect x="14" y="4" width="23" height="29" rx="2" fill="#fff" stroke="#b9bccd" stroke-width="1.2"/>
         <path d="M18 11h14M18 15h14M18 19h10" stroke="#c4c7d6" stroke-width="1.2" stroke-linecap="round"/></g>
@@ -6679,11 +6683,11 @@ async function transmettreCalculsAuxEleves(){
 // Consultation, sauf le temps de réponse de chaque niveau, modifiable (même réglage que dans « Réglages du logiciel »).
 // ================================================================
 const CAT_NB_EX_PC=10, CAT_NB_EX_MOBILE=10;
-let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null, catCorr=false;
+let catCat='add', catSub=null, catPalier=1, catEtape=1, catExemples=[], catEdition=null, catInstantane='', catCorr=false;
 const catModePC=()=>document.documentElement.classList.contains('ens-pc');
 const catNomType=t=>t.name.replace(/\n/g,' ');
 function catEl(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
-function catReglages(){ return reglagesActifs||MoteurAdaptatif.reglagesParDefaut; }
+function catReglages(){ return catEdition||reglagesActifs||MoteurAdaptatif.reglagesParDefaut; }   // le brouillon (catEdition) prime tant que rien n'est enregistré
 function catTemps(id,p){ try{ return MoteurAdaptatif.tempsReference(id,p,catReglages()); }catch(e){ return null; } }
 function catTempsAuto(id,p){ try{ return MoteurAdaptatif.estimerTempsReference(id,p); }catch(e){ return null; } }
 function catReglé(id,p){ const a=catTempsAuto(id,p), r=catTemps(id,p); return a!=null&&r!=null&&a!==r; }
@@ -6836,20 +6840,23 @@ function catRegenerer(){ catExemples=catSub?catTirer(catSub,catPalier,catModePC(
 async function ouvrirCatalogue(){
   catEtape=1; catSub=null; catPalier=1; catExemples=[]; catCorr=false;
   const st=document.getElementById('catStatut'); if(st) st.textContent='';
+  const bs=document.getElementById('catBtnSave'); if(bs){ bs.style.visibility='hidden'; bs.classList.remove('reg-modif'); }
   document.getElementById('catCorps').innerHTML='<div class="progres-msg">⏳ Chargement…</div>';
   nav('EnsCatalogue','fwd');
   try{
     catEdition=await chargerReglagesEnseignant();
-    reglagesInstantane=JSON.stringify(reglagesNettoyes(catEdition));
-    reglagesActifs=JSON.parse(reglagesInstantane); reglagesEnsCharges=true;
+    catInstantane=JSON.stringify(reglagesNettoyes(catEdition));
+    reglagesActifs=JSON.parse(catInstantane); reglagesEnsCharges=true;
+    if(bs) bs.style.visibility='visible';
   }catch(e){
-    catEdition=null;   // hors connexion : consultation seule, temps non modifiables
+    catEdition=null; catInstantane='';   // hors connexion : consultation seule, temps non modifiables
     try{ await chargerReglagesPourAffichage(); }catch(x){}
   }
   if(catModePC()) catChoisirCat(catCat); else { catCat=catCat||'add'; rendreCatalogue(); }
 }
 function quitterCatalogue(){
   if(!catModePC()&&catEtape>1){ catEtape--; if(catEtape===1) catSub=null; rendreCatalogue(); window.scrollTo(0,0); return; }
+  if(catModifie()){ confirmerQuitterSansEnregistrer().then(ok=>{ if(ok) nav('EnsAdmin','back'); }); return; }
   nav('EnsAdmin','back');
 }
 function catChoisirCat(cat){
@@ -6860,30 +6867,46 @@ function catChoisirCat(cat){
 }
 function catChoisirSub(id){ catSub=id; catPalier=1; catEtape=3; catRegenerer(); rendreCatalogue(); window.scrollTo(0,0); }
 function catChoisirPalier(p){ catPalier=p; catRegenerer(); rendreCatalogue(); }   // recliquer sur un niveau = nouveaux exemples
-// Enregistre le temps d'un niveau (vide = retour au temps automatique) et le transmet aux élèves
-async function catEnregistrerTemps(id,p,inp){
+// Les temps modifiés restent en brouillon (catEdition) jusqu'au clic sur « Enregistrer » (même principe que les autres fenêtres)
+const catModifie=()=>!!catEdition&&JSON.stringify(reglagesNettoyes(catEdition))!==catInstantane;
+function catMajEtat(){
+  const b=document.getElementById('catBtnSave'); if(b) b.classList.toggle('reg-modif',catModifie());   // disquette grisée = tout est enregistré
+  const st=document.getElementById('catStatut'); if(!st) return;
+  if(catModifie()){ st.style.color='var(--accent2)'; st.textContent='● Modifications non enregistrées'; }
+  else if(st.textContent.startsWith('●')) st.textContent='';
+}
+// Modifie le temps d'un niveau dans le brouillon (champ vide = retour au temps automatique)
+function catModifierTemps(id,p,inp){
   const st=document.getElementById('catStatut'); if(!catEdition) return;
-  const msg=(texte,couleur)=>{ st.style.color=couleur; st.textContent=texte; };
   const brut=String(inp.value).trim().replace(',','.');
+  catEdition.temps=catEdition.temps||{};
   const t=catEdition.temps[id]||{};
   if(brut==='') delete t[p];
   else{
     const n=Number(brut);
-    if(!Number.isFinite(n)||n<1){ msg('⚠️ Temps du niveau '+p+' : au moins 1 seconde.','var(--accent1)'); inp.value=catTemps(id,p); return; }
+    if(!Number.isFinite(n)||n<1){ st.style.color='var(--accent1)'; st.textContent='⚠️ Temps du niveau '+p+' : au moins 1 seconde.'; inp.value=catTemps(id,p); return; }
     t[p]=Math.round(n);
   }
   if(Object.keys(t).length) catEdition.temps[id]=t; else delete catEdition.temps[id];
-  const data=reglagesNettoyes(catEdition), json=JSON.stringify(data);
-  reglagesActifs=JSON.parse(json); reglagesInstantane=json; reglagesEnsCharges=true;
   inp.value=catTemps(id,p); inp.classList.toggle('modif',catReglé(id,p));
+  catMajEtat();
+}
+// Enregistre les temps et les transmet aux élèves
+async function catEnregistrer(){
+  const st=document.getElementById('catStatut'); if(!catEdition) return;
+  const msg=(texte,couleur)=>{ st.style.color=couleur; st.textContent=texte; };
+  const data=reglagesNettoyes(catEdition), json=JSON.stringify(data); data.maj=new Date();
   msg('⏳ Enregistrement…','var(--muted)');
   try{
-    const F=window.FirebaseApp; data.maj=new Date();
+    const F=window.FirebaseApp;
     await F.setDoc(F.doc(F.db,'reglages',F.auth.currentUser.uid),data);
-  }catch(e){ console.warn('Enregistrement du temps impossible :',e); msg('⚠️ Non enregistré (problème de connexion). Réessaie.','var(--accent1)'); return; }
+  }catch(e){ console.warn('Enregistrement des temps impossible :',e); msg('⚠️ Non enregistré (problème de connexion). Réessaie.','var(--accent1)'); return; }
+  catInstantane=json; reglagesActifs=JSON.parse(json); reglagesInstantane=json; reglagesEnsCharges=true;
+  const b=document.getElementById('catBtnSave'); if(b) b.classList.toggle('reg-modif',catModifie());
   let echecs; try{ echecs=await publierReglagesPourEleves(JSON.parse(json)); }catch(e){ echecs=null; }
-  if(echecs&&echecs.length===0) msg('✅ Temps enregistré et transmis à tes élèves','var(--accent3)');
-  else msg('⚠️ Enregistré, mais PAS encore transmis à tes élèves'+(echecs&&echecs.length?' (classe : '+echecs.join(', ')+')':'')+'. Modifie à nouveau un temps pour réessayer.','var(--accent1)');
+  if(echecs&&echecs.length===0) msg('✅ Temps enregistrés et transmis à tes élèves','var(--accent3)');
+  else msg('⚠️ Enregistré, mais PAS encore transmis à tes élèves'+(echecs&&echecs.length?' (classe : '+echecs.join(', ')+')':'')+'. Clique à nouveau sur Enregistrer pour réessayer.','var(--accent1)');
+  if(catModifie()) catMajEtat();
 }
 // ---- Morceaux d'interface ----
 function catOnglets(){
@@ -6918,15 +6941,13 @@ function catPaliers(){
     const inp=catEl('input','cat-pal-inp'+(catReglé(sub,p)?' modif':'')); inp.type='text'; inp.inputMode='decimal';
     inp.value=catTemps(sub,p); inp.disabled=!catEdition; inp.title=catEdition?'Temps en secondes : écris une valeur ou utilise les flèches (vide = temps automatique)':'Modification impossible hors connexion';
     inp.setAttribute('aria-label','Temps du niveau '+p+' en secondes');
-    let minuteur=null;
-    const pas=delta=>{   // ±1 seconde ; l'enregistrement part 0,7 s après le dernier clic
+    const pas=delta=>{   // ±1 seconde (brouillon : rien n'est enregistré avant le clic sur la disquette)
       const v=Number(String(inp.value).trim().replace(',','.')), base=Number.isFinite(v)&&String(inp.value).trim()!==''?v:catTemps(sub,p);
-      inp.value=Math.max(1,Math.round(base)+delta);
-      clearTimeout(minuteur); minuteur=setTimeout(()=>catEnregistrerTemps(sub,p,inp),700);
+      inp.value=Math.max(1,Math.round(base)+delta); catModifierTemps(sub,p,inp);
     };
     inp.onclick=e=>e.stopPropagation();
     inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); else if(e.key==='ArrowUp'){ e.preventDefault(); pas(1); } else if(e.key==='ArrowDown'){ e.preventDefault(); pas(-1); } };
-    inp.onchange=()=>{ clearTimeout(minuteur); catEnregistrerTemps(sub,p,inp); };
+    inp.onchange=()=>catModifierTemps(sub,p,inp);
     const fl=catEl('div','cat-pal-fleches');
     [['▲',1,'Ajouter 1 seconde'],['▼',-1,'Retirer 1 seconde']].forEach(([t,d,tt])=>{
       const b=catEl('button','cat-pal-fl',t); b.type='button'; b.title=tt; b.disabled=!catEdition;
@@ -7648,8 +7669,8 @@ window.addEventListener('popstate',ev=>{
     const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }
     return;
   }
-  if(actif==='EnsReglages'||actif==='EnsCalculs'||actif==='EnsRecomp'){   // réglages modifiés : même confirmation que « Retour »
-    let modif=false; try{ modif=(actif==='EnsRecomp')?recompModifie():(!!reglagesEdition&&reglagesModifies()); }catch(e){}
+  if(actif==='EnsReglages'||actif==='EnsCalculs'||actif==='EnsRecomp'||actif==='EnsCatalogue'){   // réglages modifiés : même confirmation que « Retour »
+    let modif=false; try{ modif=(actif==='EnsRecomp')?recompModifie():(actif==='EnsCatalogue')?catModifie():(!!reglagesEdition&&reglagesModifies()); }catch(e){}
     if(modif){
       const d=posPile-st.i; if(d!==0){ ignorerPop++; history.go(d); }   // on reste sur l'écran le temps de la réponse
       const demandee=st.e;
