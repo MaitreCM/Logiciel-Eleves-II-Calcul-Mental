@@ -1143,7 +1143,7 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .cat-pal-fl { width:1.5em; height:1.1em; padding:0; line-height:1; font-size:0.62rem; color:var(--text); background:var(--surface); border:1px solid rgba(128,128,128,.4); border-radius:5px; cursor:pointer; }
 .cat-pal-fl:hover:not(:disabled) { background:var(--clr); color:#102a14; }
 .cat-pal-fl:disabled { opacity:.4; cursor:not-allowed; }
-.cat-pal-d { flex:1; min-width:0; padding-top:1px; font-size:0.84rem; color:var(--text); font-weight:600; line-height:1.45; min-height:calc(3 * 1.45 * 0.84rem + 1px); }
+.cat-pal-d { white-space:pre-line; flex:1; min-width:0; padding-top:1px; font-size:0.84rem; color:var(--text); font-weight:600; line-height:1.45; min-height:calc(3 * 1.45 * 0.84rem + 1px); }
 .cat-ex-entete { margin-bottom:10px; text-align:center; }
 .cat-ex-entete .cat-col-titre { margin:0; }
 .cat-ex-titreligne { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; margin-bottom:3px; }
@@ -6690,127 +6690,61 @@ function catTemps(id,p){ try{ return MoteurAdaptatif.tempsReference(id,p,catRegl
 function catTempsAuto(id,p){ try{ return MoteurAdaptatif.estimerTempsReference(id,p); }catch(e){ return null; } }
 function catReglé(id,p){ const a=catTempsAuto(id,p), r=catTemps(id,p); return a!=null&&r!=null&&a!==r; }
 function catTrouverType(id){ for(const c of ORDRE_CATS){ const t=TYPES[c].find(x=>x.id===id); if(t) return t; } return null; }
-// ---- Descriptif détaillé de chaque niveau : déduit d'exemples tirés du vrai générateur ----
-const _catDescCache=new Map();
-const catFmtNb=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0');
-function catNombres(txt){ return (String(txt).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')); }
-// Nombre de colonnes avec retenue (addition) ou emprunt (soustraction) ; null si non applicable
-function catRetenues(op,nums){
-  const dec=Math.max(...nums.map(n=>(n.split('.')[1]||'').length));
-  const v=nums.map(n=>Math.round(Number(n)*Math.pow(10,dec)));
-  if(v.some(x=>!Number.isFinite(x)||x>1e12)) return null;
-  if(op==='+'){
-    const t=v.map(String), L=Math.max(...t.map(s=>s.length)); let carry=0, n=0;
-    for(let i=0;i<L;i++){ let s=carry; t.forEach(x=>{ const d=x[x.length-1-i]; s+=d?+d:0; }); carry=Math.floor(s/10); if(carry>0) n++; }
-    return n;
-  }
-  const a=String(v[0]), b=String(v.slice(1).reduce((x,y)=>x+y,0));
-  if(Number(b)>Number(a)) return null;
-  let n=0, emprunt=0;
-  for(let i=0;i<a.length;i++){ const da=+a[a.length-1-i], db=b[b.length-1-i]?+b[b.length-1-i]:0; if(da-emprunt<db){ n++; emprunt=1; } else emprunt=0; }
-  return n;
-}
-function catAnalyse(id,p){
-  const N=60, cat=MoteurAdaptatif.CATEGORIE_PAR_SOUS_COMPETENCE[id];
-  const S={n:0,maxV:0,termes:[],decs:new Set(),retenues:[],ops:new Set(),trous:0,choix:0,dual:null,decRes:0,
-           multiples10:0,fin9:0,fin89:0,arrondis:new Set(),unites:{},fracs:[],autre:[], second:new Set(), digits2:[], premiers:new Set()};
-  for(let i=0;i<N;i++){
-    let q; try{ q=adapterQuestion(MoteurCM.genQ(id,p),id,p); }catch(e){ continue; }
-    S.n++;
-    const txt=String((q.raw&&q.raw.text)||q.text||'');
-    if(q.isFrac){ S.fracs.push(q.fracDisplay); continue; }
-    if(q.isChoice) S.choix++;
-    if(q.isDual) S.dual=(q.labels||[]).filter(Boolean);
-    if(/\?/.test(txt)) S.trous++;
-    const nb=catNombres(txt);
-    (txt.match(/[+×÷−]|\s-\s/g)||[]).forEach(o=>S.ops.add(o.trim()));
-    nb.forEach(x=>{ const [e,d]=x.split('.'); S.maxV=Math.max(S.maxV,Number(x)); if(d) S.decs.add(d.length); });
-    S.termes.push(nb.length);
-    if(nb.length>=2){ S.second.add(nb[1]); S.premiers.add(nb[0]); S.digits2.push(nb[1].split('.')[0].length); }
-    if(nb.length&&nb.every(x=>Number(x)%10===0)) S.multiples10++;
-    if(nb.some(x=>!x.includes('.')&&x.endsWith('9'))) S.fin9++;
-    if(nb.some(x=>!x.includes('.')&&/[89]$/.test(x))) S.fin89++;
-    if(typeof q.answer==='number'&&!Number.isInteger(q.answer)&&!q.isDual) S.decRes++;
-    (txt+' '+(q.consigne||'')).replace(/(unité|dizaine|centaine|millier)/g,(m,u)=>{ S.arrondis.add(u); });
-    if(cat==='grandeurs'){
-      (txt.match(/\d\s*([A-Za-zéÉ]+[23³]?)/g)||[]).forEach(m=>{ const u=m.replace(/^\d\s*/,'').replace('3','³').replace('2','²'); S.unites[u]=(S.unites[u]||0)+1; });
-      if(/€/.test(txt)) S.unites['€']=(S.unites['€']||0)+1;
-    }
-    if(!q.isDual&&!nb.length) S.autre.push(txt);
-    // retenues (calculs « a + b », « a − b » sans trou)
-    if(!/\?/.test(txt)&&nb.length>=2&&(cat==='addition'||cat==='soustraction')){
-      const op=cat==='addition'?'+':'-';
-      if(S.ops.size===1&&(cat==='addition'?S.ops.has('+'):(S.ops.has('−')||S.ops.has('-')))){ const r=catRetenues(op,nb); if(r!==null) S.retenues.push(r); }
-    }
-  }
-  const F=[], pc=(k)=>S.n?k/S.n:0;
-  if(!S.n) return F;
-  // 1) fractions
-  if(S.fracs.length){
-    const types=new Set(S.fracs.map(f=>f.type));
-    const nom={qte:"fraction d'une quantité",sub_ent:'entier − fraction',add_ent:'entier + fraction',add:'fractions à additionner',sub:'fractions à soustraire'};
-    F.push([...types].map(t=>nom[t]||'fractions').join(', '));
-    const memeDen=S.fracs.every(f=>f.d2===undefined||f.d1===f.d2);
-    if(S.fracs.some(f=>f.d2!==undefined)) F.push(memeDen?'même dénominateur':'dénominateurs différents');
-    F.push('dénominateurs jusqu\'à '+Math.max(...S.fracs.map(f=>Math.max(f.d1||0,f.d2||0))));
-    return F;
-  }
-  // 2) nature des questions
-  if(S.choix>pc(0)) F.push('réponse à choisir parmi des propositions');
-  if(id==='tablesMultiplication'||id==='tablesMultiplicationATrou'){
-    const cfg=((MoteurCM.paliersConfig[id]||[])[p-1])||{};
-    if(Array.isArray(cfg.tables)){
-      F.push((id==='tablesMultiplicationATrou'?'facteur manquant · ':'')+'tables de '+cfg.tables.join(', '));
-      if(cfg.facteurMax) F.push("autre facteur jusqu'à "+cfg.facteurMax);
-      return F;
-    }
-  }
-  const unites=Object.entries(S.unites).filter(e=>e[1]>=3).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,6);
-  if(unites.length) F.push('unités : '+unites.join(', '));
-  if(S.arrondis.size){ const o={unité:"à l'unité",dizaine:'à la dizaine',centaine:'à la centaine',millier:'au millier'}; F.push('arrondi '+[...S.arrondis].map(x=>o[x]).join(' ou ')); }
-  // 3) taille des nombres
-  let p10=10; while(p10<=S.maxV) p10*=10;
-  F.push('nombres < '+catFmtNb(p10));
-  if(S.decs.size){ const d=[...S.decs].sort(); F.push('décimaux ('+d[0]+(d.length>1?' à '+d[d.length-1]:'')+' chiffre'+(d[d.length-1]>1?'s':'')+' après la virgule)'); }
-  // 4) nombre de termes
-  const tmax=Math.max(...S.termes), tmin=Math.min(...S.termes);
-  if(tmax>2) F.push(tmax+(unites.length?' valeurs':' nombres'));
-  // 5) multiplicateur / diviseur
-  const mul=S.ops.has('×'), div=S.ops.has('÷');
-  if((mul||div)&&S.second.size){
-    if(S.second.size<=4) F.push((mul?'multiplicateur : ':'diviseur : ')+[...S.second].sort((a,b)=>a-b).map(x=>catFmtNb(x).replace('.',',')).join(', '));
-    else{ const lo=Math.min(...S.digits2), hi=Math.max(...S.digits2); F.push((mul?'multiplicateur':'diviseur')+' de '+(lo===hi?lo:lo+' à '+hi)+' chiffre'+(hi>1?'s':'')); }
-  }
-  // 6) retenues
-  if(S.retenues.length>=10){
-    const avec=S.retenues.filter(r=>r>=1).length/S.retenues.length, plus=S.retenues.filter(r=>r>=2).length/S.retenues.length;
-    const mot='retenue';
-    if(avec===0) F.push('sans retenue');
-    else if(avec>=0.9) F.push(plus>=0.5?'plusieurs '+mot+'s':'avec '+mot);
-    else F.push('avec ou sans '+mot);
-  }
-  // 7) particularités
-  if(pc(S.multiples10)>=0.9) F.push('multiples de 10');
-  else if(pc(S.fin9)>=0.9) F.push('un nombre finissant par 9');
-  else if(pc(S.fin89)>=0.9) F.push('un nombre finissant par 8 ou 9');
-  if(cat!=='grandeurs'&&S.trous>0&&pc(S.trous)>=0.9&&id!=='maisonsDesNombres'&&id!=='complementsNbEntiers') F.push('nombre manquant à trouver');
-  if(id==='complementsNbEntiers'||id==='maisonsDesNombres') F.push('compléter pour atteindre le total');
-  if(S.dual&&S.dual.length) F.push('réponses : '+S.dual.map(x=>x.toLowerCase()).join(' et '));
-  if(S.decRes>0) F.push(pc(S.decRes)>=0.5?'résultat décimal':'résultat parfois décimal');
-  return F;
-}
-// Pour les 6 niveaux d'une compétence : {texte, nouveau} (nouveau = ce qui change par rapport au niveau précédent)
-function catDescriptions(id){
-  if(_catDescCache.has(id)) return _catDescCache.get(id);
-  const res=[]; let prec=[];
-  for(let p=1;p<=6;p++){
-    const f=catAnalyse(id,p);
-    const nouveau=p===1?[]:f.filter(x=>!prec.includes(x));
-    res.push({texte:f.join(' · '),nouveau:nouveau.join(' · ')});
-    prec=f;
-  }
-  _catDescCache.set(id,res); return res;
-}
+// ---- Descriptif de chaque niveau : repris du tableau « Cartographie des compétences » (écrit à la main) ----
+const CAT_DESC={
+  maisonsDesNombres:["Maisons des nombres de 3 à 6", "Maisons des nombres de 3 à 9", "Maisons des nombres de 3 à 10", "Maisons des nombres de 3 à 20", "Maisons des nombres de 10 à 100", "Maisons des nombres de 10 à 1000"],
+  complementsNbEntiers:["Compléments à 10", "Compléments à 100, avec des nombres multiples de 10", "Compléments à 1000, avec des nombres multiples de 100", "Compléments à 1000, avec des nombres multiples de 10 ou de 100", "Compléments à 100, avec des nombres quelconques", "Compléments à 1000, avec des nombres quelconques"],
+  additionner2Multiples10:["Multiples de 10 : sans retenue, nombres < 100", "Multiples de 10 : sans retenue, nombres < 1000", "Multiples de 10 : retenue simple, nombres < 100", "Multiples de 10 : retenue simple, nombres < 1000", "Multiples de 10 : doubles retenues, nombres < 1000", "Multiples de 10 : plusieurs retenues, nombres < 10000"],
+  additionner2Multiples5ou10:["Multiples de 5 ou 10 : sans retenue, nombres < 100", "Multiples de 5 ou 10 : sans retenue, nombres < 1000", "Multiples de 5 ou 10 : retenue simple, nombres < 100", "Multiples de 5 ou 10 : retenue simple, nombres < 1000", "Multiples de 5 ou 10 : doubles retenues, nombres < 1000", "Multiples de 5 ou 10 : plusieurs retenues, nombres < 10000"],
+  additionner2FinissantPar9:["1 nombre < 20 + 1 nombre finissant par 9 (< 30)", "1 nombre < 50 + 1 nombre finissant par 9 (< 50)", "1 nombre < 100 + 1 nombre finissant par 9 (< 100)", "2 nombres < 100 finissant tous les deux par 9", "1 nombre < 1000 + 1 nombre finissant par 9 (< 1000)", "2 nombres < 1000 finissant tous les deux par 9"],
+  additionner2FinissantPar8ou9:["1 nombre < 20 + 1 nombre < 30 finissant par 8 ou 9", "1 nombre < 50 + 1 nombre < 50 finissant par 8 ou 9", "1 nombre < 100 + 1 nombre < 100 finissant par 8 ou 9", "2 nombres < 100 finissant tous les deux par 8 ou 9", "1 nombre < 1000 + 1 nombre < 1000 finissant par 8 ou 9", "2 nombres < 1000 finissant tous les deux par 8 ou 9"],
+  additionner2Entiers:["Sans retenue, nombres < 100", "Sans retenue, nombres < 1000", "Retenue simple, nombres < 100", "Retenue simple, nombres < 1000", "Doubles retenues, nombres < 1000", "Plusieurs retenues, nombres < 10000"],
+  additionner3Entiers:["Sans retenue, nombres < 100", "Sans retenue, nombres < 1000", "Retenue simple, nombres < 100", "Retenue simple, nombres < 1000", "Doubles retenues, nombres < 1000", "Plusieurs retenues, nombres < 1000"],
+  additionner4Entiers:["Sans retenue, nombres < 100", "Sans retenue, nombres < 1000", "Retenue simple, nombres < 100", "Retenue simple, nombres < 1000", "Doubles retenues, nombres < 1000", "Plusieurs retenues, nombres < 1000"],
+  additionsDecimaux:["Entier < 100 + décimal à 1 ou 2 décimales < 100", "Décimal (1 à 2 décimales) < 100 + décimal (1 à 2 décimales) < 100, sans retenue", "Décimal (1 à 2 décimales) < 100 + décimal (1 à 2 décimales) < 100, avec retenue simple", "Décimal (1 à 2 décimales) < 100 + décimal (1 à 2 décimales) < 100, avec plusieurs retenues", "Décimal (1 à 3 décimales) < 100 + décimal (1 à 3 décimales) < 100, avec plusieurs retenues", "Décimal (1 à 3 chiffres après la virgule) < 1000 + décimal (1 à 3 chiffres) < 1000, avec plusieurs retenues"],
+  additionATrous:["Sans retenue, nombres < 1000", "Retenue simple, nombres < 1000", "Plusieurs retenues, nombres < 1000", "Décimal (1 à 2 chiffres après la virgule) < 100 + décimal (1 à 2 chiffres) < 100, sans retenue", "Plusieurs retenues, nombres < 10000", "Décimal (1 à 2 chiffres après la virgule) < 100 + décimal (1 à 2 chiffres) < 100, avec plusieurs retenues"],
+  additionFractions:["2 fractions de même dénominateur, avec numérateurs ≤ 10 et dénominateurs ≤ 10", "2 fractions de même dénominateur, avec numérateurs ≤ 100 et dénominateurs ≤ 10", "Entier ≤ 10 + fraction, avec numérateur ≤ 10 et dénominateur ≤ 4", "Entier ≤ 10 + fraction, avec numérateur ≤ 100 et dénominateur ≤ 10", "Entier ≤ 20 + fraction, avec numérateur ≤ 100 et dénominateur ≤ 10", "Entier ≤ 100 + fraction, avec numérateur ≤ 100 et dénominateur ≤ 10"],
+  soustraction2Multiples10:["Multiples de 10 < 100, sans retenue", "Multiples de 10 < 1000, sans retenue", "Multiples de 10 < 100, retenue simple", "Multiples de 10 < 1000, retenue simple", "Multiples de 10 < 1000, plusieurs retenues", "Multiples de 10 < 10000, plusieurs retenues"],
+  soustraction2Multiples5ou10:["Multiples de 5 ou 10 < 100, sans retenue", "Multiples de 5 ou 10 < 1000, sans retenue", "Multiples de 5 ou 10 < 100, retenue simple", "Multiples de 5 ou 10 < 1000, retenue simple", "Multiples de 5 ou 10 < 1000, plusieurs retenues", "Multiples de 5 ou 10 < 10000, plusieurs retenues"],
+  soustractionFinissantPar9:["1 nombre < 50 − 9", "1 nombre < 50 − 1 nombre < 50 finissant par 9", "1 nombre < 100 − 1 nombre < 100 finissant par 9", "2 nombres < 100 finissant tous les deux par 9", "1 nombre < 1000 − 1 nombre < 1000 finissant par 9", "2 nombres < 1000 finissant tous les deux par 9"],
+  soustractionFinissantPar8ou9:["1 nombre < 50 − 8 ou 9", "1 nombre < 50 − 1 nombre < 50 finissant par 8 ou 9", "1 nombre < 100 − 1 nombre < 100 finissant par 8 ou 9", "2 nombres < 100 finissant tous les deux par 8 ou 9", "1 nombre < 1000 − 1 nombre < 1000 finissant par 8 ou 9", "2 nombres < 1000 finissant tous les deux par 8 ou 9"],
+  soustraire1EntierA1:["a − b, résultat positif :\n25 % : 1 < a < 20 et 1 < b < 20, sans retenue\n75 % : 10 < a < 100 et 1 < b < 100, sans retenue", "50 % : 10 < a < 1000 et 1 < b < 100, sans retenue\n50 % : 10 < a < 1000 et 10 < b < 1000, sans retenue", "50 % : 1 < a < 100 et 1 < b < 100, avec 1 retenue\n50 % : 10 < a < 1000 et 10 < b < 1000, sans retenue", "35 % : 1 < a < 100 et 1 < b < 100, avec 1 retenue\n40 % : 100 < a < 500 et 10 < b < 100, avec 1 retenue\n25 % : 10 < a < 1000 et 10 < b < 1000, sans retenue", "45 % : 10 < a < 1000 et 10 < b < 100, avec 1 ou 2 retenues\n45 % : 100 < a < 1000 et 100 < b < 1000, avec 1 ou 2 retenues\n10 % : 100 < a < 1000 et 10 < b < 1000, sans retenue", "30 % : 100 < a < 1000 et 100 < b < 1000, avec 1 ou 2 retenues\n30 % : 1000 < a < 10000 et 100 < b < 1000, avec plusieurs retenues\n40 % : 1000 < a < 10000 et 1000 < b < 10000, avec plusieurs retenues"],
+  soustraire2EntiersA1:["Sans retenue, nombres < 100", "Sans retenue, nombres < 1000", "Une retenue, nombres < 100", "Une retenue, nombres < 1000", "Plusieurs retenues, nombres < 1000", "Plusieurs retenues, nombres < 10000"],
+  soustraire3EntiersA1:["Sans retenue, nombres < 100", "Sans retenue, nombres < 1000", "Une retenue, nombres < 100", "Une retenue, nombres < 1000", "Plusieurs retenues, nombres < 1000", "Plusieurs retenues, nombres < 10000"],
+  soustractionsDecimaux:["Soustraction de deux décimaux < 10 ayant le même nombre de décimales (1 ou 2), sans retenue", "Soustraction de deux décimaux < 10 ayant le même nombre de décimales (1 ou 2), avec 1 ou 2 retenues", "Soustraire un nombre à 1 ou 2 décimales à un entier < 10", "Soustraire un nombre à 1 ou 2 décimales à un entier < 100", "Entiers ou décimaux (jusqu’à 2 décimales) < 100, avec plusieurs retenues", "Entiers ou décimaux (jusqu’à 3 décimales) < 100, avec plusieurs retenues"],
+  equationATrousSoustraction:["Sans retenue, nombres < 1000", "Retenue simple, nombres < 1000", "Plusieurs retenues, nombres < 1000", "Décimal (1 ou 2 chiffres après la virgule) < 100 − décimal (1 ou 2 chiffres) < 100, sans retenue", "Plusieurs retenues, nombres < 10000", "Décimal (1 ou 2 chiffres après la virgule) < 100 − décimal (1 ou 2 chiffres) < 100, avec plusieurs retenues"],
+  soustractionFractions:["2 fractions de même dénominateur, avec numérateurs ≤ 10 et dénominateurs ≤ 10", "2 fractions de même dénominateur, avec numérateurs ≤ 100 et dénominateurs ≤ 10", "Entier ≤ 10 − fraction, avec numérateur ≤ 10 et dénominateur ≤ 4", "Entier ≤ 10 − fraction, avec numérateur ≤ 100 et dénominateur ≤ 10", "Entier ≤ 20 − fraction, avec numérateur ≤ 100 et dénominateur ≤ 10", "Entier ≤ 100 − fraction, avec numérateur ≤ 100 et dénominateur ≤ 10"],
+  tablesMultiplication:["Tables de ×2 à ×4", "Tables de ×5 à ×7", "Tables de ×8 à ×9", "Mélange des tables de ×2 à ×9", "Tables de ×11 et ×12", "Mélange des tables de ×2 à ×12"],
+  tablesMultiplicationATrou:["Tables de ×2 à ×4, facteur manquant", "Tables de ×5 à ×7, facteur manquant", "Tables de ×8 à ×9, facteur manquant", "Mélange des tables de ×2 à ×9, facteur manquant", "Tables de ×11 et ×12, facteur manquant", "Mélange des tables de ×2 à ×12, facteur manquant"],
+  multiplierPar10_100_1000:["Entier < 1000 × 10", "Entier < 1000 × 100 ou × 1000", "Décimal < 100 à 2 décimales × 10 ou × 100", "Décimal < 100 à 1 ou 2 décimales × 10 ou × 100", "Décimal < 100 à 1, 2 ou 3 décimales × 10, × 100, × 1000 ou × 10000", "Décimal < 1000 à 1, 2, 3 ou 4 décimales × 10, × 100, × 1000 ou × 10000"],
+  doubler:["Entiers < 20", "Entiers < 50", "Entiers < 100", "Décimaux < 100 à 1 ou 2 décimales", "Entiers < 1000 ou décimaux < 100 à 1 ou 2 décimales", "Entiers < 1000 ou décimaux < 100 à 1, 2, 3 ou 4 décimales"],
+  quadrupler:["Entiers < 10", "Entiers < 25", "Entiers < 50", "Décimaux < 25 à 1 décimale", "Entiers < 50 ou décimaux < 50 à 1 ou 2 décimales", "Entiers < 100 ou décimaux < 100 à 1 ou 2 décimales"],
+  multiplier5_25_50:["Entier < 20 × 5", "Entier < 100 × 5", "Entier < 10 × 25, ou entier < 20 × 50", "Entier < 1000 × 5, ou entier < 100 × 50, ou entier < 10 × 25", "Entier < 1000 × 5, ou entier < 100 × 25 ou × 50", "Entier < 1000 × 5, × 25 ou × 50"],
+  multiplier9ou11:["Entiers < 50 × 9", "Entiers < 50 × 11", "Entiers < 50 × 9 ou × 11", "Entiers < 100 × 9 ou × 11", "Entiers < 1000 × 9 ou × 11", "Entiers < 10000 × 9 ou × 11"],
+  multiplicationsVarieesEntiers:["2 chiffres × 1 chiffre, sans retenue", "3 chiffres × 1 chiffre, sans retenue", "2 chiffres × 1 chiffre, avec 1 retenue", "3 chiffres × 1 chiffre, avec plusieurs retenues", "2 chiffres × nombre compris entre 11 et 19, plusieurs retenues", "2 chiffres × 2 chiffres, plusieurs retenues"],
+  equationATrousMultiplication:["2 chiffres × 1 chiffre, sans retenue", "3 chiffres × 1 chiffre, sans retenue", "2 chiffres × 1 chiffre, avec 1 retenue", "3 chiffres × 1 chiffre, avec plusieurs retenues", "2 chiffres × nombre compris entre 11 et 19, plusieurs retenues", "2 chiffres × 2 chiffres, plusieurs retenues"],
+  multiplicationsVarieesDecimaux:["Entier < 100 × 0,1", "Entier < 1000 × 0,1 ou × 0,01", "Décimal < 10 à 1 ou 2 décimales × entier à 1 chiffre, sans retenue", "Décimal < 10 à 1 ou 2 décimales × entier à 1 chiffre, avec retenues", "Décimal < 100 à 1 ou 2 décimales × entier à 1 chiffre, avec retenues", "Décimal < 10 à 1 ou 2 décimales × entier à 2 chiffres, avec retenues"],
+  moitie:["Moitié d’un nombre pair < 20", "Moitié d’un nombre pair < 50", "Moitié d’un nombre pair ou impair < 50", "Moitié d’un nombre pair ou impair < 200", "Moitié d’un nombre pair ou impair < 1000", "Moitié d’un nombre pair ou impair < 10000"],
+  quart:["Quart d’un nombre < 20, résultat entier", "Quart d’un nombre < 50, résultat entier", "Quart d’un nombre < 50, résultat entier ou décimal avec 0,5", "Quart d’un nombre < 200, résultat entier ou décimal avec 0,5", "Quart d’un nombre < 1000, résultat entier ou décimal avec 0,5, 0,25 ou 0,75", "Quart d’un nombre < 10000, résultat entier ou décimal avec 0,5, 0,25 ou 0,75"],
+  diviserPar10_100_1000:["÷ 10 d’un entier < 100, résultat entier", "÷ 10 d’un entier < 10000, résultat entier", "÷ 10, ÷ 100 ou ÷ 1000 d’un entier < 100000, résultat entier", "÷ 10 ou ÷ 100 d’un entier compris entre 1 et 1000, résultat entier ou décimal", "÷ 10, ÷ 100 ou ÷ 1000 d’un entier compris entre 1 et 100", "÷ 10, ÷ 100 ou ÷ 1000 d’un entier ou d’un décimal à 1 ou 2 décimales, compris entre 1 et 100"],
+  diviser5_25_50:["÷ 5 d’un entier, résultat entier < 10", "÷ 5, ÷ 25 ou ÷ 50 d’un entier, résultat entier < 5", "÷ 5 d’un entier, résultat entier < 100", "÷ 5, ÷ 25 ou ÷ 50 d’un entier, résultat entier < 30", "÷ 5, ÷ 25 ou ÷ 50 d’un entier, résultat entier < 100", "÷ 5, ÷ 25 ou ÷ 50 d’un entier, résultat entier < 1000"],
+  divisionQuotientReste:["Entier < 100 divisé par un entier à 1 ou 2 chiffres, résultat entier sans reste", "Entier < 1000 divisé par un entier, résultat entier < 10 sans reste", "Entier < 100 divisé par un entier à 1 ou 2 chiffres, résultat entier avec reste", "Entier < 1000 divisé par un entier, résultat entier < 10 avec reste", "Entier < 1000 divisé par un entier, résultat entier < 20 avec reste", "Entier < 10000 divisé par un entier, résultat entier < 20 avec reste"],
+  diviserPar2ou4:["Diviser par 2 un décimal < 10 avec 1 unité paire et 1 décimale paire", "Diviser par 4 un décimal < 20, résultat décimal à une décimale", "Diviser par 2 un décimal < 10 avec 1 décimale paire", "Diviser par 4 un décimal < 20, résultat décimal à 1 ou 2 décimales", "Diviser par 2 un nombre à 1 ou 2 décimales < 10", "Diviser par 4 un nombre à 1 ou 2 décimales < 20"],
+  diviserParDecimal:["Diviser un nombre par 0,5, résultat entier < 10", "Diviser un nombre < 20 par un décimal avec 5 dixièmes, résultat entier < 10", "Diviser un nombre < 20 par un décimal à 1 décimale, résultat entier < 10", "Diviser un nombre < 20 par un décimal à 1 ou 2 décimales, résultat entier < 10", "Diviser un nombre < 100 par un décimal à 1 ou 2 décimales, résultat entier < 10", "Diviser un nombre < 100 par un décimal à 1 ou 2 décimales, résultat entier < 20"],
+  longueurs:["km (entier < 10) → m, ou m (entier < 10) → cm, ou cm (entier < 10) → mm", "Entiers : m < 5000 → km + m, ou cm < 500 → m + cm, ou mm < 50 → cm + mm", "Entiers : km − m → km/m (résultat km < 10 et m < 1000), ou m − cm → m/cm (résultat m < 10 et cm < 100), ou cm − mm → cm/mm (résultat cm < 10 et mm < 10)", "Entiers : km/m + m → km/m (résultats km < 100 et m < 1000), ou m/cm + cm → m/cm (m < 100 et cm < 100), ou cm/mm + mm → cm/mm (cm < 100 et mm < 10)", "Entiers : km/m + km/m → km/m (résultats km < 100 et m < 1000), ou m/cm + m/cm → m/cm (m < 100 et cm < 100), ou cm/mm + cm/mm → cm/mm (cm < 100 et mm < 10)", "Mêmes additions qu’au niveau 5 (km/m, m/cm, cm/mm), avec des décimaux à 1, 2 ou 3 décimales et des entiers"],
+  masses:["T (entier < 10) → kg, ou kg (entier < 10) → g, ou g (entier < 10) → mg", "Entiers : kg < 5000 → T + kg, ou g < 5000 → kg + g, ou mg < 5000 → g + mg", "Entiers : T − kg → T/kg (résultat T < 10 et kg < 1000), ou kg − g → kg/g (résultat kg < 10 et g < 1000), ou g − mg → g/mg (résultat g < 10 et mg < 1000)", "Entiers : T/kg + kg → T/kg (résultats T < 100 et kg < 1000), ou kg/g + g → kg/g (kg < 100 et g < 1000), ou g/mg + mg → g/mg (g < 100 et mg < 1000)", "Entiers : T/kg + T/kg → T/kg (résultats T < 100 et kg < 1000), ou kg/g + kg/g → kg/g (kg < 100 et g < 1000), ou g/mg + g/mg → g/mg (g < 100 et mg < 1000)", "Mêmes additions qu’au niveau 5 (T/kg, kg/g, g/mg), avec des décimaux à 1, 2 ou 3 décimales et des entiers"],
+  contenances:["m³ (entier < 10) → l, ou l (entier < 10) → cl, ou cl (entier < 10) → ml", "Entiers : l < 5000 → m³ + l, ou cl < 500 → l + cl, ou ml < 5000 → l + ml, ou ml < 500 → cl + ml", "Entiers : m³ − l → m³/l (résultat m³ < 10 et l < 1000), ou l − cl → l/cl (l < 10 et cl < 100), ou cl − ml → cl/ml (cl < 10 et ml < 10), ou l − ml → l/ml (l < 10 et ml < 1000)", "Entiers : m³/l + l → m³/l (résultats m³ < 100 et l < 1000), ou l/cl + cl → l/cl (l < 100 et cl < 100), ou cl/ml + ml → cl/ml (cl < 100 et ml < 10), ou l/ml + ml → l/ml (l < 100 et ml < 1000)", "Entiers : m³/l + m³/l → m³/l (résultats m³ < 100 et l < 1000), ou l/cl + l/cl → l/cl (l < 100 et cl < 100), ou cl/ml + cl/ml → cl/ml (cl < 100 et ml < 10), ou l/ml + l/ml → l/ml (l < 100 et ml < 1000)", "Mêmes additions qu’au niveau 5 (m³/l, l/cl, cl/ml, l/ml), avec des décimaux à 1, 2 ou 3 décimales et des entiers"],
+  dureesConversions:["jours < 3 → heures, ou heures < 5 h → min, ou min < 5 min → s", "minutes < 200 → h + min, ou secondes < 200 → min + s", "jours < 4 → heures, ou heures < 10 h → min, ou min < 10 min → s", "minutes < 600 → h + min, ou secondes < 600 → min + s", "minutes < 1500 → h + min, ou secondes < 1500 → min + s", "secondes < 10000 → h + min + s"],
+  dureesEntre2Heures:["Heure de début < 12 h sans minutes ni secondes ; heure de fin < 12 h avec demi-heures ou quarts d’heure, sans secondes", "Heures de début et de fin < 12 h sans secondes, avec demi-heures ou quarts d’heure", "Heures de début et de fin < 12 h, avec minutes multiples de 5, sans secondes", "Heures de début et de fin < 12 h, sans secondes, avec minutes quelconques", "Heures de début et de fin < 24 h, sans secondes, avec minutes quelconques", "Heures de début et de fin < 24 h, avec minutes et secondes"],
+  dureesOperations:["h/min + h/min → h/min (résultat h < 12 et min < 60), ou min/s + min/s → min/s (résultat min < 60 et s < 60)", "h − min (h < 12 et min < 60) → h/min, ou min − s (min < 60 et s < 60) → min/s", "h/min + h/min → h/min (résultat h < 12, avec min > 60 à convertir en h), ou min/s + min/s → min/s (résultat min < 60, avec s > 60 à convertir en min)", "h/min − h/min (h < 12 et min < 60, avec conversions des h et min) → h/min, ou min/s − min/s (min < 60 et s < 60, avec conversions des min et s) → min/s", "h/min/s + h/min/s → h/min/s (h < 12, avec conversions des min et s)", "h/min/s − h/min/s → h/min/s (h < 12, avec conversions des h, min ou s)"],
+  monnaieRendu:["Je donne un billet de 10 € ; prix de l’article < 10 €, avec centimes multiples de 10", "Je donne un billet de 50 € ; prix de l’article < 50 €, avec centimes multiples de 10", "Je donne un billet de 10 € ; prix de l’article < 10 €, avec centimes quelconques", "Je donne un billet de 50 € ; prix de l’article < 10 €, avec centimes quelconques", "Je donne un billet de 50 € ; prix de 2 articles < 25 €, avec centimes quelconques", "Je donne un billet de 50 € ; prix de 3 articles < 16 €, avec centimes quelconques"],
+  arrondir:["Entiers < 100, arrondir à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Entiers < 1000, arrondir à la centaine (accepter l’arrondi supérieur ou inférieur si unité = 50)", "Entiers < 100000, arrondir au millier (accepter le millier supérieur ou inférieur si unité = 500)", "Décimaux < 20 avec 1 décimale, arrondir à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 5)", "Décimaux < 100 avec 2 décimales, arrondir à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 50)", "Décimaux < 1000 avec 3 décimales, arrondir à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 500)"],
+  estimerSomme:["Addition de 2 entiers < 50 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Addition de 2 entiers < 100 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Addition de 2 entiers < 1000 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 50)", "Addition de 2 décimaux < 20 avec 1 décimale : résultat arrondi à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 5)", "Addition de 3 entiers < 100 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Addition de 3 entiers < 1000 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 50)"],
+  estimerDifference:["Soustraction de 2 entiers < 50, sans résultat négatif, résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Soustraction de 2 entiers < 100, sans résultat négatif, résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Soustraction de 2 entiers < 1000, sans résultat négatif, résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 50)", "Soustraction de 2 décimaux < 20 avec 1 décimale, sans résultat négatif, résultat arrondi à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 5)", "Soustraire 2 entiers < 100 à un entier < 100, sans résultat négatif, résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Soustraire 2 entiers < 1000 à un entier < 1000, sans résultat négatif, résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 50)"],
+  estimerProduit:["Multiplier par 2 un entier compris entre 10 et 100 : arrondir le nombre à la dizaine avant calcul (accepter la dizaine supérieure ou inférieure si unité = 5)", "Multiplier par 2 un entier compris entre 100 et 1000 : arrondir le nombre à la centaine avant calcul (accepter l’arrondi supérieur ou inférieur si unité = 50)", "Multiplier un entier compris entre 10 et 100 par un entier < 10 : arrondir le nombre à la dizaine avant calcul (accepter la dizaine supérieure ou inférieure si unité = 5)", "Multiplier un décimal < 20 à 1 décimale par un entier < 10 : arrondir le décimal à l’unité avant calcul (accepter l’unité supérieure ou inférieure si dixièmes = 5)", "Multiplier 2 décimaux < 10 à 1 décimale : arrondir les décimaux à l’unité avant calcul (accepter l’unité supérieure ou inférieure si dixièmes = 5)", "Multiplier 3 entiers compris entre 10 et 100 : arrondir les nombres à la dizaine avant calcul (accepter la dizaine supérieure ou inférieure si unité = 5)"],
+  resultatPlausible:["Addition ou soustraction de 2 entiers < 100 ; 4 résultats proposés, positifs, écartés d’au moins 10 unités", "Addition ou soustraction de 2 entiers < 1000 ; 4 résultats proposés, positifs, écartés d’au moins 100 unités", "Multiplication d’un entier < 100 par un entier < 10 ; 4 résultats proposés, écartés d’au moins 30 unités", "Addition ou soustraction de 2 décimaux < 20 à 1 décimale ; 4 résultats proposés, positifs, écartés d’au moins 1 unité", "Addition ou soustraction de 3 entiers < 100 ; 4 résultats proposés, positifs, écartés d’au moins 20 unités", "Multiplication de 3 entiers compris entre 10 et 100 ; 4 résultats proposés, écartés d’au moins 50 unités"],
+};
+function catDescriptions(id){ const d=CAT_DESC[id]||[]; return [0,1,2,3,4,5].map(i=>({texte:d[i]||'—'})); }
 function catMettreEnForme(q){
   let t;
   if(q.isFrac) t=fracLabel(q)+' = ?';
