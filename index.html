@@ -6972,7 +6972,7 @@ const _catOeil='<svg class="cat-oeil" viewBox="0 0 24 24" fill="none" stroke="cu
 const CAT_OEIL=_catOeil+'</svg>', CAT_OEIL_BARRE=_catOeil+'<path d="M3 3l18 18"/></svg>';
 const catLibelleCorr=on=>(on?CAT_OEIL_BARRE:CAT_OEIL)+' Correction';
 // Ordinateur : on tire 12 exemples, puis, AVANT tout affichage, on retire les derniers jusqu'à ce que la colonne des exemples
-// (corrections affichées, donc cas le plus haut) ne dépasse plus le bas de la dernière case de niveau.
+// (corrections affichées, donc cas le plus haut) ne commence plus au-delà du bas de la dernière case de niveau.
 // Les exemples en trop sont supprimés, pas cachés ; on en garde au moins 4.
 function catAjusterNb(){
   if(!catModePC()) return;
@@ -6983,7 +6983,7 @@ function catAjusterNb(){
   const etaient=lignes.map(r=>r.classList.contains('revele'));
   lignes.forEach(r=>r.classList.add('revele'));            // on mesure avec les réponses à la place des « ? »
   let n=lignes.length;
-  while(n>4&&lignes[n-1].getBoundingClientRect().bottom>limite){ lignes[n-1].remove(); n--; }
+  while(n>4&&lignes[n-1].getBoundingClientRect().top>=limite){ lignes[n-1].remove(); n--; }   // une case qui COMMENCE avant le bas de la 6e case de niveau est gardée, même si elle dépasse un peu
   lignes.slice(0,n).forEach((r,k)=>r.classList.toggle('revele',etaient[k]));
   catExemples=catExemples.slice(0,n);
 }
