@@ -463,10 +463,6 @@ html.ens-pc #sEnsCalculs { max-width:none; }
 .reg-fleches { position:absolute; right:6px; top:0; bottom:4px; display:flex; flex-direction:column; justify-content:center; gap:2px; }
 .reg-fleches button { width:26px; height:17px; padding:0; border:none; border-radius:5px; background:var(--card2); color:var(--text); font-size:0.6rem; line-height:1; cursor:pointer; }
 .reg-fleches button:hover { background:var(--accent2); color:#1a0000; }
-.reg-temps-row .reg-champ { width:108px; flex-shrink:0; }
-.reg-temps-row .reg-champ input { width:100%; }
-.reg-temps-row .reg-fleches { bottom:0; }
-.reg-indice { display:none; }
 html.ens-pc #sEnsReglages { max-width:1280px; padding-left:28px; padding-right:28px; }
 html.ens-pc #sEnsReglages div[style*="max-width"] { max-width:none !important; }
 html.ens-pc #sEnsReglages .login-box { max-width:780px !important; }
@@ -729,12 +725,7 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 .reg-label { font-size:0.8rem; font-weight:800; margin:14px 0 4px; }
 .reg-grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:0 32px; }
 .reg-pied { margin-top:14px; }
-.reg-aide { font-size:0.72rem; color:var(--muted); margin:2px 0 8px; line-height:1.35; }
 .reg-statut { text-align:center; font-size:0.8rem; font-weight:800; min-height:1.2em; margin:10px 0 2px; }
-.reg-temps-row { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:0.8rem; font-weight:700; }
-.reg-temps-row .reg-p { width:62px; flex-shrink:0; }
-.reg-temps-row .reg-auto { flex:1; color:var(--muted); font-weight:600; }
-.reg-temps-row input { width:84px; margin-bottom:0; padding:8px 10px; }
 .res-prog { text-align:center; font-weight:800; font-size:1.05rem; margin:4px 0 2px; width:100%; }
 .res-prog-ligne { display:flex; align-items:center; justify-content:center; gap:6px 12px; flex-wrap:wrap; }
 .res-prog-up { color:var(--accent3); font-family:'Fredoka One',cursive; font-size:1.2rem; margin-bottom:2px; }
@@ -6229,8 +6220,7 @@ const PARAMS_REGLAGES=[
   {cle:'bonusLent', label:'Points gagnés : réponse juste mais lente', min:0},
   {cle:'penaliteErreur', label:'Points perdus : erreur ou pas de réponse', min:0},
 ];
-const CAT_REGLAGE={add:'addition',sub:'soustraction',mul:'multiplication',div:'division',mesure:'grandeurs',estimation:'estimation'};
-let reglagesEdition=null, reglagesInstantane='', porteeCourante='global', reglagesEnsCharges=false;
+let reglagesEdition=null, reglagesInstantane='', reglagesEnsCharges=false;
 
 function reglagesFusionnes(saved){
   const d=MoteurAdaptatif.reglagesParDefaut;
@@ -6277,7 +6267,6 @@ async function ouvrirReglages(){
     reglagesEdition=await chargerReglagesEnseignant();
     reglagesInstantane=JSON.stringify(reglagesNettoyes(reglagesEdition));
     reglagesActifs=JSON.parse(reglagesInstantane); reglagesEnsCharges=true;
-    porteeCourante='global';
     rendreReglages();
   }catch(e){
     console.warn('Lecture des réglages impossible :',e);
@@ -6293,51 +6282,19 @@ function quitterReglages(){
 }
 
 // Objet de réglages correspondant à la portée choisie ('global', 'cat:add', 'sub:doubler')
-function objetPortee(portee,creer){
-  if(portee==='global') return reglagesEdition.global;
-  const [type,id]=portee.split(':');
-  const dict=type==='cat'?reglagesEdition.categories:reglagesEdition.sousCompetences;
-  const cle=type==='cat'?CAT_REGLAGE[id]:id;
-  if(!dict[cle] && creer) dict[cle]={};
-  return dict[cle]||{};
-}
-// Valeur qui serait utilisée si le champ de cette portée était vide
-function valeurParente(portee,cle){
-  const g=reglagesEdition.global[cle];
-  if(portee==='global') return MoteurAdaptatif.reglagesParDefaut.global[cle];
-  const [type,id]=portee.split(':');
-  if(type==='cat') return g;
-  const cat=reglagesEdition.categories[MoteurAdaptatif.CATEGORIE_PAR_SOUS_COMPETENCE[id]];
-  return (cat&&cat[cle]!==undefined)?cat[cle]:g;
-}
 const fmtReg=n=>String(n).replace('.',',');
 const lireNombre=v=>{ v=String(v).trim().replace(',','.'); return v===''?null:Number(v); };
 
 // Recopie les champs affichés dans la copie de travail ; renvoie un message d'erreur ou null
 function lireChampsReglages(){
   const corps=document.getElementById('regCorps');
-  const portee=porteeCourante;
-  const cible=objetPortee(portee,true);
+  const cible=reglagesEdition.global;
   for(const p of PARAMS_REGLAGES){
     const champ=corps.querySelector('[data-cle="'+p.cle+'"]'); if(!champ)continue;
     const n=lireNombre(champ.value);
-    if(n===null){
-      if(portee==='global') cible[p.cle]=MoteurAdaptatif.reglagesParDefaut.global[p.cle]; else delete cible[p.cle];
-    }else if(!Number.isFinite(n) || (p.min!==null && n<p.min)){
-      return '« '+p.label+' » : valeur incorrecte'+(p.min!==null?' (au moins '+fmtReg(p.min)+')':'')+'.';
-    }else cible[p.cle]=n;
-  }
-  if(portee.startsWith('sub:')){
-    const id=portee.slice(4);
-    const t=reglagesEdition.temps[id]||{};
-    for(let pal=1;pal<=6;pal++){
-      const champ=corps.querySelector('[data-palier="'+pal+'"]'); if(!champ)continue;
-      const n=lireNombre(champ.value);
-      if(n===null) delete t[pal];
-      else if(!Number.isFinite(n)||n<1) return 'Temps du palier '+pal+' : au moins 1 seconde.';
-      else t[pal]=Math.round(n);
-    }
-    if(Object.keys(t).length) reglagesEdition.temps[id]=t; else delete reglagesEdition.temps[id];
+    if(n===null) cible[p.cle]=MoteurAdaptatif.reglagesParDefaut.global[p.cle];   // champ vide : valeur par défaut
+    else if(!Number.isFinite(n) || (p.min!==null && n<p.min)) return '« '+p.label+' » : valeur incorrecte'+(p.min!==null?' (au moins '+fmtReg(p.min)+')':'')+'.';
+    else cible[p.cle]=n;
   }
   return null;
 }
@@ -6377,8 +6334,6 @@ function champAvecFleches(inp,pas,min,valeurDeBase){
 function rendreReglages(){
   const corps=document.getElementById('regCorps');
   corps.innerHTML='';
-  porteeCourante='global';   // un seul jeu de paramètres, valable pour tous les calculs
-  const portee='global';
   const grille=document.createElement('div'); grille.className='reg-grille';
   const pied=document.createElement('div'); pied.className='reg-pied';
   corps.appendChild(grille); corps.appendChild(pied);
@@ -6399,34 +6354,13 @@ function rendreReglages(){
   majStatutReglages();
 }
 
-// Texte adapté à ce qui est réglé : « les réglages généraux », « les réglages de « Addition » »…
-function libelleReinitReglages(portee,detail){
-  if(portee==='global') return 'les réglages généraux';
-  const [type,id]=portee.split(':');
-  if(type==='cat') return 'les réglages de « '+CAT_NAMES[id]+' »';
-  const t=Object.values(TYPES).flat().find(x=>x.id===id);
-  return 'les réglages de « '+(t?t.name.replace(/\n/g,' '):id)+' »'+(detail?' (temps de référence compris)':'');
-}
-function nomPorteeReglages(portee){   // titre du calcul réglé : « Tous les calculs », « Addition », « additionner 2 entiers »…
-  if(portee==='global') return 'Tous les calculs';
-  const [type,id]=portee.split(':');
-  if(type==='cat') return CAT_NAMES[id];
-  const t=Object.values(TYPES).flat().find(x=>x.id===id);
-  return t?t.name.replace(/\n/g,' '):id;
-}
 function remettreParDefautReglages(){
   confirmerLogiciel({icone:'↺',titre:'Remettre par défaut ?',
-    texte:'Tu vas remettre par défaut <b>'+libelleReinitReglages(porteeCourante,true)+'</b>.<br>Pense à enregistrer ensuite.',
+    texte:'Tu vas remettre par défaut <b>les paramètres de progression</b>.<br>Pense à enregistrer ensuite.',
     oui:'Remettre par défaut',non:'Annuler'}).then(ok=>{ if(ok) appliquerReinitReglages(); });
 }
 function appliquerReinitReglages(){
-  const portee=porteeCourante;
-  if(portee==='global') reglagesEdition.global=Object.assign({},MoteurAdaptatif.reglagesParDefaut.global);
-  else{
-    const [type,id]=portee.split(':');
-    if(type==='cat') delete reglagesEdition.categories[CAT_REGLAGE[id]];
-    else { delete reglagesEdition.sousCompetences[id]; delete reglagesEdition.temps[id]; }
-  }
+  reglagesEdition.global=Object.assign({},MoteurAdaptatif.reglagesParDefaut.global);
   rendreReglages();
 }
 
