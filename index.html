@@ -9091,7 +9091,7 @@ function titreCalcul(q){
 let limiteQ=20, minuteurBarreId=null;
 function limiteQuestion(q){   // durée de la barre = le temps défini pour ce calcul (temps de référence réglable par l'enseignant)
   let T=0;
-  try{ T=MoteurAdaptatif.tempsReference((q&&q.subId)||selTypeId, etatProg.palier, reglagesActifs); }catch(e){}
+  try{ T=MoteurAdaptatif.tempsReference((q&&q.subId)||selTypeId, (q&&q._niv)||etatProg.palier, reglagesActifs); }catch(e){}   // niveau de CE calcul (en entraînement, il peut être inférieur au palier de l'élève)
   return T>0?T:10;   // aucun temps minimum : 1 seconde réglée = 1 seconde de barre (10 s seulement si le temps n'a pas pu être lu)
 }
 function lancerBarreTemps(q){
