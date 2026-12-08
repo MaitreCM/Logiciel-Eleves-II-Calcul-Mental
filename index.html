@@ -1161,32 +1161,38 @@ html.ens-pc .cat-ex { grid-template-columns:1fr; padding:8px 12px; }
 .spin-conn-txt { font-weight:800; font-size:1rem; }
 @keyframes spinConn { to { transform:rotate(360deg); } }
 
-/* ========== SÉANCE VIDÉO PROJETABLE (enseignant) ========== */
+/* ========== SÉANCE POUR LA CLASSE (enseignant) ========== */
 .ens-cliquable { cursor:pointer; transition:opacity .15s; }
 .ens-cliquable:hover { opacity:0.75; }
-.ens-emoji { -webkit-text-fill-color:initial; display:inline-block; }
-html.ens-pc #sEnsSeance { max-width:1100px; padding-left:28px; padding-right:28px; }
-.se-cols { display:block; width:100%; }
-html.ens-pc .se-cols { display:grid; grid-template-columns:1.05fr 1fr; gap:28px; align-items:start; }
-.se-col { min-width:0; }
-.se-col .cat-col-titre { margin:16px 0 8px; }
-.se-col:first-child .cat-col-titre:first-child { margin-top:0; }
-.se-chips { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.se-chip { padding:9px 4px; border-radius:12px; border:2px solid transparent; background:var(--card); color:var(--text); font-family:'Nunito',sans-serif; font-weight:800; font-size:0.85rem; cursor:pointer; transition:all .13s; }
+.ens-sous { display:block; font-family:'Nunito',sans-serif; font-size:0.9rem; font-weight:700; letter-spacing:0; margin-top:2px; -webkit-text-fill-color:var(--muted); }
+/* écran de choix : mêmes règles que « Évaluation / entraînement » (colonne de réglages à gauche, calculs à droite) */
+html.ens-pc #sEnsSeance .ens-eval-entete { display:flex; align-items:center; gap:10px 16px; width:100%; margin-top:6px; }
+html.ens-pc #sEnsSeance .ens-eval-entete > div:first-child { width:auto !important; margin:0 !important; flex-shrink:0; }
+html.ens-pc #sEnsSeance .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
+html.ens-pc #sEnsSeance { max-width:1280px; padding-left:28px; padding-right:28px; }
+html.ens-pc #sEnsSeance .login-box, html.ens-pc #sEnsSeance div[style*="max-width"] { max-width:none !important; }
+html.ens-pc #sEnsSeance .login-box { display:grid; grid-template-columns:minmax(340px,1fr) minmax(0,1.4fr); grid-template-rows:auto auto 1fr; gap:0 36px; align-items:start; }
+html.ens-pc #sEnsSeance .eval-col-g { grid-column:1; grid-row:1; }
+html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:1 / span 3; }
+html.ens-pc #sEnsSeance .eval-pied { grid-column:1; grid-row:2; margin-top:16px; }
+.eval-panel input[type=radio] { width:20px; height:20px; flex-shrink:0; accent-color:var(--accent3,#6bcb77); }
+.calc-ligne.se-sel { background:var(--card2); font-weight:800; }
+.se-chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.se-chip { padding:9px 6px; border-radius:12px; border:2px solid transparent; background:var(--card); color:var(--text); font-family:'Nunito',sans-serif; font-weight:800; font-size:0.9rem; cursor:pointer; transition:all .13s; white-space:nowrap; overflow:hidden; }
 .se-chip:hover:not(:disabled) { background:var(--card2); }
-.se-chip.selected { border-color:var(--clr); background:var(--card2); }
+.se-chip.selected { border-color:var(--accent3); background:var(--card2); }
 .se-chip:disabled { opacity:.35; cursor:not-allowed; }
-.se-aide { font-size:0.75rem; color:var(--muted); font-weight:700; margin:6px 0 0; }
-.se-temps { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
-.se-temps-ligne { display:flex; align-items:center; gap:10px; background:var(--card); border-radius:12px; padding:8px 12px; flex-wrap:wrap; }
-.se-temps-et { font-size:0.85rem; min-width:5.2em; }
-.se-temps-pre { font-size:0.76rem; color:var(--muted); font-weight:700; flex:1; min-width:7em; }
-.se-temps-ctl { display:flex; align-items:center; gap:4px; font-weight:800; color:var(--muted); font-size:0.8rem; }
+.se-aide { font-size:0.75rem; color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.35; }
+.se-temps { display:flex; flex-direction:column; gap:8px; }
+.se-temps-ligne { display:block; background:var(--card); border-radius:12px; padding:8px 12px; }
+.se-temps-haut { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:0.85rem; }
+.se-temps-pre { font-size:0.76rem; color:var(--muted); font-weight:700; }
+.se-temps-ctl { display:flex; align-items:center; gap:6px; margin-top:6px; font-weight:800; color:var(--muted); font-size:0.8rem; flex-wrap:wrap; }
 .se-reset { padding:2px 8px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:var(--surface); color:var(--text); cursor:pointer; font-size:0.8rem; }
-.se-nb { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.se-nb { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .se-nb .se-chip { padding:7px 12px; }
 .se-son { display:flex; align-items:center; gap:8px; margin-top:14px; font-weight:800; font-size:0.85rem; cursor:pointer; }
-.se-lancer { margin-top:18px; width:100%; }
+.se-lancer { margin-top:6px; }
 /* écran de projection : toute la largeur, gros caractères */
 #sEnsSeanceProj { max-width:none; width:100%; padding:10px 18px 16px; justify-content:flex-start; }
 .sp-barre { display:flex; align-items:center; gap:8px; width:100%; flex-wrap:wrap; margin-bottom:8px; }
@@ -4406,7 +4412,7 @@ window.MoteurAdaptatif = {
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirEvaluation()">📄 Évaluation / entraînement imprimable</button>
       <div class="app-title ens-section ens-attendus">Les attendus</div>
       <button class="btn btn-secondary" style="width:100%;line-height:1.35;" onclick="ouvrirCatalogue()"><svg class="cat-ico" viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(9 28 20)"><rect x="14" y="4" width="23" height="29" rx="2" fill="#fff" stroke="#b9bccd" stroke-width="1.2"/>  <path d="M18 11h14M18 15h14M18 19h10" stroke="#c4c7d6" stroke-width="1.2" stroke-linecap="round"/></g><g><rect x="5" y="9" width="24" height="31" rx="2" fill="#fff" stroke="#9aa0b8" stroke-width="1.3"/>  <path d="M23 9v6h6" fill="#e8eaf3" stroke="#9aa0b8" stroke-width="1.1" stroke-linejoin="round"/>  <text x="8.5" y="21" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">12+8</text>  <text x="8.5" y="28.5" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">7×6=</text>  <path d="M8.5 34h14" stroke="#b9bccd" stroke-width="1.1" stroke-linecap="round"/></g></svg> Répertoire des calculs<br>Réglage des temps de réponse</button>
-      <div class="app-title ens-section ens-attendus ens-cliquable" role="button" tabindex="0" onclick="ouvrirSeance()" onkeydown="if(event.key==='Enter')ouvrirSeance()"><span class="ens-emoji">📽️</span> Séance vidéo projetable</div>
+      <div class="app-title ens-section ens-attendus ens-cliquable" role="button" tabindex="0" onclick="ouvrirSeance()" onkeydown="if(event.key==='Enter')ouvrirSeance()">Séance pour la classe<span class="ens-sous">(vidéoprojetable)</span></div>
     </div>
 
     <div class="ens-bloc">
@@ -4531,18 +4537,25 @@ window.MoteurAdaptatif = {
 </div>
 
 <!-- ====================================================
-     ÉCRAN ENSEIGNANT : SÉANCE VIDÉO PROJETABLE — choix (rien n'est enregistré)
+     ÉCRAN ENSEIGNANT : SÉANCE POUR LA CLASSE (vidéoprojetable) — choix ; même mise en page que « Évaluation / entraînement »
 ===================================================== -->
 <div class="screen" id="sEnsSeance">
-  <div class="cat-haut">
-    <div class="cat-haut-g">
-      <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="nav('EnsAdmin','back')">← Retour</button>
-    </div>
-    <div class="app-title"><span class="ens-emoji">📽️</span> Séance vidéo projetable</div>
-    <span></span>
+  <div class="ens-eval-entete">
+  <div style="width:100%;max-width:520px;margin:0 auto;">
+    <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="nav('EnsAdmin','back')">← Retour</button>
   </div>
-  <div class="cat-sous">Ce qui est projeté ne modifie ni les étoiles, ni les progressions, ni les réglages enregistrés.</div>
-  <div id="seCorps" style="width:100%;"></div>
+  <div class="app-title" style="margin-top:18px;font-size:1.8rem;">Séance pour la classe<span class="ens-sous">(vidéoprojetable)</span></div>
+  </div>
+  <div class="login-box" style="margin-top:12px;max-width:520px;">
+    <div class="eval-col-g" id="seGauche"></div>
+    <div class="eval-col-d">
+      <label class="eval-label">Calcul à projeter</label>
+      <div id="seListe"></div>
+    </div>
+    <div class="eval-pied">
+      <button class="btn btn-primary se-lancer" id="seLancer" style="width:100%;" onclick="lancerSeance()">▶ Lancer la séance</button>
+    </div>
+  </div>
 </div>
 
 <!-- ====================================================
@@ -7000,7 +7013,7 @@ function rendreCatalogue(){
 // les calculs s'enchaînent au tableau avec la barre de temps, puis on propose la correction par tranches de 5.
 // Rien n'est enregistré : ni progression, ni étoiles, ni réglages (les temps modifiés ne valent que pour la séance).
 // ================================================================
-const SE_MAX_NIVEAUX=3, SE_PAR_PAGE=5, SE_PAUSE_FIN_MS=1200;
+const SE_MAX_NIVEAUX=4, SE_PAR_PAGE=5, SE_PAUSE_FIN_MS=1200;
 let seCat='add', seSub=null, seNiveaux=[], seTempsMod={}, seNb=10, seSon=true, seReglages=null, seSess=null, seAudio=null;
 const seNomType=id=>{ const t=catTrouverType(id); return t?catNomType(t):''; };
 function sePreset(L){ try{ return MoteurAdaptatif.tempsReference(seSub,L,seReglages||reglagesActifs||MoteurAdaptatif.reglagesParDefaut); }catch(e){ return null; } }
@@ -7036,8 +7049,10 @@ async function ouvrirSeance(){
   try{ seReglages=await chargerReglagesEnseignant(); }catch(e){ seReglages=null; }   // temps préréglés = ceux de tes élèves
   rendreSeance();
 }
+function seLabel(t){ return catEl('div','eval-label',t); }
+// Calcul à projeter : onglets des catégories puis liste des calculs (même présentation que « Évaluation / entraînement »)
 function seOnglets(){
-  const tabs=catEl('div','progres-onglets eval-tabs cat-onglets');
+  const tabs=catEl('div','progres-onglets eval-tabs');
   ORDRE_CATS.forEach(cat=>{
     const b=catEl('button','progres-onglet'+(cat===seCat?' selected':'')); b.type='button';
     b.style.setProperty('--clr',COULEURS_CAT[cat]);
@@ -7046,15 +7061,17 @@ function seOnglets(){
   });
   return tabs;
 }
-function seListe(){
-  const l=catEl('div','cat-liste');
-  TYPES[seCat].forEach(t=>{
-    const b=catEl('button','cat-comp'+(t.id===seSub?' selected':''),catNomType(t)); b.type='button';
-    b.onclick=()=>{ if(seSub!==t.id){ seSub=t.id; seTempsMod={}; } rendreSeance(); };
-    l.appendChild(b);
+function seListePanel(){
+  const panel=catEl('div','eval-panel'); panel.style.setProperty('--clr',COULEURS_CAT[seCat]);
+  TYPES[seCat].forEach((t,i)=>{
+    const lab=catEl('label','calc-ligne'+(t.id===seSub?' se-sel':'')); if(i===0) lab.style.borderTop='none';
+    const r=document.createElement('input'); r.type='radio'; r.name='seCalc'; r.checked=(t.id===seSub);
+    r.onchange=()=>{ if(seSub!==t.id){ seSub=t.id; seTempsMod={}; } rendreSeance(); };
+    lab.appendChild(r); lab.appendChild(catEl('span',null,catNomType(t))); panel.appendChild(lab);
   });
-  return l;
+  return panel;
 }
+// Niveaux : 6 boutons (2 par ligne), de 1 à 4 niveaux projetés ensemble
 function seChipsNiveaux(){
   const g=catEl('div','se-chips');
   for(let L=1;L<=6;L++){
@@ -7070,12 +7087,12 @@ function seChipsNiveaux(){
   }
   return g;
 }
-// Une ligne par niveau choisi : temps préréglé + temps de la séance (modifiable, ▲▼ ±1 s)
+// Une carte par niveau choisi : temps préréglé, puis temps de la séance (modifiable, ▲▼ ±1 s)
 function seLigneTemps(L){
   const pre=sePreset(L), ligne=catEl('div','se-temps-ligne');
-  ligne.appendChild(catEl('div','se-temps-et','⭐'.repeat(L)));
-  ligne.appendChild(catEl('div','se-temps-pre','temps préréglé : '+(pre!=null?pre+' s':'—')));
-  const ctl=catEl('div','se-temps-ctl');
+  const haut=catEl('div','se-temps-haut'); haut.appendChild(catEl('span',null,'⭐'.repeat(L)));
+  haut.appendChild(catEl('span','se-temps-pre','temps préréglé : '+(pre!=null?pre+' s':'—'))); ligne.appendChild(haut);
+  const ctl=catEl('div','se-temps-ctl'); ctl.appendChild(catEl('span',null,'Temps de la séance :'));
   const inp=catEl('input','cat-pal-inp'+(seTempsMod[L]!=null?' modif':'')); inp.type='text'; inp.inputMode='decimal'; inp.value=seTempsDe(L);
   inp.setAttribute('aria-label','Temps de réponse du niveau '+L+' pour cette séance (secondes)');
   const maj=n=>{ n=Math.max(1,Math.min(3600,Math.round(n))); inp.value=n; if(n===pre) delete seTempsMod[L]; else seTempsMod[L]=n; inp.classList.toggle('modif',seTempsMod[L]!=null); };
@@ -7091,7 +7108,7 @@ function seLigneTemps(L){
 }
 function seBlocNb(){
   const bloc=catEl('div','se-nb');
-  const ctl=catEl('div','se-temps-ctl');
+  const ctl=catEl('div','se-temps-ctl'); ctl.style.marginTop='0';
   const inp=catEl('input','cat-pal-inp'); inp.type='text'; inp.inputMode='numeric'; inp.value=seNb; inp.setAttribute('aria-label','Nombre de calculs');
   const maj=n=>{ seNb=Math.max(1,Math.min(100,Math.round(n))); inp.value=seNb; seMajChipsNb(); };
   const lire=()=>{ const v=Number(String(inp.value).trim()); return Number.isFinite(v)&&String(inp.value).trim()!==''?v:seNb; };
@@ -7105,21 +7122,20 @@ function seBlocNb(){
 }
 function seMajChipsNb(){ document.querySelectorAll('.se-chip-nb').forEach(c=>c.classList.toggle('selected',Number(c.dataset.n)===seNb)); }
 function rendreSeance(){
-  const corps=document.getElementById('seCorps'); corps.innerHTML='';
-  corps.style.setProperty('--clr',COULEURS_CAT[seCat]);
-  const cols=catEl('div','se-cols'), g=catEl('div','se-col'), d=catEl('div','se-col'); cols.appendChild(g); cols.appendChild(d); corps.appendChild(cols);
-  g.appendChild(catEl('div','cat-col-titre','1 · Quel calcul ?')); g.appendChild(seOnglets()); g.appendChild(seListe());
-  d.appendChild(catEl('div','cat-col-titre','2 · Quels niveaux ? (jusqu’à '+SE_MAX_NIVEAUX+')')); d.appendChild(seChipsNiveaux());
-  if(!seSub) d.appendChild(catEl('div','se-aide','Choisis d’abord un calcul : les temps préréglés apparaîtront ici.'));
-  else if(!seNiveaux.length) d.appendChild(catEl('div','se-aide','Un calcul de chaque niveau choisi sera projeté à chaque fois.'));
-  else{
-    const t=catEl('div','se-temps'); seNiveaux.forEach(L=>t.appendChild(seLigneTemps(L))); d.appendChild(t);
-    d.appendChild(catEl('div','se-aide','Le temps modifié ne vaut que pour cette séance : tes réglages enregistrés ne changent pas.'));
-  }
-  d.appendChild(catEl('div','cat-col-titre','3 · Combien de calculs ?')); d.appendChild(seBlocNb());
+  const g=document.getElementById('seGauche'), d=document.getElementById('seListe'); g.innerHTML=''; d.innerHTML='';
+  d.appendChild(seOnglets()); d.appendChild(seListePanel());
+  g.appendChild(seLabel('Niveaux (étoiles) : jusqu’à '+SE_MAX_NIVEAUX+' niveaux ensemble'));
+  g.appendChild(seChipsNiveaux());
+  g.appendChild(catEl('div','se-aide',seNiveaux.length>1?'Un calcul de chaque niveau sera projeté à chaque fois, côte à côte.':'Choisis plusieurs niveaux pour projeter, à chaque fois, un calcul de chaque niveau.'));
+  if(seSub&&seNiveaux.length){
+    g.appendChild(seLabel('Temps de réponse'));
+    const t=catEl('div','se-temps'); seNiveaux.forEach(L=>t.appendChild(seLigneTemps(L))); g.appendChild(t);
+    g.appendChild(catEl('div','se-aide','Le temps modifié ne vaut que pour cette séance.'));
+  }else if(!seSub) g.appendChild(catEl('div','se-aide','Choisis un calcul à droite : les temps préréglés apparaîtront ici.'));
+  g.appendChild(seLabel('Nombre de calculs')); g.appendChild(seBlocNb());
   const son=catEl('label','se-son'); const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=seSon; cb.onchange=()=>{ seSon=cb.checked; };
-  son.appendChild(cb); son.appendChild(document.createTextNode(' 🔔 Petit bip à la fin du temps')); d.appendChild(son);
-  const go=catEl('button','btn btn-primary se-lancer','▶ Lancer la séance'); go.type='button'; go.disabled=!(seSub&&seNiveaux.length); go.onclick=lancerSeance; d.appendChild(go);
+  son.appendChild(cb); son.appendChild(document.createTextNode(' 🔔 Petit bip à la fin de chaque temps')); g.appendChild(son);
+  document.getElementById('seLancer').disabled=!(seSub&&seNiveaux.length);
 }
 // ================================================================
 // 2) PROJECTION
@@ -7159,7 +7175,7 @@ function seCarte(q,L,i){
   if(q.isMaison) c.appendChild(seMaison(q,S.etape+1));
   else if(q.isFrac){
     const card=catEl('div','question-card sp-qcard'), wrap=catEl('div','sp-frac');
-    wrap.style.zoom=(n===1?2:n===2?1.5:1.1);
+    wrap.style.zoom=(n===1?2:n===2?1.5:n===3?1.1:0.9);
     card.appendChild(wrap); renderFracDisplay(q,wrap); c.appendChild(card);
   }else{
     const card=catEl('div','question-card sp-qcard'); card.appendChild(catEl('div','question-text',q.text)); c.appendChild(card);
@@ -7181,7 +7197,7 @@ function seCarte(q,L,i){
 // Réduit le texte de chaque calcul pour qu'il tienne dans sa case (même principe que l'écran élève)
 function seAjusterTextes(){
   const S=seSess; if(!S||S.phase!=='run') return;
-  const n=S.niveaux.length, depart=n===1?150:n===2?118:92;
+  const n=S.niveaux.length, depart=n===1?150:n===2?118:n===3?92:72;
   document.querySelectorAll('#spZone .sp-qcard').forEach(card=>{
     const t=card.querySelector('.question-text'); if(!t) return;
     const hMax=card.clientHeight-36, wMax=card.clientWidth-36; let fs=depart;
