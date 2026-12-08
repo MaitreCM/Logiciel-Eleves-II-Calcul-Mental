@@ -1154,6 +1154,13 @@ html.ens-pc .cat-ex { grid-template-columns:1fr; padding:8px 12px; }
 
 #sEnsAdmin .ens-section.ens-attendus, html.ens-pc #sEnsAdmin .ens-bloc .ens-section.ens-attendus { margin-top:3.2rem; }
 
+/* ========== CONNEXION EN COURS (cercle qui tourne) ========== */
+#chargementConnexion { position:fixed; inset:0; background:rgba(0,0,0,0.6); display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; z-index:250; color:#fff; }
+#chargementConnexion.on { display:flex; }
+.spin-conn { width:56px; height:56px; border-radius:50%; border:6px solid rgba(255,255,255,0.25); border-top-color:#fff; animation:spinConn 0.8s linear infinite; }
+.spin-conn-txt { font-weight:800; font-size:1rem; }
+@keyframes spinConn { to { transform:rotate(360deg); } }
+
 </style>
 </head>
 <body>
@@ -1596,26 +1603,43 @@ if(typeof module !== 'undefined' && module.exports){
   // Exposés pour le reste du programme (script classique, non-module)
   window.FirebaseApp = {
     auth, db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs,
-    connecter, deconnecter, envoyerReinitialisationMotDePasse, determinerRole,
+    connecter, deconnecter, envoyerReinitialisationMotDePasse, determinerRole, routerSelonRole,
     creerEnseignant, listerEnseignants, changerMotDePasse,
     creerClasse, listerClasses, listerEleves, creerEleve, lireMotsDePasseEleves, lireAvatarsEleves, lireProfilsEleves, definirGenreEleve,
     supprimerEleveComplet, supprimerClasseComplete, supprimerEnseignantComplet,
   };
 
   // Session déjà active (rechargement de page) ou connexion réussie : on ouvre l'écran du rôle.
-  // Si le rôle ne peut pas être lu (réseau, règles) : message « Connexion impossible » + Réessayer.
+  // - Pendant la vérification, un cercle « Connexion en cours… » est affiché.
+  // - Un échec réseau passagère est réessayé 2 fois en silence (la 1re requête après la connexion est parfois lente).
+  // - Si plusieurs tentatives se chevauchent, seule la plus récente compte : une tentative ancienne qui échoue
+  //   tardivement n'affiche JAMAIS « Connexion impossible » par-dessus un écran déjà connecté.
+  let jetonRole = 0;
+  const attente = (ms) => new Promise(r => setTimeout(r, ms));
   async function routerSelonRole(user) {
-    let role;
-    try { role = await determinerRole(user.uid); }
-    catch (e) {
-      console.warn('Rôle illisible :', e);
-      if (typeof window.onConnexionImpossible === 'function') window.onConnexionImpossible(() => routerSelonRole(user));
-      return;
+    const jeton = ++jetonRole;
+    if (typeof window.afficherChargementConnexion === 'function') window.afficherChargementConnexion();
+    try {
+      let role = null, erreur = null;
+      for (let essai = 0; essai < 3; essai++) {
+        try { role = await determinerRole(user.uid); erreur = null; break; }
+        catch (e) { erreur = e; console.warn('Rôle illisible (essai ' + (essai + 1) + '/3) :', e); if (essai < 2) await attente([800, 2000][essai]); }
+        if (jeton !== jetonRole) return;
+      }
+      if (jeton !== jetonRole) return;                        // une tentative plus récente a pris le relais
+      if (erreur) {
+        const toujoursSurLaConnexion = auth.currentUser && auth.currentUser.uid === user.uid && (typeof ecranActifId !== 'function' || ecranActifId() === '0');
+        if (toujoursSurLaConnexion && typeof window.onConnexionImpossible === 'function') window.onConnexionImpossible(() => routerSelonRole(user));
+        return;
+      }
+      if (typeof window.fermerDialoguesConnexion === 'function') window.fermerDialoguesConnexion();   // plus de fenêtre d'erreur périmée
+      if (role === 'admin' && typeof window.onAdminConnecte === 'function') await window.onAdminConnecte(user);
+      else if (role === 'enseignant' && typeof window.onEnseignantConnecte === 'function') await window.onEnseignantConnecte(user);
+      else if (role === 'eleve' && typeof window.onEleveConnecte === 'function') await window.onEleveConnecte(user);
+      else if (role === 'inconnu' && typeof window.onCompteInconnu === 'function') await window.onCompteInconnu(user);
+    } finally {
+      if (jeton === jetonRole && typeof window.masquerChargementConnexion === 'function') window.masquerChargementConnexion();
     }
-    if (role === 'admin' && typeof window.onAdminConnecte === 'function') window.onAdminConnecte(user);
-    else if (role === 'enseignant' && typeof window.onEnseignantConnecte === 'function') window.onEnseignantConnecte(user);
-    else if (role === 'eleve' && typeof window.onEleveConnecte === 'function') window.onEleveConnecte(user);
-    else if (role === 'inconnu' && typeof window.onCompteInconnu === 'function') window.onCompteInconnu(user);
   }
   onAuthStateChanged(auth, (user) => { if (user) routerSelonRole(user); });
 </script>
@@ -4314,7 +4338,7 @@ window.MoteurAdaptatif = {
       <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirResultats()">📊 Résultats des élèves</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirEvaluation()">📄 Évaluation / entraînement imprimable</button>
       <div class="app-title ens-section ens-attendus">Les attendus</div>
-      <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirCatalogue()"><svg class="cat-ico" viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(9 28 20)"><rect x="14" y="4" width="23" height="29" rx="2" fill="#fff" stroke="#b9bccd" stroke-width="1.2"/>  <path d="M18 11h14M18 15h14M18 19h10" stroke="#c4c7d6" stroke-width="1.2" stroke-linecap="round"/></g><g><rect x="5" y="9" width="24" height="31" rx="2" fill="#fff" stroke="#9aa0b8" stroke-width="1.3"/>  <path d="M23 9v6h6" fill="#e8eaf3" stroke="#9aa0b8" stroke-width="1.1" stroke-linejoin="round"/>  <text x="8.5" y="21" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">12+8</text>  <text x="8.5" y="28.5" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">7×6=</text>  <path d="M8.5 34h14" stroke="#b9bccd" stroke-width="1.1" stroke-linecap="round"/></g></svg> Répertoire des calculs et réglage des temps de réponse</button>
+      <button class="btn btn-secondary" style="width:100%;line-height:1.35;" onclick="ouvrirCatalogue()"><svg class="cat-ico" viewBox="0 0 44 44" aria-hidden="true"><g transform="rotate(9 28 20)"><rect x="14" y="4" width="23" height="29" rx="2" fill="#fff" stroke="#b9bccd" stroke-width="1.2"/>  <path d="M18 11h14M18 15h14M18 19h10" stroke="#c4c7d6" stroke-width="1.2" stroke-linecap="round"/></g><g><rect x="5" y="9" width="24" height="31" rx="2" fill="#fff" stroke="#9aa0b8" stroke-width="1.3"/>  <path d="M23 9v6h6" fill="#e8eaf3" stroke="#9aa0b8" stroke-width="1.1" stroke-linejoin="round"/>  <text x="8.5" y="21" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">12+8</text>  <text x="8.5" y="28.5" font-family="Nunito,Arial,sans-serif" font-weight="800" font-size="6.4" fill="#111">7×6=</text>  <path d="M8.5 34h14" stroke="#b9bccd" stroke-width="1.1" stroke-linecap="round"/></g></svg> Répertoire des calculs<br>Réglage des temps de réponse</button>
     </div>
 
     <div class="ens-bloc">
@@ -5548,13 +5572,18 @@ async function tenterConnexion() {
     return;
   }
 
+  window.afficherChargementConnexion();
+  let user;
   try {
-    await window.FirebaseApp.connecter(identifiant, motDePasse);
-    // onAuthStateChanged (script Firebase) reconnaît le type de compte (admin, enseignant ou élève)
-    // et appelle window.onAdminConnecte / onEnseignantConnecte / onEleveConnecte.
+    user = await window.FirebaseApp.connecter(identifiant, motDePasse);
   } catch (e) {
+    window.masquerChargementConnexion();
     erreurEl.textContent = messageErreurConnexion(e);
+    return;
   }
+  // On ouvre explicitement l'écran du rôle (admin, enseignant ou élève) : si l'on était déjà connecté avec ce compte,
+  // onAuthStateChanged ne se redéclenche pas et il ne se passerait rien. La tentative la plus récente l'emporte.
+  window.FirebaseApp.routerSelonRole(user);
 }
 
 // Tablettes partagées : on ne garde jamais un identifiant ou un mot de passe dans les champs de connexion.
@@ -5608,7 +5637,7 @@ window.onCompteInconnu = function() {
 
 // Le type de compte n'a pas pu être lu (réseau, règles) : on ne laisse jamais jouer sans vérification.
 window.onConnexionImpossible = function(reessayer) {
-  afficherDialogue({icone:'📡', titre:'Connexion impossible', texte:"Impossible de vérifier ton compte. Vérifie la connexion internet, puis réessaie.", couleur:'var(--accent2)',
+  afficherDialogue({icone:'📡', titre:'Connexion impossible', texte:"Impossible de vérifier ton compte. Vérifie la connexion internet, puis réessaie.", couleur:'var(--accent2)', marque:'connexion',
     boutons:[
       {label:'Se déconnecter', action:(fermer)=>{ fermer(); try{ window.FirebaseApp.deconnecter(); }catch(e){} nav(0); }},
       {label:'Réessayer', primaire:true, action:(fermer)=>{ fermer(); reessayer(); }}
@@ -5818,13 +5847,20 @@ async function initAvatar(user){
 window.onEleveConnecte = async function(user) {
   eleveConnecte = { uid: user.uid, email: user.email };
   try{
-    if(await eleveEstRetire(user.uid)){ await refuserEleveRetire(); return; }
+    let retire;
+    for(let essai=0;;essai++){   // 2 reprises silencieuses avant d'abandonner
+      try{ retire=await eleveEstRetire(user.uid); break; }
+      catch(e){ if(essai>=2) throw e; await new Promise(r=>setTimeout(r,[800,2000][essai])); }
+    }
+    if(retire){ await refuserEleveRetire(); return; }
   }catch(e){
     console.warn('Vérification du compte impossible :',e);
-    afficherDialogue({icone:'📡', titre:'Connexion impossible', texte:"Impossible de vérifier ton compte. Vérifie la connexion internet, puis réessaie.", couleur:'var(--accent2)',
+    if(ecranActifId()!=='0') return;   // déjà connecté par une autre tentative : pas de fenêtre périmée
+    afficherDialogue({icone:'📡', titre:'Connexion impossible', texte:"Impossible de vérifier ton compte. Vérifie la connexion internet, puis réessaie.", couleur:'var(--accent2)', marque:'connexion',
       boutons:[{label:'Réessayer', primaire:true, action:(fermer)=>{fermer();window.onEleveConnecte(user);}}]});
     return;
   }
+  fermerDialoguesConnexion();
   progressionsEleve=null; progressionsEtat='idle'; reglagesActifs=null; majCalculsGrises();
   nav(1);
   initAvatar(user);
@@ -9167,10 +9203,10 @@ async function startGame(){
 // ================================================================
 // BOÎTE DE DIALOGUE GÉNÉRIQUE + SAUVEGARDE FIRESTORE
 // ================================================================
-function afficherDialogue({icone,titre,texte,boutons,couleur}){
+function afficherDialogue({icone,titre,texte,boutons,couleur,marque}){
   const old=document.getElementById('dialogueModal'); if(old)old.remove();
   const modal=document.createElement('div');
-  modal.id='dialogueModal';
+  modal.id='dialogueModal'; if(marque) modal.dataset.marque=marque;
   modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px;';
   const box=document.createElement('div');
   box.style.cssText='background:var(--card);border-radius:20px;padding:28px 24px;width:100%;max-width:340px;text-align:center;border:2px solid '+(couleur||'var(--accent1)')+';';
@@ -9189,6 +9225,25 @@ function afficherDialogue({icone,titre,texte,boutons,couleur}){
   });
 }
 
+// Ferme la fenêtre « Connexion impossible » si elle est affichée (la connexion a finalement réussi)
+window.fermerDialoguesConnexion=function(){ const m=document.getElementById('dialogueModal'); if(m&&m.dataset.marque==='connexion') m.remove(); };
+// Cercle qui tourne pendant la connexion (élève, enseignant, administrateur)
+let _minuteurChargement=null;
+window.afficherChargementConnexion=function(texte){
+  let o=document.getElementById('chargementConnexion');
+  if(!o){
+    o=document.createElement('div'); o.id='chargementConnexion';
+    o.innerHTML='<div class="spin-conn"></div><div class="spin-conn-txt"></div>';
+    document.body.appendChild(o);
+  }
+  o.querySelector('.spin-conn-txt').textContent=texte||'Connexion en cours…';
+  o.classList.add('on');
+  clearTimeout(_minuteurChargement); _minuteurChargement=setTimeout(window.masquerChargementConnexion,30000);   // sécurité : jamais bloqué
+};
+window.masquerChargementConnexion=function(){
+  clearTimeout(_minuteurChargement);
+  const o=document.getElementById('chargementConnexion'); if(o) o.classList.remove('on');
+};
 // Demande de confirmation avec la fenêtre du logiciel ; renvoie une promesse : true (oui) / false (non)
 function confirmerLogiciel({icone,titre,texte,oui,non,couleur,primaire}){
   return new Promise(res=>{
