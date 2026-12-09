@@ -1169,10 +1169,10 @@ html.ens-pc #sEnsSeance .ens-eval-entete > div:first-child { width:auto !importa
 html.ens-pc #sEnsSeance .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
 html.ens-pc #sEnsSeance { max-width:1280px; padding-left:28px; padding-right:28px; }
 html.ens-pc #sEnsSeance .login-box, html.ens-pc #sEnsSeance div[style*="max-width"] { max-width:none !important; }
-html.ens-pc #sEnsSeance .login-box { display:grid; grid-template-columns:minmax(340px,1fr) minmax(0,1.4fr); grid-template-rows:auto auto 1fr; gap:0 36px; align-items:start; }
-html.ens-pc #sEnsSeance .eval-col-g { grid-column:1; grid-row:1; }
-html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:1 / span 3; }
-html.ens-pc #sEnsSeance .eval-pied { grid-column:1; grid-row:2; margin-top:16px; }
+html.ens-pc #sEnsSeance .login-box { display:grid; grid-template-columns:minmax(340px,1fr) minmax(0,1.4fr); grid-template-rows:auto 1fr; gap:0 36px; align-items:start; }
+html.ens-pc #sEnsSeance .se-ligne1 { grid-column:1 / -1; grid-row:1; }
+html.ens-pc #sEnsSeance .eval-col-g { grid-column:1; grid-row:2; }
+html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .eval-panel input[type=radio] { width:20px; height:20px; flex-shrink:0; accent-color:var(--accent3,#6bcb77); }
 .calc-ligne.se-sel { background:var(--card2); font-weight:800; }
 .se-chips { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -1181,16 +1181,21 @@ html.ens-pc #sEnsSeance .eval-pied { grid-column:1; grid-row:2; margin-top:16px;
 .se-chip.selected { border-color:var(--accent3); background:var(--card2); }
 .se-chip:disabled { opacity:.35; cursor:not-allowed; }
 .se-aide { font-size:0.75rem; color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.35; }
+.se-ligne1 { display:flex; align-items:center; gap:12px 24px; flex-wrap:wrap; padding:2px 0 14px; margin-bottom:6px; border-bottom:1px solid rgba(128,128,128,.25); }
+.se-l1-nb { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.se-lab { font-size:0.72rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
 .se-temps { display:flex; flex-direction:column; gap:8px; }
 .se-temps-ligne { display:block; background:var(--card); border-radius:12px; padding:8px 12px; }
-.se-temps-haut { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:0.85rem; }
-.se-temps-pre { font-size:0.76rem; color:var(--muted); font-weight:700; }
-.se-temps-ctl { display:flex; align-items:center; gap:6px; margin-top:6px; font-weight:800; color:var(--muted); font-size:0.8rem; flex-wrap:wrap; }
+.se-temps-haut { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.se-temps-et { font-size:0.85rem; flex-shrink:0; }
+.se-temps-lab { font-size:0.76rem; color:var(--muted); font-weight:800; }
+.se-temps-ctl { display:flex; align-items:center; gap:6px; font-weight:800; color:var(--muted); font-size:0.8rem; flex-wrap:wrap; }
+.se-temps-desc { margin-top:6px; font-size:0.76rem; line-height:1.4; font-weight:600; white-space:pre-line; color:var(--text); }
 .se-reset { padding:2px 8px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:var(--surface); color:var(--text); cursor:pointer; font-size:0.8rem; }
 .se-nb { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .se-nb .se-chip { padding:7px 12px; }
-.se-son { display:flex; align-items:center; gap:8px; margin-top:14px; font-weight:800; font-size:0.85rem; cursor:pointer; }
-.se-lancer { margin-top:6px; }
+.se-son { display:flex; align-items:center; gap:8px; font-weight:800; font-size:0.85rem; cursor:pointer; }
+.se-lancer { margin-left:auto; width:auto; padding:11px 22px; }
 /* écran de projection : toute la largeur, gros caractères */
 #sEnsSeanceProj { max-width:none; width:100%; padding:10px 18px 16px; justify-content:flex-start; }
 .sp-barre { display:flex; align-items:center; gap:8px; width:100%; flex-wrap:wrap; margin-bottom:8px; }
@@ -1198,26 +1203,36 @@ html.ens-pc #sEnsSeance .eval-pied { grid-column:1; grid-row:2; margin-top:16px;
 .sp-btn { cursor:pointer; font-size:0.85rem; font-weight:800; color:var(--text); padding:6px 14px; }
 .sp-btn:hover { background:var(--card2); }
 .sp-btn:disabled { opacity:.4; cursor:not-allowed; }
-.sp-btn.on { background:var(--accent2); color:#102a14; }
+.sp-btn.on, .sp-barre .g-chip-pause.on { background:var(--accent2); color:#102a14; }
+.sp-barre .g-chip:disabled { opacity:.4; cursor:not-allowed; }
 .sp-titre { flex:1; text-align:center; font-family:'Fredoka One',cursive; font-size:clamp(1.1rem,2.2vw,1.8rem); background:linear-gradient(135deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; min-width:8em; }
 .sp-progres { margin-bottom:10px; }
 .sp-zone { width:100%; flex:1; position:relative; }
-.sp-cartes { display:grid; gap:18px; width:100%; align-items:start; }
-@media (max-width:760px) { .sp-cartes { grid-template-columns:1fr !important; } }
-.sp-carte { display:flex; flex-direction:column; gap:10px; min-width:0; }
-.sp-entete { display:flex; align-items:center; justify-content:space-between; font-size:1.2rem; }
-.sp-compte { font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--muted); }
-.sp-qcard.question-card { height:36vh; min-height:170px; margin-bottom:0; }
+.sp-cartes { display:grid; gap:14px; width:100%; height:calc(100vh - 128px); min-height:380px; }
+.sp-mode-lignes { grid-template-columns:minmax(0,1fr); }
+.sp-mode-grille { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (max-width:760px) { .sp-mode-grille { grid-template-columns:minmax(0,1fr); height:auto; } }
+.sp-carte { display:flex; gap:12px; min-width:0; min-height:0; }
+.sp-mode-lignes .sp-carte { flex-direction:row; align-items:stretch; }
+.sp-mode-grille .sp-carte { flex-direction:column; }
+.sp-entete { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; font-size:1.3rem; line-height:1.15; }
+.sp-mode-lignes .sp-entete { width:3.4em; flex-shrink:0; }
+.sp-contenu { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; }
+.sp-qcard.question-card { flex:1; height:auto; min-height:90px; margin-bottom:0; }
 .sp-carte .question-text { font-size:4rem; }
 .sp-carte .consigne { font-size:clamp(1.05rem,1.8vw,1.6rem); margin:0; }
 .sp-frac { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
-.sp-maison { width:100%; text-align:center; }
-.sp-maison svg { width:100%; max-width:480px; height:auto; overflow:visible; }
+.sp-maison { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
+.sp-maison svg { height:100%; max-height:100%; width:auto; max-width:100%; overflow:visible; }
 .sp-carte .choice-grid { margin-bottom:0; gap:10px; }
-.sp-carte .choice-btn { cursor:default; pointer-events:none; font-size:clamp(1.4rem,2.6vw,2.4rem); padding:14px 8px; }
+.sp-mode-lignes .sp-carte .choice-grid { grid-template-columns:repeat(4,1fr); }
+.sp-carte .choice-btn { cursor:default; pointer-events:none; font-size:clamp(1.4rem,2.6vw,2.4rem); padding:12px 8px; }
 .sp-dual { display:grid; gap:10px; width:100%; }
-.sp-dual-boite { border:2px solid var(--surface); background:var(--card); border-radius:16px; text-align:center; font-family:'Fredoka One',cursive; font-size:2rem; color:var(--muted); padding:10px 0; }
-.sp-timer.g-timer { flex:none; width:100%; height:26px; }
+.sp-dual-boite { border:2px solid var(--surface); background:var(--card); border-radius:16px; text-align:center; font-family:'Fredoka One',cursive; font-size:2rem; color:var(--muted); padding:8px 0; }
+.sp-titrebloc { flex:1; min-width:260px; display:flex; align-items:center; gap:12px; }
+.sp-titre-g { flex:0 1 auto; max-width:42%; font-family:'Fredoka One',cursive; font-size:clamp(1rem,1.8vw,1.5rem); background:linear-gradient(135deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1.15; }
+.sp-temps.g-timer { flex:1; min-width:120px; height:24px; }
+.sp-compteur { font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--muted); min-width:2.8em; text-align:right; }
 .sp-voile { display:none; position:absolute; inset:0; background:var(--bg,#14131f); align-items:center; justify-content:center; flex-direction:column; gap:10px; font-family:'Fredoka One',cursive; font-size:2rem; color:var(--muted); z-index:5; border-radius:20px; }
 .sp-zone.masque .sp-voile { display:flex; }
 .sp-fin { display:flex; flex-direction:column; align-items:center; gap:14px; padding-top:8vh; text-align:center; }
@@ -4546,13 +4561,11 @@ window.MoteurAdaptatif = {
   <div class="app-title" style="margin-top:18px;font-size:1.8rem;">Séance de calcul mental<span class="ens-sous">vidéoprojetée au tableau</span></div>
   </div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
+    <div class="se-ligne1" id="seLigne1"></div>
     <div class="eval-col-g" id="seGauche"></div>
     <div class="eval-col-d">
       <label class="eval-label">Calcul à projeter</label>
       <div id="seListe"></div>
-    </div>
-    <div class="eval-pied">
-      <button class="btn btn-primary se-lancer" id="seLancer" style="width:100%;" onclick="lancerSeance()">▶ Lancer la séance</button>
     </div>
   </div>
 </div>
@@ -7089,9 +7102,10 @@ function seChipsNiveaux(){
 // Une carte par niveau choisi : temps préréglé, puis temps de la séance (modifiable, ▲▼ ±1 s)
 function seLigneTemps(L){
   const pre=sePreset(L), ligne=catEl('div','se-temps-ligne');
-  const haut=catEl('div','se-temps-haut'); haut.appendChild(catEl('span',null,'⭐'.repeat(L)));
-  haut.appendChild(catEl('span','se-temps-pre','temps préréglé : '+(pre!=null?pre+' s':'—'))); ligne.appendChild(haut);
-  const ctl=catEl('div','se-temps-ctl'); ctl.appendChild(catEl('span',null,'Temps de la séance :'));
+  const haut=catEl('div','se-temps-haut');
+  haut.appendChild(catEl('span','se-temps-et','⭐'.repeat(L)));
+  haut.appendChild(catEl('span','se-temps-lab','Temps de la séance :'));
+  const ctl=catEl('div','se-temps-ctl');
   const inp=catEl('input','cat-pal-inp'+(seTempsMod[L]!=null?' modif':'')); inp.type='text'; inp.inputMode='decimal'; inp.value=seTempsDe(L);
   inp.setAttribute('aria-label','Temps de réponse du niveau '+L+' pour cette séance (secondes)');
   const maj=n=>{ n=Math.max(1,Math.min(3600,Math.round(n))); inp.value=n; if(n===pre) delete seTempsMod[L]; else seTempsMod[L]=n; inp.classList.toggle('modif',seTempsMod[L]!=null); };
@@ -7100,9 +7114,11 @@ function seLigneTemps(L){
   inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); else if(e.key==='ArrowUp'){ e.preventDefault(); maj(lire()+1); } else if(e.key==='ArrowDown'){ e.preventDefault(); maj(lire()-1); } };
   const fl=catEl('div','cat-pal-fleches');
   [['▲',1,'Ajouter 1 seconde'],['▼',-1,'Retirer 1 seconde']].forEach(([t,d,tt])=>{ const b=catEl('button','cat-pal-fl',t); b.type='button'; b.title=tt; b.onclick=()=>maj(lire()+d); fl.appendChild(b); });
-  const rz=catEl('button','se-reset','↺'); rz.type='button'; rz.title='Revenir au temps préréglé'; rz.onclick=()=>{ delete seTempsMod[L]; inp.value=pre; inp.classList.remove('modif'); };
+  const rz=catEl('button','se-reset','↺'); rz.type='button'; rz.title='Revenir au temps préréglé ('+(pre!=null?pre+' s':'—')+')'; rz.onclick=()=>{ delete seTempsMod[L]; inp.value=pre; inp.classList.remove('modif'); };
   ctl.appendChild(inp); ctl.appendChild(fl); ctl.appendChild(catEl('span',null,'s')); ctl.appendChild(rz);
-  ligne.appendChild(ctl);
+  haut.appendChild(ctl); ligne.appendChild(haut);
+  const d=(catDescriptions(seSub)[L-1]||{}).texte;
+  if(d) ligne.appendChild(catEl('div','se-temps-desc',d));   // description du calcul à ce niveau (même texte que le répertoire)
   return ligne;
 }
 function seBlocNb(){
@@ -7121,20 +7137,23 @@ function seBlocNb(){
 }
 function seMajChipsNb(){ document.querySelectorAll('.se-chip-nb').forEach(c=>c.classList.toggle('selected',Number(c.dataset.n)===seNb)); }
 function rendreSeance(){
-  const g=document.getElementById('seGauche'), d=document.getElementById('seListe'); g.innerHTML=''; d.innerHTML='';
+  const l1=document.getElementById('seLigne1'), g=document.getElementById('seGauche'), d=document.getElementById('seListe');
+  l1.innerHTML=''; g.innerHTML=''; d.innerHTML='';
+  // ligne 1 : nombre de calculs · bip · lancer
+  const nb=catEl('div','se-l1-nb'); nb.appendChild(catEl('span','se-lab','Nombre de calculs')); nb.appendChild(seBlocNb()); l1.appendChild(nb);
+  const son=catEl('label','se-son'); const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=seSon; cb.onchange=()=>{ seSon=cb.checked; };
+  son.appendChild(cb); son.appendChild(document.createTextNode(' 🔔 Petit bip à la fin de chaque temps')); l1.appendChild(son);
+  const go=catEl('button','btn btn-primary se-lancer','▶ Lancer la séance'); go.type='button'; go.id='seLancer'; go.disabled=!(seSub&&seNiveaux.length); go.onclick=lancerSeance; l1.appendChild(go);
+  // droite : calcul à projeter
   d.appendChild(seOnglets()); d.appendChild(seListePanel());
-  g.appendChild(seLabel('Niveaux (étoiles) : jusqu’à '+SE_MAX_NIVEAUX+' niveaux ensemble'));
+  // gauche : niveaux puis temps
+  g.appendChild(seLabel('Niveau : jusqu’à '+SE_MAX_NIVEAUX+' niveaux ensemble'));
   g.appendChild(seChipsNiveaux());
-  g.appendChild(catEl('div','se-aide',seNiveaux.length>1?'Un calcul de chaque niveau sera projeté à chaque fois, côte à côte.':'Choisis plusieurs niveaux pour projeter, à chaque fois, un calcul de chaque niveau.'));
   if(seSub&&seNiveaux.length){
     g.appendChild(seLabel('Temps de réponse'));
     const t=catEl('div','se-temps'); seNiveaux.forEach(L=>t.appendChild(seLigneTemps(L))); g.appendChild(t);
-    g.appendChild(catEl('div','se-aide','Le temps modifié ne vaut que pour cette séance.'));
-  }else if(!seSub) g.appendChild(catEl('div','se-aide','Choisis un calcul à droite : les temps préréglés apparaîtront ici.'));
-  g.appendChild(seLabel('Nombre de calculs')); g.appendChild(seBlocNb());
-  const son=catEl('label','se-son'); const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=seSon; cb.onchange=()=>{ seSon=cb.checked; };
-  son.appendChild(cb); son.appendChild(document.createTextNode(' 🔔 Petit bip à la fin de chaque temps')); g.appendChild(son);
-  document.getElementById('seLancer').disabled=!(seSub&&seNiveaux.length);
+    g.appendChild(catEl('div','se-aide','La barre de la séance dure le plus long de ces temps. Les temps modifiés ne valent que pour cette séance.'));
+  }else if(!seSub) g.appendChild(catEl('div','se-aide','Choisis un calcul à droite : sa description apparaîtra pour chaque niveau.'));
 }
 // ================================================================
 // 2) PROJECTION
@@ -7147,7 +7166,7 @@ function lancerSeance(){
   const qs=niveaux.map(L=>seTirer(seSub,L,seNb));
   const nb=Math.min(seNb,...qs.map(a=>a.length));
   if(!nb){ catErreur('Séance impossible','Aucun calcul n’a pu être généré pour ce choix.'); return; }
-  seSess={sub:seSub,titre:seNomType(seSub),niveaux,temps,nb,qs,etape:0,phase:'run',paused:false,masque:false,pauseParMasque:false,son:seSon,page:0,corrVisible:false,timer:null};
+  seSess={sub:seSub,titre:seNomType(seSub),niveaux,temps,nb,qs,etape:0,phase:'run',pauseMode:null,son:seSon,page:0,corrVisible:false,timer:null};
   nav('EnsSeanceProj','fwd');
   rendreSeanceRun();
 }
@@ -7169,37 +7188,36 @@ function seMaison(q,numero){
 function seCarte(q,L,i){
   const S=seSess, n=S.niveaux.length;
   const c=catEl('div','sp-carte'); c.id='spCarte'+i;
-  const h=catEl('div','sp-entete'); h.appendChild(catEl('span','sp-etoiles','⭐'.repeat(L)));
-  const cpt=catEl('span','sp-compte',S.temps[L]+' s'); cpt.id='spCompte'+i; h.appendChild(cpt); c.appendChild(h);
-  if(q.isMaison) c.appendChild(seMaison(q,S.etape+1));
+  const h=catEl('div','sp-entete'); for(let k=0;k<L;k++) h.appendChild(catEl('span',null,'⭐')); c.appendChild(h);
+  const k=catEl('div','sp-contenu'); c.appendChild(k);
+  if(q.isMaison) k.appendChild(seMaison(q,S.etape+1));
   else if(q.isFrac){
     const card=catEl('div','question-card sp-qcard'), wrap=catEl('div','sp-frac');
-    wrap.style.zoom=(n===1?2:n===2?1.5:n===3?1.1:0.9);
-    card.appendChild(wrap); renderFracDisplay(q,wrap); c.appendChild(card);
+    wrap.style.zoom=(n===1?2.2:n===2?1.6:n===3?1.2:1.1);
+    card.appendChild(wrap); renderFracDisplay(q,wrap); k.appendChild(card);
   }else{
-    const card=catEl('div','question-card sp-qcard'); card.appendChild(catEl('div','question-text',q.text)); c.appendChild(card);
+    const card=catEl('div','question-card sp-qcard'); card.appendChild(catEl('div','question-text',q.text)); k.appendChild(card);
   }
-  if(q.consigne) c.appendChild(catEl('div','consigne',q.consigne));
+  if(q.consigne) k.appendChild(catEl('div','consigne',q.consigne));
   if(q.isChoice){
     const g=catEl('div','choice-grid');
     (q.options||[]).forEach(o=>g.appendChild(catEl('div','choice-btn',fmt(o))));
-    c.appendChild(g);
+    k.appendChild(g);
   }
   if(q.isDual){
     const d=catEl('div','sp-dual'); d.style.gridTemplateColumns='repeat('+(q.values||[]).length+',1fr)';
     (q.labels||[]).forEach(lb=>{ const cell=catEl('div'); cell.appendChild(catEl('div','dual-label',lb)); cell.appendChild(catEl('div','sp-dual-boite','?')); d.appendChild(cell); });
-    c.appendChild(d);
+    k.appendChild(d);
   }
-  const tm=catEl('div','g-timer sp-timer'); tm.appendChild(catEl('div','g-timer-fill')); c.appendChild(tm);
   return c;
 }
 // Réduit le texte de chaque calcul pour qu'il tienne dans sa case (même principe que l'écran élève)
 function seAjusterTextes(){
   const S=seSess; if(!S||S.phase!=='run') return;
-  const n=S.niveaux.length, depart=n===1?150:n===2?118:n===3?92:72;
+  const n=S.niveaux.length, depart=n===1?170:n===2?140:n===3?110:100;
   document.querySelectorAll('#spZone .sp-qcard').forEach(card=>{
     const t=card.querySelector('.question-text'); if(!t) return;
-    const hMax=card.clientHeight-36, wMax=card.clientWidth-36; let fs=depart;
+    const hMax=card.clientHeight-30, wMax=card.clientWidth-36; let fs=depart;
     t.style.fontSize=fs+'px';
     while((t.scrollHeight>hMax||t.scrollWidth>wMax)&&fs>16){ fs-=2; t.style.fontSize=fs+'px'; }
   });
@@ -7211,11 +7229,12 @@ function seBarre(){
   if(S.phase==='run'){
     b.innerHTML=btn('g-chip-quit','✕ Quitter','seQuitter()','','Échap')
       +'<div class="g-chip g-chip-num">Calcul <span id="spNum">'+(S.etape+1)+'</span>/'+S.nb+'</div>'
-      +'<div class="sp-titre">'+echapHtml(S.titre)+'</div>'
-      +btn('g-chip-pause','⏸ Pause','sePause()','spPauseBtn','Pause / reprise (Espace)')
-      +btn('sp-btn',CAT_OEIL_BARRE+' Masquer','seMasquer()','spMasqueBtn','Masquer les calculs (M)')
+      +'<div class="sp-titrebloc"><div class="sp-titre-g">'+echapHtml(S.titre)+'</div><div class="g-timer sp-temps"><div class="g-timer-fill" id="spTempsFill"></div></div><div class="sp-compteur" id="spCompteur">'+Math.ceil(S.duree)+' s</div></div>'
+      +'<button class="g-chip g-chip-pause" id="spPauseBtn" onclick="sePauseMode(\'simple\')" title="Pause : les calculs restent visibles (Espace)"></button>'
+      +'<button class="g-chip g-chip-pause" id="spPauseMasqueBtn" onclick="sePauseMode(\'masque\')" title="Pause avec calculs masqués (M)"></button>'
       +btn('sp-btn',S.son?'🔔':'🔕','seBasculerSon()','spSonBtn','Bip de fin de temps (B)')
       +btn('sp-btn','⏭ Suivant','seSuivant()','','Passer au calcul suivant (→)')+plein;
+    seMajBoutonsPause();
   }else if(S.phase==='fin'){
     b.innerHTML=btn('g-chip-quit','← Retour au choix','seRetourChoix()','','Échap')+'<div class="sp-titre">'+echapHtml(S.titre)+'</div>'+plein;
   }else{
@@ -7229,11 +7248,13 @@ function seBarre(){
   }
 }
 function rendreSeanceRun(){
-  const S=seSess; S.phase='run'; S.t0=performance.now(); S.pauseCum=0; S.pauseDeb=null; S.paused=false; S.masque=false; S.pauseParMasque=false; S.etapeFinie=false; S.gap=0;
+  const S=seSess; S.phase='run'; S.t0=performance.now(); S.pauseCum=0; S.pauseDeb=null; S.pauseMode=null; S.etapeFinie=false; S.gap=0;
+  S.duree=Math.max(...S.niveaux.map(L=>S.temps[L]));        // une seule barre : le plus long des temps choisis
   seBarre();
   document.getElementById('spProgres').style.width=(S.etape/S.nb*100)+'%';
   const zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
-  const cartes=catEl('div','sp-cartes'); cartes.style.gridTemplateColumns='repeat('+S.niveaux.length+',minmax(0,1fr))';
+  const n=S.niveaux.length, cartes=catEl('div','sp-cartes '+(n===4?'sp-mode-grille':'sp-mode-lignes'));
+  cartes.style.gridTemplateRows='repeat('+(n===4?2:n)+',minmax(0,1fr))';   // 1 à 3 calculs : une ligne chacun ; 4 calculs : 2 × 2
   S.niveaux.forEach((L,i)=>cartes.appendChild(seCarte(S.qs[i][S.etape].q,L,i)));
   zone.appendChild(cartes);
   const voile=catEl('div','sp-voile'); voile.innerHTML='<div>'+CAT_OEIL_BARRE+'</div><div>Écran masqué</div>'; zone.appendChild(voile);
@@ -7243,16 +7264,12 @@ function rendreSeanceRun(){
 function seTick(){
   const S=seSess;
   if(!S||S.phase!=='run'||ecranActifId()!=='EnsSeanceProj'){ if(S) clearInterval(S.timer); return; }
-  if(S.paused) return;
-  const ecoule=(performance.now()-S.t0-S.pauseCum)/1000;
-  let tousFinis=true;
-  S.niveaux.forEach((L,i)=>{
-    const T=S.temps[L], r=Math.min(1,ecoule/T), f=document.querySelector('#spCarte'+i+' .g-timer-fill'); if(!f) return;
-    f.style.width=(r*100)+'%'; f.className='g-timer-fill'+(r>=1?' rouge':r>=0.75?' orange':'');
-    const c=document.getElementById('spCompte'+i); if(c) c.textContent=Math.max(0,Math.ceil(T-ecoule))+' s';
-    if(r<1) tousFinis=false;
-  });
-  if(tousFinis){
+  if(S.pauseMode) return;
+  const ecoule=(performance.now()-S.t0-S.pauseCum)/1000, T=S.duree, r=Math.min(1,ecoule/T);
+  const f=document.getElementById('spTempsFill');
+  if(f){ f.style.width=(r*100)+'%'; f.className='g-timer-fill'+(r>=1?' rouge':r>=0.75?' orange':''); }
+  const c=document.getElementById('spCompteur'); if(c) c.textContent=Math.max(0,Math.ceil(T-ecoule))+' s';
+  if(r>=1){
     if(!S.etapeFinie){ S.etapeFinie=true; if(S.son) seBip(); }
     S.gap+=100; if(S.gap>=SE_PAUSE_FIN_MS) seSuivant();     // enchaînement automatique du calcul suivant
   }
@@ -7263,20 +7280,24 @@ function seSuivant(){
   S.etape++;
   if(S.etape>=S.nb) seFin(); else rendreSeanceRun();
 }
-function sePause(){
+// Deux boutons de pause : « simple » (les calculs restent visibles) et « masquée » (pause + écran masqué).
+// Quand l'un est actif, l'autre est inactif : on reprend avec le même bouton, qui devient « Reprendre ».
+function sePauseMode(mode){
   const S=seSess; if(!S||S.phase!=='run') return;
-  if(S.paused){ S.pauseCum+=performance.now()-S.pauseDeb; S.pauseDeb=null; S.paused=false; S.pauseParMasque=false; }
-  else { S.pauseDeb=performance.now(); S.paused=true; }
-  const b=document.getElementById('spPauseBtn'); if(b) b.textContent=S.paused?'▶ Reprendre':'⏸ Pause';
+  if(S.pauseMode===null){ S.pauseMode=mode; S.pauseDeb=performance.now(); }
+  else if(S.pauseMode===mode){ S.pauseCum+=performance.now()-S.pauseDeb; S.pauseDeb=null; S.pauseMode=null; }
+  else return;                                              // l'autre bouton est inactif
+  document.getElementById('spZone').classList.toggle('masque',S.pauseMode==='masque');
+  seMajBoutonsPause();
 }
-// Masquer : cache les calculs (écran vide) et met le temps en pause ; réafficher reprend le temps
-function seMasquer(){
-  const S=seSess; if(!S||S.phase!=='run') return;
-  S.masque=!S.masque;
-  document.getElementById('spZone').classList.toggle('masque',S.masque);
-  const b=document.getElementById('spMasqueBtn'); if(b) b.classList.toggle('on',S.masque);
-  if(S.masque&&!S.paused){ sePause(); S.pauseParMasque=true; }
-  else if(!S.masque&&S.paused&&S.pauseParMasque){ sePause(); }
+function seMajBoutonsPause(){
+  const S=seSess; if(!S) return;
+  const b1=document.getElementById('spPauseBtn'), b2=document.getElementById('spPauseMasqueBtn'); if(!b1||!b2) return;
+  const m=S.pauseMode;
+  b1.innerHTML=(m==='simple'?'▶ Reprendre ':'⏸ Pause ')+CAT_OEIL;
+  b2.innerHTML=(m==='masque'?'▶ Reprendre ':'⏸ Pause ')+CAT_OEIL_BARRE;
+  b1.disabled=(m==='masque'); b2.disabled=(m==='simple');
+  b1.classList.toggle('on',m==='simple'); b2.classList.toggle('on',m==='masque');
 }
 function seBasculerSon(){
   const S=seSess; if(!S) return; S.son=!S.son; seSon=S.son;
@@ -7293,7 +7314,7 @@ function sePleinEcran(){
 // 3) FIN DE SÉANCE ET CORRECTION (par tranches de 5 calculs)
 // ================================================================
 function seFin(){
-  const S=seSess; clearInterval(S.timer); S.phase='fin'; S.paused=false;
+  const S=seSess; clearInterval(S.timer); S.phase='fin';
   seBarre();
   document.getElementById('spProgres').style.width='100%';
   const zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
@@ -7346,12 +7367,12 @@ function seRetourChoix(){
   rendreSeance();
 }
 function seQuitter(){
-  const S=seSess; if(!S) { nav('EnsSeance','back',true); return; }
+  const S=seSess; if(!S){ nav('EnsSeance','back',true); return; }
   if(S.phase==='run'){
-    const etaitEnPause=S.paused;
-    if(!etaitEnPause){ sePause(); S.pauseParMasque=false; }   // le temps s'arrête le temps de la question
+    const dejaEnPause=S.pauseMode!==null;
+    if(!dejaEnPause) sePauseMode('simple');                 // le temps s'arrête le temps de la question
     confirmerLogiciel({icone:'⏹',titre:'Arrêter la séance ?',texte:'Les calculs en cours seront abandonnés. Rien n’est enregistré.',oui:'Arrêter',non:'Continuer',primaire:'non'})
-      .then(ok=>{ if(ok) seRetourChoix(); else if(!etaitEnPause&&seSess&&seSess.paused) sePause(); });
+      .then(ok=>{ if(ok) seRetourChoix(); else if(!dejaEnPause&&seSess&&seSess.pauseMode==='simple') sePauseMode('simple'); });
   }else seRetourChoix();
 }
 // ---------- Raccourcis clavier ----------
@@ -7365,9 +7386,9 @@ document.addEventListener('keydown',e=>{
   if(kl==='f') sePleinEcran();
   else if(k==='Escape') seQuitter();
   else if(S.phase==='run'){
-    if(k===' ') sePause();
+    if(k===' ') sePauseMode(S.pauseMode||'simple');           // Espace : pause / reprise (reprend la pause en cours, quelle qu'elle soit)
     else if(k==='ArrowRight'||kl==='n') seSuivant();
-    else if(kl==='m') seMasquer();
+    else if(kl==='m'){ if(S.pauseMode===null||S.pauseMode==='masque') sePauseMode('masque'); }
     else if(kl==='b') seBasculerSon();
     else pris=false;
   }else if(S.phase==='fin'){
