@@ -1246,6 +1246,15 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 #sEnsSeanceProj .sp-cc .cat-ex-t { font-size:clamp(1.2rem,min(2.8vw,4.2vh),2.6rem); font-weight:600; }
 #sEnsSeanceProj .sp-cc .cat-ex-note { font-size:clamp(0.8rem,1.3vw,1.2rem); }
 
+/* ========== SÉANCE SANS LIMITE DE TEMPS (élève) ========== */
+.temps-info { font-size:0.9rem; font-weight:700; margin-bottom:8px; }
+.sans-temps { display:flex; align-items:center; gap:8px; font-weight:800; font-size:0.88rem; cursor:pointer; }
+.sans-temps input { width:20px; height:20px; flex-shrink:0; accent-color:var(--accent3,#6bcb77); }
+.sans-temps-aide { font-size:0.75rem; color:var(--muted); line-height:1.4; margin-top:5px; }
+.g-timer.sans-limite { display:flex; align-items:center; justify-content:center; background:transparent; }
+.g-timer.sans-limite .g-timer-fill { display:none; }
+.g-timer.sans-limite::after { content:'∞ pas de limite'; font-size:0.78rem; font-weight:800; color:var(--muted); white-space:nowrap; }
+
 </style>
 </head>
 <body>
@@ -4810,6 +4819,12 @@ window.MoteurAdaptatif = {
         <button class="chip-btn" onclick="setNbQ(30)">30</button>
       </div>
     </div>
+    <div class="settings-row">
+      <div class="settings-label">⏱ Temps pour répondre</div>
+      <div class="temps-info" id="tempsInfo"></div>
+      <label class="sans-temps"><input type="checkbox" id="sansTempsCase" onchange="majSansTemps()"> Supprimer le temps de calcul</label>
+      <div class="sans-temps-aide">Sans limite de temps, tu calcules à ton rythme, mais la séance ne compte pas pour ta progression et ne fait pas gagner de jetons.</div>
+    </div>
   </div>
 
   <div class="settings-box" id="niveauBox">
@@ -5313,6 +5328,7 @@ function jetonsEntrainement(n, m, r) {
 
 // ---------- Élève : gagner des jetons (appelée une fois par séance) ----------
 async function crediterRecompenses() {
+  if (sansLimite) return null;                 // séance sans limite de temps : aucun jeton
   if (jetonsCredites === seanceId) return dernierGain;
   if (!regRecomp || !regRecomp.actif || !etatRecomp || sessionLog.length === 0) return null;
   jetonsCredites = seanceId;
@@ -9507,6 +9523,7 @@ let tDebutQ=0, pauseCumulMs=0, pauseDebutMs=null;
 //   Elle ne modifie ni la progression ni l'historique et n'écrit rien dans Firestore.
 // ================================================================
 let modeEntrainement=false, niveauxEntrainement=[], filePioche=[];
+let sansLimite=false;                                   // séance sans limite de temps : ni progression, ni jetons, rien d'enregistré
 let niveauxChoisis=new Set();                       // niveaux cochés par l'élève
 let niveauS3={palier:1,compteur:0,pret:false};      // progression de l'élève pour le type choisi
 let jetonNiveauS3=0, messageNiveauTemp='';
@@ -9531,6 +9548,18 @@ function etoileSeuleSvg(f){
   }
   return '<svg viewBox="0 0 24 24" aria-hidden="true">'+g+'</svg>';
 }
+// Temps dont l'élève dispose pour chaque calcul (temps réglé par l'enseignant pour le niveau travaillé), ou « pas de limite »
+function majTempsInfoS3(){
+  const info=document.getElementById('tempsInfo'); if(!info) return;
+  const c=document.getElementById('sansTempsCase');
+  if(c&&c.checked){ info.textContent='Pas de limite de temps'; return; }
+  const niv=niveauS3.pret?(estEntrainementChoisi()?niveauxEffectifs():[niveauS3.palier]):[];
+  const t=niv.map(L=>{ try{ return MoteurAdaptatif.tempsReference(selTypeId,L,reglagesActifs||MoteurAdaptatif.reglagesParDefaut); }catch(e){ return null; } }).filter(x=>x>0);
+  if(!t.length){ info.textContent='…'; return; }
+  const mn=Math.min(...t), mx=Math.max(...t), sec=n=>n+' seconde'+(n>1?'s':'');
+  info.textContent=mn===mx?'Tu as '+sec(mn)+' pour chaque calcul.':'Tu as de '+mn+' à '+sec(mx)+' pour chaque calcul, selon le niveau.';
+}
+function majSansTemps(){ majTempsInfoS3(); }
 function majLibelleBoutonDemarrer(){
   const b=document.getElementById('startBtn');
   if(b) b.textContent=estEntrainementChoisi()?"▶ S'entraîner !":'▶ Commencer !';
@@ -9559,6 +9588,7 @@ function dessinerChoixNiveau(){
   else if(messageNiveauTemp) txt.textContent=messageNiveauTemp;
   else if(ent) txt.textContent='💪 Entraînement : '+listeNiveauxTexte(niveauxEffectifs())+'. Tes résultats ne sont pas pris en compte pour ta progression.';
   else txt.textContent='';
+  majTempsInfoS3();
   majLibelleBoutonDemarrer();
 }
 function basculerNiveau(i){
@@ -9580,7 +9610,7 @@ function afficherAideNiveaux(){
 }
 // Appelée à chaque affichage de l'écran 3 (reset = arrivée depuis le choix du type ; sinon retour d'une séance : on garde la sélection)
 function preparerChoixNiveau(reset){
-  if(reset) niveauxChoisis=new Set();
+  if(reset){ niveauxChoisis=new Set(); const c=document.getElementById('sansTempsCase'); if(c) c.checked=false; }
   messageNiveauTemp='';
   const jeton=++jetonNiveauS3;
   const p=progressionsEleve?(progressionsEleve[selTypeId]||{palier:1,compteur:0}):null;
@@ -9617,6 +9647,8 @@ function limiteQuestion(q){   // durée de la barre = le temps défini pour ce c
   return T>0?T:10;   // aucun temps minimum : 1 seconde réglée = 1 seconde de barre (10 s seulement si le temps n'a pas pu être lu)
 }
 function lancerBarreTemps(q){
+  const bar=document.getElementById('gTimer'); if(bar) bar.classList.toggle('sans-limite',!!sansLimite);
+  if(sansLimite){ clearInterval(minuteurBarreId); minuteurBarreId=null; return; }   // pas de limite : aucun compte à rebours
   limiteQ=limiteQuestion(q);
   const f=document.getElementById('gTimerFill');
   if(f){ f.style.width='0%'; f.className='g-timer-fill'; }
@@ -9744,7 +9776,8 @@ async function startGame(){
   reglagesActifs=rg.reglages;
   seanceId=Date.now().toString(36)+Math.random().toString(36).slice(2,8); seanceDebut=new Date();
   sauvegardeProgOk=false; sauvegardeHistOk=false; histDejaTentee=false; sauvegardeEnCours=false;
-  if(modeEntrainement){ sauvegardeProgOk=true; sauvegardeHistOk=true; } // rien à enregistrer
+  sansLimite=!!(document.getElementById('sansTempsCase')&&document.getElementById('sansTempsCase').checked);
+  if(modeEntrainement||sansLimite){ sauvegardeProgOk=true; sauvegardeHistOk=true; } // rien à enregistrer
   sessionLog=[]; seenKeys=new Set(); questions=[];
   curQ=0;score=0;answers=[];answered=false;paused=false;partieActive=true;
   document.getElementById('gQTotal').textContent=nbQ;
@@ -9831,7 +9864,7 @@ function resumeSeance(terminee){
 async function sauvegarderSeance(terminee){
   crediterRecompenses().catch(e=>console.warn('jetons :',e));
   if(sessionLog.length===0) return;               // aucune réponse donnée : rien à enregistrer
-  if(modeEntrainement){ sauvegardeProgOk=true; sauvegardeHistOk=true; return; } // entraînement : rien n'est enregistré
+  if(modeEntrainement||sansLimite){ sauvegardeProgOk=true; sauvegardeHistOk=true; return; } // entraînement ou sans limite de temps : rien n'est enregistré
   const F=window.FirebaseApp;
   if(!progUid||!F) throw new Error('non connecté');
   if(!sauvegardeProgOk){
@@ -9863,9 +9896,9 @@ function afficherStatutSauvegarde(etat){
 }
 async function lancerSauvegardeFin(){
   crediterRecompenses().then(afficherGainJetons).catch(e=>console.warn('jetons :',e));
-  if(modeEntrainement){
+  if(modeEntrainement||sansLimite){
     const el=document.getElementById('resSave');
-    if(el){ el.style.display='block'; el.textContent="💪 Séance d'entraînement : elle ne compte pas pour tes étoiles."; }
+    if(el){ el.style.display='block'; el.textContent=sansLimite?"⏳ Séance sans limite de temps : elle ne compte pas pour tes étoiles et ne fait pas gagner de jetons.":"💪 Séance d'entraînement : elle ne compte pas pour tes étoiles."; }
     return;
   }
   if(sauvegardeEnCours)return;
@@ -9927,8 +9960,8 @@ function lancerConfettis(){
 function afficherBilanProgression(){
   const el=document.getElementById('resProg'); if(!el)return;
   const seuil=MoteurAdaptatif.resoudreReglage(selTypeId,'seuilProgression',reglagesActifs);
-  if(modeEntrainement){
-    el.innerHTML='<div style="font-weight:800;margin-bottom:4px;">💪 Entraînement : '+listeNiveauxTexte(niveauxEntrainement)+'</div>'
+  if(modeEntrainement||sansLimite){
+    el.innerHTML='<div style="font-weight:800;margin-bottom:4px;">'+(modeEntrainement?'💪 Entraînement : '+listeNiveauxTexte(niveauxEntrainement):'⏳ Séance sans limite de temps')+'</div>'
       +'<div class="res-prog-ligne"><span>Tes étoiles n\'ont pas changé.</span><span style="display:flex;">'+etoilesHTML(etatProg.palier,etatProg.compteur,seuil,22)+'</span></div>';
     el.style.display='block'; return;
   }
@@ -10234,7 +10267,7 @@ function conclure(q, ok, givenStr, nonReponse){
   arreterBarreTemps();
   const palierAvant=etatProg.palier, compteurAvant=etatProg.compteur;
   const tps = nonReponse ? null : tempsEcoule();
-  const res = modeEntrainement ? {nouvelEtat:etatProg, pointsAppliques:0, aProgresse:false}
+  const res = (modeEntrainement||sansLimite) ? {nouvelEtat:etatProg, pointsAppliques:0, aProgresse:false}
                                : MoteurAdaptatif.traiterReponse(etatProg,{correcte:ok,tempsSecondes:tps},selTypeId,reglagesActifs);
   etatProg = res.nouvelEtat;
   sessionLog.push({ok, nonReponse, tempsSecondes:tps, palierAvant, compteurAvant,
@@ -10403,7 +10436,7 @@ function togglePause(){
 function quitGame(){
   suspendreChrono();
   afficherDialogue({icone:'🚪', titre:'Quitter la partie ?',
-    texte: modeEntrainement ? "Cette séance ne comptera pas pour tes étoiles." : sessionLog.length>0 ? 'Tes réponses déjà données seront enregistrées.' : "",
+    texte: (modeEntrainement||sansLimite) ? "Cette séance ne comptera pas pour tes étoiles." : sessionLog.length>0 ? 'Tes réponses déjà données seront enregistrées.' : "",
     boutons:[
       {label:'Continuer', action:(fermer)=>{fermer();reprendreChrono();}},
       {label:'Quitter', primaire:true, action:(fermer,btn)=>{partieActive=false;quitterEtSauvegarder(fermer,btn);}}
