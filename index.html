@@ -1180,13 +1180,14 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .se-chip:hover:not(:disabled) { background:var(--card2); }
 .se-chip.selected { border-color:var(--accent3); background:var(--card2); }
 .se-chip:disabled { opacity:.35; cursor:not-allowed; }
-.se-aide { font-size:0.75rem; color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.35; }
+.se-aide { font-size:0.75rem; color:var(--muted); font-weight:700; margin:6px 0 0; line-height:1.35; white-space:pre-line; }
 .se-ligne1 { display:flex; align-items:center; gap:12px 24px; flex-wrap:wrap; padding:2px 0 14px; margin-bottom:6px; border-bottom:1px solid rgba(128,128,128,.25); }
 .se-l1-nb { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .se-lab { font-size:0.72rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
 .se-temps { display:flex; flex-direction:column; gap:8px; }
 .se-niv { display:flex; align-items:flex-start; gap:12px; background:var(--card); border-radius:12px; padding:8px 12px; }
-.se-niv-et { flex-shrink:0; width:5.4em; font-size:0.85rem; line-height:1.2; }
+.se-niv-et { display:flex; flex-wrap:wrap; flex-shrink:0; width:4.4em; font-size:0.85rem; line-height:1.2; }
+.se-chips + .se-temps { margin-top:12px; }
 .se-temps-ctl { display:flex; align-items:center; gap:6px; font-weight:800; color:var(--muted); font-size:0.8rem; flex-wrap:wrap; }
 .se-temps-desc { flex:1; font-size:0.78rem; line-height:1.4; font-weight:600; white-space:pre-line; color:var(--text); }
 .se-reset { padding:2px 8px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:var(--surface); color:var(--text); cursor:pointer; font-size:0.8rem; }
@@ -1206,7 +1207,7 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-titre { flex:1; text-align:center; font-family:'Fredoka One',cursive; font-size:clamp(1.1rem,2.2vw,1.8rem); background:linear-gradient(135deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; min-width:8em; }
 .sp-progres { margin-bottom:10px; }
 .sp-zone { width:100%; flex:1; position:relative; }
-.sp-cartes { display:grid; gap:14px; width:100%; height:calc(66.6vh - 105px); min-height:240px; }
+.sp-cartes { display:grid; gap:14px; width:100%; height:calc(66.6vh - 105px); min-height:240px; overflow:hidden; }
 .sp-mode-lignes { grid-template-columns:minmax(0,1fr); }
 .sp-mode-grille { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media (max-width:760px) { .sp-mode-grille { grid-template-columns:minmax(0,1fr); height:auto; } }
@@ -1216,17 +1217,17 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-entete { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; font-size:1.3rem; line-height:1.15; }
 .sp-mode-lignes .sp-entete { width:3.4em; flex-shrink:0; }
 .sp-contenu { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; }
-.sp-qcard.question-card { flex:1; height:auto; min-height:90px; margin-bottom:0; }
-.sp-carte .question-text { font-family:'Nunito',sans-serif; font-weight:600; font-size:3rem; white-space:nowrap; }
-.sp-carte .consigne { font-size:clamp(1.05rem,1.8vw,1.6rem); margin:0; }
+.sp-qcard.question-card { flex:1; height:auto; min-height:calc(var(--sp-fs,48px)*1.25); margin-bottom:0; overflow:hidden; }
+.sp-carte .question-text { font-family:'Nunito',sans-serif; font-weight:600; font-size:var(--sp-fs,48px); white-space:nowrap; line-height:1.15; }
+.sp-carte .consigne { font-size:max(13px,calc(var(--sp-fs,48px)*0.3)); margin:0; }
 .sp-frac { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
 .sp-maison { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
 .sp-maison svg { height:100%; max-height:100%; width:auto; max-width:100%; overflow:visible; }
 .sp-carte .choice-grid { margin-bottom:0; gap:10px; }
 .sp-mode-lignes .sp-carte .choice-grid { grid-template-columns:repeat(4,1fr); }
-.sp-carte .choice-btn { cursor:default; pointer-events:none; font-size:clamp(1.4rem,2.6vw,2.4rem); padding:12px 8px; }
+.sp-carte .choice-btn { cursor:default; pointer-events:none; font-size:max(15px,calc(var(--sp-fs,48px)*0.42)); padding:calc(var(--sp-fs,48px)*0.12) 6px; }
 .sp-dual { display:grid; gap:10px; width:100%; }
-.sp-dual-boite { border:2px solid var(--surface); background:var(--card); border-radius:16px; text-align:center; font-family:'Fredoka One',cursive; font-size:2rem; color:var(--muted); padding:8px 0; }
+.sp-dual-boite { border:2px solid var(--surface); background:var(--card); border-radius:16px; text-align:center; font-family:'Fredoka One',cursive; font-size:max(16px,calc(var(--sp-fs,48px)*0.5)); color:var(--muted); padding:calc(var(--sp-fs,48px)*0.08) 0; }
 .sp-titrebloc { flex:1; min-width:260px; display:flex; align-items:center; gap:12px; }
 .sp-titre-g { flex:0 1 auto; max-width:42%; font-family:'Fredoka One',cursive; font-size:clamp(1rem,1.8vw,1.5rem); background:linear-gradient(135deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1.15; }
 .sp-temps.g-timer { flex:1; min-width:120px; height:24px; }
@@ -7024,23 +7025,15 @@ function rendreCatalogue(){
 // Rien n'est enregistré : ni progression, ni étoiles, ni réglages (les temps modifiés ne valent que pour la séance).
 // ================================================================
 const SE_MAX_NIVEAUX=4, SE_PAR_PAGE=5, SE_PAUSE_FIN_MS=1200;
-let seCat='add', seSub=null, seNiveaux=[], seTempsPerso=null, seNb=10, seSon=true, seReglages=null, seSess=null, seAudio=null;
+let seCat='add', seSub=null, seNiveaux=[], seTempsPerso=null, seTaillePct=100, seNb=10, seSon=true, seReglages=null, seSess=null;
 const seNomType=id=>{ const t=catTrouverType(id); return t?catNomType(t):''; };
 function sePreset(L){ try{ return MoteurAdaptatif.tempsReference(seSub,L,seReglages||reglagesActifs||MoteurAdaptatif.reglagesParDefaut); }catch(e){ return null; } }
 // Temps de la séance : par défaut le plus long des temps préréglés des niveaux choisis ; l'enseignant peut le modifier (séance seulement)
 function seTempsDefaut(){ const t=seNiveaux.map(sePreset).filter(x=>x!=null); return t.length?Math.max(...t):null; }
 const seTempsEffectif=()=>(seTempsPerso!=null?seTempsPerso:seTempsDefaut());
-// ---------- Son (petit bip de fin de temps) ----------
-function seInitAudio(){ try{ seAudio=seAudio||new (window.AudioContext||window.webkitAudioContext)(); if(seAudio.state==='suspended') seAudio.resume(); }catch(e){} }
-function seBip(){
-  if(!seAudio) return;
-  try{
-    const o=seAudio.createOscillator(), g=seAudio.createGain(), t=seAudio.currentTime;
-    o.type='sine'; o.frequency.value=880;
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
-    o.connect(g); g.connect(seAudio.destination); o.start(t); o.stop(t+0.45);
-  }catch(e){}
-}
+// ---------- Son : le même que celui du logiciel élève quand le temps est écoulé ----------
+function seInitAudio(){ try{ const a=getAC(); if(a.state==='suspended') a.resume(); }catch(e){} }
+function seBip(){ try{ bWrong(); }catch(e){} }
 // ---------- Calculs de la séance (même générateur et mêmes réglages que le logiciel élève) ----------
 function seTirer(id,niv,n){
   const res=[], vus=new Set();
@@ -7119,10 +7112,25 @@ function seBlocTemps(){
 function seDescriptionsNiveaux(){
   const liste=catEl('div','se-temps');
   seNiveaux.forEach(L=>{
-    const c=catEl('div','se-niv'); c.appendChild(catEl('div','se-niv-et','⭐'.repeat(L)));
+    const c=catEl('div','se-niv'), et=catEl('div','se-niv-et'); for(let k=0;k<L;k++) et.appendChild(catEl('span',null,'⭐')); c.appendChild(et);
     c.appendChild(catEl('div','se-temps-desc',(catDescriptions(seSub)[L-1]||{}).texte||'—')); liste.appendChild(c);
   });
   return liste;
+}
+// Taille des calculs projetés : 100 % = taille adaptée automatiquement au calcul le plus long de la séance
+function seBlocTaille(){
+  const ctl=catEl('div','se-temps-ctl');
+  const inp=catEl('input','cat-pal-inp'+(seTaillePct!==100?' modif':'')); inp.type='text'; inp.inputMode='numeric'; inp.value=seTaillePct;
+  inp.setAttribute('aria-label','Taille des calculs projetés (pourcentage)');
+  const maj=n=>{ seTaillePct=Math.max(40,Math.min(200,Math.round(n))); inp.value=seTaillePct; inp.classList.toggle('modif',seTaillePct!==100); };
+  const lire=()=>{ const v=Number(String(inp.value).trim().replace(',','.')); return Number.isFinite(v)&&String(inp.value).trim()!==''?v:seTaillePct; };
+  inp.onchange=()=>maj(lire());
+  inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); else if(e.key==='ArrowUp'){ e.preventDefault(); maj(lire()+10); } else if(e.key==='ArrowDown'){ e.preventDefault(); maj(lire()-10); } };
+  const fl=catEl('div','cat-pal-fleches');
+  [['▲',10,'Agrandir'],['▼',-10,'Réduire']].forEach(([t,d,tt])=>{ const b=catEl('button','cat-pal-fl',t); b.type='button'; b.title=tt; b.onclick=()=>maj(lire()+d); fl.appendChild(b); });
+  const rz=catEl('button','se-reset','↺'); rz.type='button'; rz.title='Revenir à la taille automatique (100 %)'; rz.onclick=()=>maj(100);
+  ctl.appendChild(inp); ctl.appendChild(fl); ctl.appendChild(catEl('span',null,'%')); ctl.appendChild(rz);
+  return ctl;
 }
 function seBlocNb(){
   const bloc=catEl('div','se-nb');
@@ -7150,9 +7158,12 @@ function rendreSeance(){
   // droite : calcul à projeter
   d.appendChild(seOnglets()); d.appendChild(seListePanel());
   // gauche : temps de réponse, puis niveaux et description des calculs
+  g.appendChild(seLabel('Taille des calculs'));
+  g.appendChild(seBlocTaille());
+  g.appendChild(catEl('div','se-aide','100 % : taille adaptée au calcul le plus long.'));
   g.appendChild(seLabel('Temps de réponse'));
   g.appendChild(seBlocTemps());
-  g.appendChild(catEl('div','se-aide','Par défaut : le temps le plus long parmi les niveaux choisis. Le modifier ne change que cette séance.'));
+  g.appendChild(catEl('div','se-aide','Par défaut : le temps le plus long parmi les niveaux choisis.\nLe modifier ne change que cette séance.'));
   g.appendChild(seLabel('Niveau : jusqu’à '+SE_MAX_NIVEAUX+' niveaux ensemble'));
   g.appendChild(seChipsNiveaux());
   if(seSub&&seNiveaux.length) g.appendChild(seDescriptionsNiveaux());
@@ -7170,7 +7181,7 @@ function lancerSeance(){
   if(!nb){ catErreur('Séance impossible','Aucun calcul n’a pu être généré pour ce choix.'); return; }
   let largeurMax=0;   // largeur du calcul le plus long (police 100 px) : sert à fixer UNE taille de police pour toute la séance
   qs.forEach(a=>a.forEach(x=>{ if(!x.q.isMaison&&!x.q.isFrac) largeurMax=Math.max(largeurMax,seLargeurTexte(x.q.text)); }));
-  seSess={sub:seSub,titre:seNomType(seSub),niveaux,duree,largeurMax,nb,qs,etape:0,phase:'run',pauseMode:null,son:seSon,page:0,corrVisible:false,timer:null};
+  seSess={sub:seSub,titre:seNomType(seSub),niveaux,duree,largeurMax,taillePct:seTaillePct,nb,qs,etape:0,phase:'run',pauseMode:null,son:seSon,page:0,corrVisible:false,timer:null};
   nav('EnsSeanceProj','fwd');
   rendreSeanceRun();
 }
@@ -7190,14 +7201,13 @@ function seMaison(q,numero){
   return w;
 }
 function seCarte(q,L,i){
-  const S=seSess, n=S.niveaux.length;
+  const S=seSess;
   const c=catEl('div','sp-carte'); c.id='spCarte'+i;
   const h=catEl('div','sp-entete'); for(let k=0;k<L;k++) h.appendChild(catEl('span',null,'⭐')); c.appendChild(h);
   const k=catEl('div','sp-contenu'); c.appendChild(k);
   if(q.isMaison) k.appendChild(seMaison(q,S.etape+1));
   else if(q.isFrac){
     const card=catEl('div','question-card sp-qcard'), wrap=catEl('div','sp-frac');
-    wrap.style.zoom=(n===1?2.2:n===2?1.6:n===3?1.2:1.1);
     card.appendChild(wrap); renderFracDisplay(q,wrap); k.appendChild(card);
   }else{
     const card=catEl('div','question-card sp-qcard'); card.appendChild(catEl('div','question-text',q.text)); k.appendChild(card);
@@ -7227,16 +7237,27 @@ function seLargeurTexte(txt){
   return String(txt).length*58;
 }
 // Une seule taille de police pour tous les calculs de la séance : celle qui permet au calcul le plus long de tenir sur une ligne
+// Une seule taille de police pour tous les calculs de la séance (variable --sp-fs) : la plus grande qui permet
+// au calcul le plus long de tenir sur une ligne ET à tout le contenu de chaque case (consigne, choix, cases de réponse…)
+// de tenir dans sa case. La taille choisie par l'enseignant (en %) s'applique ensuite, sans jamais sortir des cases.
 function seAjusterTextes(){
   const S=seSess; if(!S||S.phase!=='run') return;
-  const cartes=[...document.querySelectorAll('#spZone .sp-qcard')]; if(!cartes.length) return;
+  const zone=document.getElementById('spZone');
+  const cartes=[...zone.querySelectorAll('.sp-carte')]; if(!cartes.length) return;
+  const qcards=[...zone.querySelectorAll('.sp-qcard')];
   const n=S.niveaux.length, plafond=n===1?120:n===2?100:n===3?84:80;
-  const wMin=Math.min(...cartes.map(c=>c.clientWidth)), hMin=Math.min(...cartes.map(c=>c.clientHeight));
-  let fs=plafond;
-  if(S.largeurMax>0&&wMin>0) fs=Math.min(fs,(wMin-48)/(S.largeurMax/100));
-  if(hMin>0) fs=Math.min(fs,(hMin-20)/1.25);
-  fs=Math.max(18,Math.floor(fs));
-  cartes.forEach(c=>{ const t=c.querySelector('.question-text'); if(t) t.style.fontSize=fs+'px'; });
+  const wMin=qcards.length?Math.min(...qcards.map(c=>c.clientWidth)):0;
+  const fsLarg=(S.largeurMax>0&&wMin>0)?(wMin-48)/(S.largeurMax/100):Infinity;
+  const appliquer=fs=>{ zone.style.setProperty('--sp-fs',fs+'px'); zone.querySelectorAll('.sp-frac').forEach(f=>{ f.style.zoom=Math.max(0.5,fs/70); }); };
+  const depasse=()=>cartes.some(c=>{
+    const k=c.querySelector('.sp-contenu'), q=c.querySelector('.sp-qcard'), t=c.querySelector('.question-text');
+    return (k&&k.scrollHeight>k.clientHeight+1)||(q&&q.scrollHeight>q.clientHeight+1)||(t&&q&&q.clientWidth>0&&t.scrollWidth>q.clientWidth-8);
+  });
+  const chercher=depart=>{ let fs=Math.max(18,Math.floor(depart)); appliquer(fs); let g=0; while(depasse()&&fs>18&&g++<150){ fs-=2; appliquer(fs); } return fs; };
+  const auto=chercher(Math.min(plafond,fsLarg));
+  let final=Math.round(auto*(S.taillePct||100)/100);
+  if((S.taillePct||100)>100) final=Math.min(final,chercher(Math.min(fsLarg,400)));   // jamais plus grand que ce qui tient dans les cases
+  appliquer(Math.max(18,final));
 }
 // Rien dans le tiers bas de l'écran : la zone des calculs (ou de la correction) s'arrête aux 2/3 de la hauteur
 function seDimensionner(){
@@ -7403,7 +7424,9 @@ function seQuitter(){
       .then(ok=>{ if(ok) seRetourChoix(); else if(!dejaEnPause&&seSess&&seSess.pauseMode==='simple') sePauseMode('simple'); });
   }else seRetourChoix();
 }
-window.addEventListener('resize',()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); seAjusterTextes(); } });
+const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run') seAjusterTextes(); } };
+window.addEventListener('resize',seRecalculer);
+document.addEventListener('fullscreenchange',()=>{ seRecalculer(); setTimeout(seRecalculer,150); setTimeout(seRecalculer,500); });   // la taille de l'écran se stabilise un peu après
 // ---------- Raccourcis clavier ----------
 document.addEventListener('keydown',e=>{
   const S=seSess;
