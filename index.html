@@ -1227,8 +1227,6 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-carte .choice-grid { margin-bottom:0; gap:10px; }
 .sp-mode-lignes .sp-carte .choice-grid { grid-template-columns:repeat(4,1fr); }
 .sp-carte .choice-btn { cursor:default; pointer-events:none; font-size:max(15px,calc(var(--sp-fs,48px)*0.42)); padding:calc(var(--sp-fs,48px)*0.12) 6px; }
-.sp-dual { display:grid; gap:10px; width:100%; }
-.sp-dual-boite { border:2px solid var(--surface); background:var(--card); border-radius:16px; text-align:center; font-family:'Fredoka One',cursive; font-size:max(16px,calc(var(--sp-fs,48px)*0.5)); color:var(--muted); padding:calc(var(--sp-fs,48px)*0.08) 0; }
 .sp-titrebloc { flex:1; min-width:260px; display:flex; align-items:center; gap:12px; }
 .sp-titre-g { flex:0 1 auto; max-width:42%; font-family:'Fredoka One',cursive; font-size:clamp(1rem,1.8vw,1.5rem); background:linear-gradient(135deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; line-height:1.15; }
 .sp-temps.g-timer { flex:1; min-width:120px; height:24px; }
@@ -7222,11 +7220,6 @@ function seCarte(q,L,i){
     const g=catEl('div','choice-grid');
     (q.options||[]).forEach(o=>g.appendChild(catEl('div','choice-btn',fmt(o))));
     k.appendChild(g);
-  }
-  if(q.isDual){
-    const d=catEl('div','sp-dual'); d.style.gridTemplateColumns='repeat('+(q.values||[]).length+',1fr)';
-    (q.labels||[]).forEach(lb=>{ const cell=catEl('div'); cell.appendChild(catEl('div','dual-label',lb)); cell.appendChild(catEl('div','sp-dual-boite','?')); d.appendChild(cell); });
-    k.appendChild(d);
   }
   return c;
 }
