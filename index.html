@@ -1191,6 +1191,7 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .se-temps-ctl { display:flex; align-items:center; gap:6px; font-weight:800; color:var(--muted); font-size:0.8rem; flex-wrap:wrap; }
 .se-temps-desc { flex:1; font-size:0.78rem; line-height:1.4; font-weight:600; white-space:pre-line; color:var(--text); }
 .se-reset { padding:2px 8px; border-radius:8px; border:1px solid rgba(128,128,128,.4); background:var(--surface); color:var(--text); cursor:pointer; font-size:0.8rem; }
+.se-temps-rangee { display:flex; align-items:center; gap:10px 16px; flex-wrap:wrap; }
 .se-nb { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .se-nb .se-chip { padding:7px 12px; }
 .se-son { display:flex; align-items:center; gap:8px; font-weight:800; font-size:0.85rem; cursor:pointer; }
@@ -1237,7 +1238,8 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-fin { display:flex; flex-direction:column; align-items:center; gap:14px; padding-top:8vh; text-align:center; }
 .sp-fin-ico { font-size:4rem; }
 .sp-fin-titre { font-family:'Fredoka One',cursive; font-size:clamp(2rem,5vw,3.4rem); }
-.sp-fin-sous { font-size:1.2rem; color:var(--muted); font-weight:700; }
+.sp-fin-sous { font-size:1.2rem; color:var(--muted); font-weight:700; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px 14px; }
+.sp-fin-niv { background:var(--card); border-radius:14px; padding:4px 14px; color:var(--text); font-size:1.1rem; }
 .sp-fin .btn { min-width:min(420px,90vw); font-size:1.15rem; }
 .sp-corr { display:grid; gap:12px 16px; width:100%; align-items:stretch; }
 .sp-corr-et { text-align:center; font-size:1.3rem; align-self:end; }
@@ -7164,8 +7166,9 @@ function rendreSeance(){
   d.appendChild(seOnglets()); d.appendChild(seListePanel());
   // gauche : temps de réponse, puis niveaux et description des calculs
   g.appendChild(seLabel('Temps de réponse'));
-  g.appendChild(seBlocTemps());
-  g.appendChild(catEl('div','se-aide','Par défaut : le temps le plus long parmi les niveaux choisis.\nLe modifier ne change que cette séance.'));
+  const rangee=catEl('div','se-temps-rangee'); rangee.appendChild(seBlocTemps());
+  const aide=catEl('div','se-aide','Par défaut : le temps le plus long parmi les niveaux choisis.\nLe modifier ne change que cette séance.'); aide.style.margin='0'; rangee.appendChild(aide);
+  g.appendChild(rangee);
   g.appendChild(seLabel('Niveau : jusqu’à '+SE_MAX_NIVEAUX+' niveaux ensemble'));
   g.appendChild(seChipsNiveaux());
   if(seSub&&seNiveaux.length) g.appendChild(seDescriptionsNiveaux());
@@ -7367,7 +7370,8 @@ function seFin(){
   const f=catEl('div','sp-fin');
   f.appendChild(catEl('div','sp-fin-ico','✅'));
   f.appendChild(catEl('div','sp-fin-titre','Séance terminée'));
-  f.appendChild(catEl('div','sp-fin-sous',S.nb+' calcul'+(S.nb>1?'s':'')+' · '+S.niveaux.map(L=>'⭐'.repeat(L)).join('  ')));
+  const sous=catEl('div','sp-fin-sous'); sous.appendChild(document.createTextNode(S.nb+' calcul'+(S.nb>1?'s':'')+' :'));
+  S.niveaux.forEach(L=>sous.appendChild(catEl('span','sp-fin-niv','⭐'.repeat(L)))); f.appendChild(sous);
   const b1=catEl('button','btn btn-primary','Proposer la correction'); b1.type='button'; b1.innerHTML=CAT_OEIL+' Proposer la correction'; b1.onclick=seOuvrirCorrection;
   const b2=catEl('button','btn btn-secondary','↺ Nouvelle séance (nouveaux calculs)'); b2.type='button'; b2.onclick=lancerSeance;
   const b3=catEl('button','btn btn-secondary','← Retour au choix'); b3.type='button'; b3.onclick=seRetourChoix;
