@@ -1218,7 +1218,7 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-mode-lignes .sp-entete { width:3.4em; flex-shrink:0; }
 .sp-contenu { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; gap:8px; }
 .sp-qcard.question-card { flex:1; height:auto; min-height:calc(var(--sp-fs,48px)*1.25); margin-bottom:0; overflow:hidden; }
-.sp-carte .question-text { font-family:'Nunito',sans-serif; font-weight:600; font-size:var(--sp-fs,48px); white-space:nowrap; line-height:1.15; }
+.sp-carte .question-text { font-family:'Nunito',sans-serif; font-weight:700; font-size:var(--sp-fs,48px); white-space:nowrap; line-height:1.15; }
 .sp-carte .consigne { font-size:max(13px,calc(var(--sp-fs,48px)*0.3)); margin:0; }
 .sp-frac { display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; }
 .sp-maison { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
@@ -1243,7 +1243,7 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-corr-et { text-align:center; font-size:1.3rem; align-self:end; }
 .sp-corr-num { display:flex; align-items:center; justify-content:center; color:var(--muted); font-family:'Fredoka One',cursive; font-size:1.5rem; }
 #sEnsSeanceProj .sp-cc.cat-ex { padding:6px 12px; min-height:0; align-content:center; }
-#sEnsSeanceProj .sp-cc .cat-ex-t { font-size:clamp(1.2rem,min(2.8vw,4.2vh),2.6rem); font-weight:600; }
+#sEnsSeanceProj .sp-cc .cat-ex-t { font-size:clamp(1.2rem,min(2.8vw,4.2vh),2.6rem); font-weight:700; }
 #sEnsSeanceProj .sp-cc .cat-ex-note { font-size:clamp(0.8rem,1.3vw,1.2rem); }
 
 /* ========== SÉANCE SANS LIMITE DE TEMPS (élève) ========== */
@@ -7045,7 +7045,7 @@ function rendreCatalogue(){
 // Rien n'est enregistré : ni progression, ni étoiles, ni réglages (les temps modifiés ne valent que pour la séance).
 // ================================================================
 const SE_MAX_NIVEAUX=4, SE_PAR_PAGE=5, SE_PAUSE_FIN_MS=1200;
-let seCat='add', seSub=null, seNiveaux=[], seTempsPerso=null, seTaillePct=100, seNb=10, seSon=true, seReglages=null, seSess=null;
+let seCat='add', seSub=null, seNiveaux=[], seTempsPerso=null, seNb=10, seSon=true, seReglages=null, seSess=null;
 const seNomType=id=>{ const t=catTrouverType(id); return t?catNomType(t):''; };
 function sePreset(L){ try{ return MoteurAdaptatif.tempsReference(seSub,L,seReglages||reglagesActifs||MoteurAdaptatif.reglagesParDefaut); }catch(e){ return null; } }
 // Temps de la séance : par défaut le plus long des temps préréglés des niveaux choisis ; l'enseignant peut le modifier (séance seulement)
@@ -7137,21 +7137,6 @@ function seDescriptionsNiveaux(){
   });
   return liste;
 }
-// Taille des calculs projetés : 100 % = taille adaptée automatiquement au calcul le plus long de la séance
-function seBlocTaille(){
-  const ctl=catEl('div','se-temps-ctl');
-  const inp=catEl('input','cat-pal-inp'+(seTaillePct!==100?' modif':'')); inp.type='text'; inp.inputMode='numeric'; inp.value=seTaillePct;
-  inp.setAttribute('aria-label','Taille des calculs projetés (pourcentage)');
-  const maj=n=>{ seTaillePct=Math.max(40,Math.min(200,Math.round(n))); inp.value=seTaillePct; inp.classList.toggle('modif',seTaillePct!==100); };
-  const lire=()=>{ const v=Number(String(inp.value).trim().replace(',','.')); return Number.isFinite(v)&&String(inp.value).trim()!==''?v:seTaillePct; };
-  inp.onchange=()=>maj(lire());
-  inp.onkeydown=e=>{ if(e.key==='Enter') inp.blur(); else if(e.key==='ArrowUp'){ e.preventDefault(); maj(lire()+10); } else if(e.key==='ArrowDown'){ e.preventDefault(); maj(lire()-10); } };
-  const fl=catEl('div','cat-pal-fleches');
-  [['▲',10,'Agrandir'],['▼',-10,'Réduire']].forEach(([t,d,tt])=>{ const b=catEl('button','cat-pal-fl',t); b.type='button'; b.title=tt; b.onclick=()=>maj(lire()+d); fl.appendChild(b); });
-  const rz=catEl('button','se-reset','↺'); rz.type='button'; rz.title='Revenir à la taille automatique (100 %)'; rz.onclick=()=>maj(100);
-  ctl.appendChild(inp); ctl.appendChild(fl); ctl.appendChild(catEl('span',null,'%')); ctl.appendChild(rz);
-  return ctl;
-}
 function seBlocNb(){
   const bloc=catEl('div','se-nb');
   const ctl=catEl('div','se-temps-ctl'); ctl.style.marginTop='0';
@@ -7178,9 +7163,6 @@ function rendreSeance(){
   // droite : calcul à projeter
   d.appendChild(seOnglets()); d.appendChild(seListePanel());
   // gauche : temps de réponse, puis niveaux et description des calculs
-  g.appendChild(seLabel('Taille des calculs'));
-  g.appendChild(seBlocTaille());
-  g.appendChild(catEl('div','se-aide','100 % : taille adaptée au calcul le plus long.'));
   g.appendChild(seLabel('Temps de réponse'));
   g.appendChild(seBlocTemps());
   g.appendChild(catEl('div','se-aide','Par défaut : le temps le plus long parmi les niveaux choisis.\nLe modifier ne change que cette séance.'));
@@ -7201,7 +7183,7 @@ function lancerSeance(){
   if(!nb){ catErreur('Séance impossible','Aucun calcul n’a pu être généré pour ce choix.'); return; }
   let largeurMax=0;   // largeur du calcul le plus long (police 100 px) : sert à fixer UNE taille de police pour toute la séance
   qs.forEach(a=>a.forEach(x=>{ if(!x.q.isMaison&&!x.q.isFrac) largeurMax=Math.max(largeurMax,seLargeurTexte(x.q.text)); }));
-  seSess={sub:seSub,titre:seNomType(seSub),niveaux,duree,largeurMax,taillePct:seTaillePct,nb,qs,etape:0,phase:'run',pauseMode:null,son:seSon,page:0,corrVisible:false,timer:null};
+  seSess={sub:seSub,titre:seNomType(seSub),niveaux,duree,largeurMax,nb,qs,etape:0,phase:'run',pauseMode:null,son:seSon,page:0,corrVisible:false,timer:null};
   nav('EnsSeanceProj','fwd');
   rendreSeanceRun();
 }
@@ -7250,16 +7232,16 @@ function seCarte(q,L,i){
 function seLargeurTexte(txt){
   try{
     let m=document.getElementById('spMesure');
-    if(!m){ m=document.createElement('span'); m.id='spMesure'; m.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;top:0;font:600 100px Nunito,sans-serif"; document.body.appendChild(m); }
+    if(!m){ m=document.createElement('span'); m.id='spMesure'; m.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;left:-9999px;top:0;font:700 100px Nunito,sans-serif"; document.body.appendChild(m); }
     m.textContent=txt; const w=m.getBoundingClientRect().width;
     if(w>0) return w;
   }catch(e){}
   return String(txt).length*58;
 }
 // Une seule taille de police pour tous les calculs de la séance : celle qui permet au calcul le plus long de tenir sur une ligne
-// Une seule taille de police pour tous les calculs de la séance (variable --sp-fs) : la plus grande qui permet
-// au calcul le plus long de tenir sur une ligne ET à tout le contenu de chaque case (consigne, choix, cases de réponse…)
-// de tenir dans sa case. La taille choisie par l'enseignant (en %) s'applique ensuite, sans jamais sortir des cases.
+// Une seule taille de police pour tous les calculs de la séance (variable --sp-fs), choisie automatiquement :
+// la plus grande (dans la limite d'un plafond) qui permet au calcul le plus long de tenir sur une ligne ET à tout le contenu
+// de chaque case (consigne, choix, cases de réponse…) de tenir dans sa case, dans les deux tiers du haut de l'écran.
 function seAjusterTextes(){
   const S=seSess; if(!S||S.phase!=='run') return;
   const zone=document.getElementById('spZone');
@@ -7273,11 +7255,8 @@ function seAjusterTextes(){
     const k=c.querySelector('.sp-contenu'), q=c.querySelector('.sp-qcard'), t=c.querySelector('.question-text');
     return (k&&k.scrollHeight>k.clientHeight+1)||(q&&q.scrollHeight>q.clientHeight+1)||(t&&q&&q.clientWidth>0&&t.scrollWidth>q.clientWidth-8);
   });
-  const chercher=depart=>{ let fs=Math.max(18,Math.floor(depart)); appliquer(fs); let g=0; while(depasse()&&fs>18&&g++<150){ fs-=2; appliquer(fs); } return fs; };
-  const auto=chercher(Math.min(plafond,fsLarg));
-  let final=Math.round(auto*(S.taillePct||100)/100);
-  if((S.taillePct||100)>100) final=Math.min(final,chercher(Math.min(fsLarg,400)));   // jamais plus grand que ce qui tient dans les cases
-  appliquer(Math.max(18,final));
+  let fs=Math.max(18,Math.floor(Math.min(plafond,fsLarg))); appliquer(fs);
+  let g=0; while(depasse()&&fs>18&&g++<150){ fs-=2; appliquer(fs); }
 }
 // Rien dans le tiers bas de l'écran : la zone des calculs (ou de la correction) s'arrête aux 2/3 de la hauteur
 function seDimensionner(){
