@@ -1247,13 +1247,13 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 #sEnsSeanceProj .sp-cc .cat-ex-note { font-size:clamp(0.8rem,1.3vw,1.2rem); }
 
 /* ========== SÉANCE SANS LIMITE DE TEMPS (élève) ========== */
-.temps-info { font-size:0.9rem; font-weight:700; margin-bottom:8px; }
+.settings-duo { display:flex; flex-wrap:wrap; align-items:flex-start; gap:0 28px; }
+.settings-duo > .settings-row { margin-bottom:14px; }
+.temps-info { font-size:0.9rem; font-weight:700; }
 .sans-temps { display:flex; align-items:center; gap:8px; font-weight:800; font-size:0.88rem; cursor:pointer; }
 .sans-temps input { width:20px; height:20px; flex-shrink:0; accent-color:var(--accent3,#6bcb77); }
 .sans-temps-aide { font-size:0.75rem; color:var(--muted); line-height:1.4; margin-top:5px; }
-.g-timer.sans-limite { display:flex; align-items:center; justify-content:center; background:transparent; }
-.g-timer.sans-limite .g-timer-fill { display:none; }
-.g-timer.sans-limite::after { content:'∞ pas de limite'; font-size:0.78rem; font-weight:800; color:var(--muted); white-space:nowrap; }
+.g-timer.sans-limite { display:none; }
 
 </style>
 </head>
@@ -4810,18 +4810,22 @@ window.MoteurAdaptatif = {
   <div class="app-title" id="s3Titre" style="font-size:1.5rem; margin-bottom:16px;">Combien de calculs ?</div>
 
   <div class="settings-box">
-    <div class="settings-row">
-      <div class="settings-label">📝 Nombre de calculs</div>
-      <div class="chip-row" id="nbChips">
-        <button class="chip-btn" onclick="setNbQ(5)">5</button>
-        <button class="chip-btn selected" onclick="setNbQ(10)">10</button>
-        <button class="chip-btn" onclick="setNbQ(20)">20</button>
-        <button class="chip-btn" onclick="setNbQ(30)">30</button>
+    <div class="settings-duo">
+      <div class="settings-row">
+        <div class="settings-label">📝 Nombre de calculs</div>
+        <div class="chip-row" id="nbChips">
+          <button class="chip-btn" onclick="setNbQ(5)">5</button>
+          <button class="chip-btn selected" onclick="setNbQ(10)">10</button>
+          <button class="chip-btn" onclick="setNbQ(20)">20</button>
+          <button class="chip-btn" onclick="setNbQ(30)">30</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="settings-label">⏱ Temps pour répondre</div>
+        <div class="temps-info" id="tempsInfo"></div>
       </div>
     </div>
     <div class="settings-row">
-      <div class="settings-label">⏱ Temps pour répondre</div>
-      <div class="temps-info" id="tempsInfo"></div>
       <label class="sans-temps"><input type="checkbox" id="sansTempsCase" onchange="majSansTemps()"> Supprimer le temps de calcul</label>
       <div class="sans-temps-aide">Sans limite de temps, tu calcules à ton rythme, mais la séance ne compte pas pour ta progression et ne fait pas gagner de jetons.</div>
     </div>
@@ -9557,7 +9561,7 @@ function majTempsInfoS3(){
   const t=niv.map(L=>{ try{ return MoteurAdaptatif.tempsReference(selTypeId,L,reglagesActifs||MoteurAdaptatif.reglagesParDefaut); }catch(e){ return null; } }).filter(x=>x>0);
   if(!t.length){ info.textContent='…'; return; }
   const mn=Math.min(...t), mx=Math.max(...t), sec=n=>n+' seconde'+(n>1?'s':'');
-  info.textContent=mn===mx?'Tu as '+sec(mn)+' pour chaque calcul.':'Tu as de '+mn+' à '+sec(mx)+' pour chaque calcul, selon le niveau.';
+  info.textContent=mn===mx?sec(mn)+' par calcul':'de '+mn+' à '+sec(mx)+' par calcul';
 }
 function majSansTemps(){ majTempsInfoS3(); }
 function majLibelleBoutonDemarrer(){
@@ -9648,6 +9652,7 @@ function limiteQuestion(q){   // durée de la barre = le temps défini pour ce c
 }
 function lancerBarreTemps(q){
   const bar=document.getElementById('gTimer'); if(bar) bar.classList.toggle('sans-limite',!!sansLimite);
+  const pb=document.getElementById('pauseBtn'); if(pb) pb.style.display=sansLimite?'none':'';   // sans limite de temps : rien à mettre en pause
   if(sansLimite){ clearInterval(minuteurBarreId); minuteurBarreId=null; return; }   // pas de limite : aucun compte à rebours
   limiteQ=limiteQuestion(q);
   const f=document.getElementById('gTimerFill');
