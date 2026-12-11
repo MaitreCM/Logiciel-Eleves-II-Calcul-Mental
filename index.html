@@ -1242,9 +1242,9 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-corr { display:grid; gap:12px 16px; width:100%; align-items:stretch; }
 .sp-corr-et { text-align:center; font-size:1.3rem; align-self:end; }
 .sp-corr-num { display:flex; align-items:center; justify-content:center; color:var(--muted); font-family:'Fredoka One',cursive; font-size:1.5rem; }
-#sEnsSeanceProj .sp-cc.cat-ex { padding:6px 12px; min-height:0; align-content:center; }
-#sEnsSeanceProj .sp-cc .cat-ex-t { font-size:clamp(1.2rem,min(2.8vw,4.2vh),2.6rem); font-weight:700; }
-#sEnsSeanceProj .sp-cc .cat-ex-note { font-size:clamp(0.8rem,1.3vw,1.2rem); }
+#sEnsSeanceProj .sp-cc.cat-ex { padding:6px 12px; min-height:0; align-content:center; overflow:hidden; }
+#sEnsSeanceProj .sp-cc .cat-ex-t { font-family:'Nunito',sans-serif; font-size:var(--sp-cfs,40px); font-weight:700; white-space:nowrap; line-height:1.15; }
+#sEnsSeanceProj .sp-cc .cat-ex-note { font-size:max(11px,calc(var(--sp-cfs,40px)*0.3)); white-space:nowrap; }
 
 /* ========== SÉANCE SANS LIMITE DE TEMPS (élève) ========== */
 .settings-duo { display:flex; flex-wrap:wrap; align-items:flex-start; gap:0 28px; }
@@ -7051,9 +7051,10 @@ function sePreset(L){ try{ return MoteurAdaptatif.tempsReference(seSub,L,seRegla
 // Temps de la séance : par défaut le plus long des temps préréglés des niveaux choisis ; l'enseignant peut le modifier (séance seulement)
 function seTempsDefaut(){ const t=seNiveaux.map(sePreset).filter(x=>x!=null); return t.length?Math.max(...t):null; }
 const seTempsEffectif=()=>(seTempsPerso!=null?seTempsPerso:seTempsDefaut());
-// ---------- Son : le même que celui du logiciel élève quand le temps est écoulé ----------
+// ---------- Son ----------
 function seInitAudio(){ try{ const a=getAC(); if(a.state==='suspended') a.resume(); }catch(e){} }
-function seBip(){ try{ bWrong(); }catch(e){} }
+// Bip de fin de temps de la séance projetée : deux notes (ré puis la) en onde triangulaire, plus claires que le son doux du logiciel élève
+function seBip(){ try{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.26,'triangle',0.32),170); }catch(e){} }
 // ---------- Calculs de la séance (même générateur et mêmes réglages que le logiciel élève) ----------
 function seTirer(id,niv,n){
   const res=[], vus=new Set();
@@ -7389,12 +7390,46 @@ function rendreCorrection(){
   }
   g.style.gridTemplateRows='auto repeat('+(f-d)+',minmax(0,1fr))';
   zone.appendChild(g);
-  seDimensionner();
+  seDimensionner(); seAjusterCorrection();
+}
+// Texte d'un calcul avec sa réponse (mêmes règles que catRemplirTexte) : sert à mesurer la place nécessaire
+function seTexteCorrige(x){
+  const pos=[]; for(let i=0;i<x.t.length;i++) if(x.t[i]==='?') pos.push(i);
+  if(!pos.length) return x.t+' = '+x.rep;
+  const rempl=new Map();
+  if(/\? = \?$/.test(x.t)) rempl.set(pos[pos.length-1],x.rep);
+  else if(x.vals&&x.vals.length===pos.length&&pos.length>1) pos.forEach((q,i)=>rempl.set(q,x.vals[i]));
+  else rempl.set(pos[pos.length-1],x.rep);
+  let r='', d=0; pos.forEach(q=>{ r+=x.t.slice(d,q)+(rempl.has(q)?rempl.get(q):'?'); d=q+1; });
+  return r+x.t.slice(d);
+}
+// Taille unique des calculs corrigés : la plus grande qui permet au plus long calcul corrigé de tenir sur une ligne
+// et aux 5 lignes de tenir dans les deux tiers du haut de l'écran
+function seAjusterCorrection(){
+  const S=seSess; if(!S||S.phase!=='corr') return;
+  const zone=document.getElementById('spZone'), cells=[...zone.querySelectorAll('.sp-cc')]; if(!cells.length) return;
+  const n=S.niveaux.length, plafond=n===1?110:n===2?96:n===3?84:72;
+  if(S.largeurCorr==null){ let m=0; S.qs.forEach(a=>a.forEach(x=>{ m=Math.max(m,seLargeurTexte(seTexteCorrige(x.f))); })); S.largeurCorr=m; }
+  let fs=S.corrFs;
+  if(!fs){
+    const wMin=Math.min(...cells.map(c=>c.clientWidth)), hMin=Math.min(...cells.map(c=>c.clientHeight));
+    fs=plafond;
+    if(wMin>0&&S.largeurCorr>0) fs=Math.min(fs,(wMin-30)/(S.largeurCorr/100));
+    if(hMin>0) fs=Math.min(fs,(hMin-14)/1.4);
+    fs=Math.max(18,Math.floor(fs));
+  }
+  const appliquer=v=>zone.style.setProperty('--sp-cfs',v+'px');
+  appliquer(fs);
+  const etaient=cells.map(c=>c.classList.contains('revele')); cells.forEach(c=>c.classList.add('revele'));   // sécurité : mesure avec les réponses
+  const depasse=()=>cells.some(c=>{ const t=c.querySelector('.cat-ex-t'); return c.clientWidth>0&&t&&(t.scrollWidth>c.clientWidth-16||c.scrollHeight>c.clientHeight+1); });
+  let g=0; while(depasse()&&fs>18&&g++<120){ fs-=2; appliquer(fs); }
+  cells.forEach((c,i)=>c.classList.toggle('revele',etaient[i]));
+  S.corrFs=fs;   // même taille sur toutes les pages
 }
 function sePageCorr(delta){
   const S=seSess; if(!S||S.phase!=='corr') return;
   const pages=Math.ceil(S.nb/SE_PAR_PAGE), p=S.page+delta; if(p<0||p>=pages) return;
-  S.page=p; S.corrVisible=false; rendreCorrection(); window.scrollTo(0,0);
+  S.page=p; rendreCorrection(); window.scrollTo(0,0);   // les corrections déjà affichées le restent
 }
 function seBasculerCorr(){
   const S=seSess; if(!S||S.phase!=='corr') return;
@@ -7420,7 +7455,7 @@ function seQuitter(){
       .then(ok=>{ if(ok) seRetourChoix(); else if(!dejaEnPause&&seSess&&seSess.pauseMode==='simple') sePauseMode('simple'); });
   }else seRetourChoix();
 }
-const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run') seAjusterTextes(); } };
+const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run') seAjusterTextes(); else if(seSess.phase==='corr'){ seSess.corrFs=null; seAjusterCorrection(); } } };
 window.addEventListener('resize',seRecalculer);
 document.addEventListener('fullscreenchange',()=>{ seRecalculer(); setTimeout(seRecalculer,150); setTimeout(seRecalculer,500); });   // la taille de l'écran se stabilise un peu après
 // ---------- Raccourcis clavier ----------
