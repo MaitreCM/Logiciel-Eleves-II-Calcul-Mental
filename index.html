@@ -1239,10 +1239,10 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-fin-sous { font-size:1.2rem; color:var(--muted); font-weight:700; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px 14px; }
 .sp-fin-niv { background:var(--card); border-radius:14px; padding:4px 14px; color:var(--text); font-size:1.1rem; }
 .sp-fin .btn { min-width:min(420px,90vw); font-size:1.15rem; }
-.sp-corr { display:grid; gap:12px 16px; width:100%; align-items:stretch; }
+.sp-corr { display:grid; gap:10px 12px; width:100%; align-items:stretch; }
 .sp-corr-et { text-align:center; font-size:1.3rem; align-self:end; }
 .sp-corr-num { display:flex; align-items:center; justify-content:center; color:var(--muted); font-family:'Fredoka One',cursive; font-size:1.5rem; }
-#sEnsSeanceProj .sp-cc.cat-ex { padding:6px 12px; min-height:0; align-content:center; overflow:hidden; }
+#sEnsSeanceProj .sp-cc.cat-ex { padding:4px 8px; min-height:0; align-content:center; overflow:hidden; }
 #sEnsSeanceProj .sp-cc .cat-ex-t { font-family:'Nunito',sans-serif; font-size:var(--sp-cfs,40px); font-weight:700; white-space:nowrap; line-height:1.15; }
 #sEnsSeanceProj .sp-cc .cat-ex-note { font-size:max(11px,calc(var(--sp-cfs,40px)*0.3)); white-space:nowrap; }
 
@@ -7255,11 +7255,11 @@ function seAjusterTextes(){
   let fs=Math.max(18,Math.floor(Math.min(plafond,fsLarg))); appliquer(fs);
   let g=0; while(depasse()&&fs>18&&g++<150){ fs-=2; appliquer(fs); }
 }
-// Rien dans le tiers bas de l'écran : la zone des calculs (ou de la correction) s'arrête aux 2/3 de la hauteur
+// Espace libre en bas de l'écran : la zone des calculs s'arrête aux 2/3 de la hauteur, celle de la correction à 88 %
 function seDimensionner(){
   if(window.innerWidth<=760) return;
-  const cible=window.innerHeight*0.667;
-  ['#spZone .sp-cartes','#spZone .sp-corr'].forEach(sel=>{
+  [['#spZone .sp-cartes',0.667],['#spZone .sp-corr',0.88]].forEach(([sel,part])=>{   // calculs : 2/3 de l'écran ; correction : 88 % (petit espace libre en bas)
+    const cible=window.innerHeight*part;
     const e=document.querySelector(sel); if(!e) return;
     const haut=e.getBoundingClientRect().top+window.scrollY;
     e.style.height=Math.max(240,cible-haut)+'px'; e.style.minHeight='0';
@@ -7377,7 +7377,7 @@ function rendreCorrection(){
   const d=S.page*SE_PAR_PAGE, f=Math.min(S.nb,d+SE_PAR_PAGE), n=S.niveaux.length;
   seBarre();
   document.getElementById('spProgres').style.width=(f/S.nb*100)+'%';
-  const g=catEl('div','sp-corr'); g.style.gridTemplateColumns='3em repeat('+n+',minmax(0,1fr))';
+  const g=catEl('div','sp-corr'); g.style.gridTemplateColumns='2.2em repeat('+n+',minmax(0,1fr))';
   g.appendChild(catEl('div'));
   S.niveaux.forEach(L=>g.appendChild(catEl('div','sp-corr-et','⭐'.repeat(L))));
   for(let k=d;k<f;k++){
@@ -7408,20 +7408,20 @@ function seTexteCorrige(x){
 function seAjusterCorrection(){
   const S=seSess; if(!S||S.phase!=='corr') return;
   const zone=document.getElementById('spZone'), cells=[...zone.querySelectorAll('.sp-cc')]; if(!cells.length) return;
-  const n=S.niveaux.length, plafond=n===1?110:n===2?96:n===3?84:72;
+  const n=S.niveaux.length, plafond=n===1?140:n===2?120:n===3?100:88;
   if(S.largeurCorr==null){ let m=0; S.qs.forEach(a=>a.forEach(x=>{ m=Math.max(m,seLargeurTexte(seTexteCorrige(x.f))); })); S.largeurCorr=m; }
   let fs=S.corrFs;
   if(!fs){
     const wMin=Math.min(...cells.map(c=>c.clientWidth)), hMin=Math.min(...cells.map(c=>c.clientHeight));
     fs=plafond;
-    if(wMin>0&&S.largeurCorr>0) fs=Math.min(fs,(wMin-30)/(S.largeurCorr/100));
-    if(hMin>0) fs=Math.min(fs,(hMin-14)/1.4);
+    if(wMin>0&&S.largeurCorr>0) fs=Math.min(fs,(wMin-20)/(S.largeurCorr/100));
+    if(hMin>0) fs=Math.min(fs,(hMin-12)/(S.qs.some(a=>a.some(x=>x.f.note))?1.5:1.2));   // une case = 1 ligne de calcul (+ la consigne s'il y en a)
     fs=Math.max(18,Math.floor(fs));
   }
   const appliquer=v=>zone.style.setProperty('--sp-cfs',v+'px');
   appliquer(fs);
   const etaient=cells.map(c=>c.classList.contains('revele')); cells.forEach(c=>c.classList.add('revele'));   // sécurité : mesure avec les réponses
-  const depasse=()=>cells.some(c=>{ const t=c.querySelector('.cat-ex-t'); return c.clientWidth>0&&t&&(t.scrollWidth>c.clientWidth-16||c.scrollHeight>c.clientHeight+1); });
+  const depasse=()=>cells.some(c=>{ const t=c.querySelector('.cat-ex-t'); return c.clientWidth>0&&t&&(t.scrollWidth>c.clientWidth-10||c.scrollHeight>c.clientHeight+1); });
   let g=0; while(depasse()&&fs>18&&g++<120){ fs-=2; appliquer(fs); }
   cells.forEach((c,i)=>c.classList.toggle('revele',etaient[i]));
   S.corrFs=fs;   // même taille sur toutes les pages
