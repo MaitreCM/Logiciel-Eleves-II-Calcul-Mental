@@ -3435,177 +3435,134 @@ function creerGenerateurChaine(relations) {
    2. DURÉES — relations + générateurs dédiés
    --------------------------------------------------------------------- */
 
-const relationsDureesConversions = {
-  jour_heure: { grande: 'jour', petite: 'heure', facteur: 24 },
-  heure_min:  { grande: 'heure', petite: 'min',  facteur: 60 },
-  min_s:      { grande: 'min',  petite: 's',     facteur: 60 },
+/* =====================================================================
+   TABLEAU DES DURÉES (Cartographie des compétences)
+   Une ligne par niveau, de 1 à 6 étoiles. [a,b] = de a à b ; [a,b,pas] = de a à b par pas.
+   ===================================================================== */
+const DUREES = {
+  conversions: [
+    { semJ:[1,2], anMois:[1,8] },
+    { jPlusH:[1,10], hPlusMin:[5,35,5], semJ:[1,4], anMois:[1,11] },
+    { hQuart:[1,2], minPlusS:[1,39], minEnH:[60,140,10], jEnSem:[7,28] },
+    { jH:[1,3], hMin:[1,10], minS:[1,10], hQuart:[1,4], minEnH:[60,300,[10,15]], sEnMin:[60,300,[10,15]], moisEnAns:[12,60] },
+    { jH:[1,6], hMin:[1,20], minS:[1,20], minEnH:[60,600,5], sEnMin:[60,600,5], moisEnAns:[12,120] },
+    { jH:[4,20], hMin:[5,100], minS:[5,100], minEnH:[180,900], sEnMin:[180,900], moisEnAns:[36,250], hMinEnS:[1,2] },
+  ],
+  operations: [
+    { type:'entieres' },
+    { type:'composees', pas:10, formes:['simple'],            retenue:false },
+    { type:'composees', pas:5,  formes:['double'],            retenue:false },
+    { type:'composees', pas:15, formes:['double','heurePile'], retenue:false },
+    { type:'composees', pas:5,  formes:['simple','double'],   retenue:true },
+    { type:'hms' },
+  ],
+  entre2Heures: [
+    { max:12, minutes:[1] },           // minutes : 1 = heures piles
+    { max:12, minutes:[30] },
+    { max:12, minutes:[15,10] },
+    { max:23, minutes:[5] },
+    { max:23, minutes:['toutes'] },
+    { special:'minuitOuSecondes' },
+  ],
 };
 
-function genDureesConversions(config) {
-  const { variantes } = config; // chaque variante porte son propre "shape"
-  const v = variantes[randInt(0, variantes.length - 1)];
-
-  if (v.shape === 'decompositionTriple') {
-    const valeur = randInt(1, v.limite - 1);
-    const h = Math.floor(valeur / 3600);
-    const reste = valeur % 3600;
-    const m = Math.floor(reste / 60);
-    const s = reste % 60;
-    return { text: `${valeur} s = ? h ? min ? s`, answer: { heures: h, minutes: m, secondes: s }, isDual: true, labels: ['h', 'min', 's'], noSuffix: true };
-  }
-
-  const relation = relationsDureesConversions[v.relationId];
-
-  if (v.shape === 'simple') {
-    const valeur = randInt(1, v.limiteEntier - 1);
-    return { text: `${valeur} ${relation.grande} = ? ${relation.petite}`, answer: valeur * relation.facteur, noSuffix: true };
-  }
-
-  // v.shape === 'decompositionDouble'
-  const valeur = randInt(1, v.limite - 1);
-  const grandePart = Math.floor(valeur / relation.facteur);
-  const petitePart = valeur % relation.facteur;
-  return {
-    text: `${valeur} ${relation.petite} = ? ${relation.grande} ? ${relation.petite}`,
-    answer: { grande: grandePart, petite: petitePart },
-    isDual: true, labels: [relation.grande, relation.petite], noSuffix: true,
-  };
+const auHasard = t => t[randInt(0, t.length - 1)];
+function valeurDans([a, b, pas = 1]) {
+  if (Array.isArray(pas)) { const l = []; for (let v = a; v <= b; v++) if (pas.some(k => v % k === 0)) l.push(v); return auHasard(l); }
+  return a + pas * randInt(0, Math.floor((b - a) / pas));
 }
+const qSimple = (text, answer) => ({ text, answer, noSuffix: true });
+const qDouble = (text, total, base, labels, noSuffix = true) =>
+  ({ text, answer: { grande: Math.floor(total / base), petite: total % base }, isDual: true, labels, noSuffix });
 
-function tirerMinute(mode) {
-  switch (mode) {
-    case 'rien':         return 0;
-    case 'demiOuQuart':  return [0,15,30,45][randInt(0,3)];
-    case 'multiple5':    return randInt(0,11) * 5;
-    case 'quelconque':   return randInt(0,59);
-    default: throw new Error(`mode minute inconnu: ${mode}`);
-  }
-}
-
-function genDureesEntre2Heures(config) {
-  const { max, modeDebut, modeFin, secondes } = config;
-  const fabrique = () => {
-    const hDebut = randInt(0, max - 1);
-    const mDebut = tirerMinute(modeDebut);
-    const sDebut = secondes ? randInt(0,59) : 0;
-    const hFin = randInt(0, max - 1);
-    const mFin = tirerMinute(modeFin);
-    const sFin = secondes ? randInt(0,59) : 0;
-    const totalDebut = hDebut*3600 + mDebut*60 + sDebut;
-    const totalFin = hFin*3600 + mFin*60 + sFin;
-    return { hDebut, mDebut, sDebut, hFin, mFin, sFin, totalDebut, totalFin };
-  };
-  const r = tirageAvecCondition(fabrique, x => x.totalFin > x.totalDebut);
-  const diff = r.totalFin - r.totalDebut;
-  const hDiff = Math.floor(diff / 3600);
-  const mDiff = Math.floor((diff % 3600) / 60);
-  const sDiff = diff % 60;
-
-  const fmt = (h,m,s) => secondes
-    ? `${h}h${String(m).padStart(2,'0')}min${String(s).padStart(2,'0')}s`
-    : `${h}h${String(m).padStart(2,'0')}`;
-
-  const answer = secondes ? { heures: hDiff, minutes: mDiff, secondes: sDiff } : { heures: hDiff, minutes: mDiff };
-  return {
-    text: `De ${fmt(r.hDebut, r.mDebut, r.sDebut)} à ${fmt(r.hFin, r.mFin, r.sFin)}, combien de temps s'est écoulé ?`,
-    answer, isDual: true, labels: secondes ? ['h', 'min', 's'] : ['h', 'min'],
-  };
-}
-
-const relationsDureesOperations = {
-  h_min:   { grande: 'h',   petite: 'min', facteur: 60 },
-  min_sec: { grande: 'min', petite: 'sec', facteur: 60 },
+const CONVERSIONS = {
+  semJ:      v => qSimple(`${v} semaine${v > 1 ? 's' : ''} = ? jours`, 7 * v),
+  anMois:    v => qSimple(`1 an et ${v} mois = ? mois`, 12 + v),
+  jPlusH:    v => qSimple(`1 j et ${v} h = ? h`, 24 + v),
+  hPlusMin:  v => qSimple(`1 h ${v} min = ? min`, 60 + v),
+  hQuart:    v => { const m = auHasard([15, 30, 45]); return qSimple(`${v} h ${m} min = ? min`, 60 * v + m); },
+  minPlusS:  v => qSimple(`1 min ${v} s = ? s`, 60 + v),
+  jH:        v => qSimple(`${v} j = ? h`, 24 * v),
+  hMin:      v => qSimple(`${v} h = ? min`, 60 * v),
+  minS:      v => qSimple(`${v} min = ? s`, 60 * v),
+  minEnH:    v => qDouble(`${v} min = ? h ? min`, v, 60, ['h', 'min']),
+  sEnMin:    v => qDouble(`${v} s = ? min ? s`, v, 60, ['min', 's']),
+  jEnSem:    v => qDouble(`${v} jours = ? sem ? j`, v, 7, ['sem', 'j']),
+  moisEnAns: v => qDouble(`${v} mois = ? ans ? mois`, v, 12, ['ans', 'mois']),
+  hMinEnS:   v => { const m = 10 * randInt(1, 5); return qSimple(`${v} h ${m} min = ? s`, 3600 * v + 60 * m); },
 };
+function genDureesConversions(niveau) {
+  const cle = auHasard(Object.keys(niveau));
+  return CONVERSIONS[cle](valeurDans(niveau[cle]));
+}
 
-function genDureesOperations(config) {
-  const { shape, variantes } = config;
+function genDureesOperations(niveau) {
+  const plus = Math.random() < 0.5;
+  if (niveau.type === 'entieres') {
+    const heures = Math.random() < 0.5, u = heures ? 'h' : 'min', k = heures ? 1 : 10, max = heures ? 12 : 5;
+    const grand = randInt(2, max), petit = randInt(1, grand - 1);
+    return plus ? qSimple(`${petit * k} ${u} + ${(grand - petit) * k} ${u} = ? ${u}`, grand * k)
+                : qSimple(`${grand * k} ${u} - ${petit * k} ${u} = ? ${u}`, (grand - petit) * k);
+  }
+  if (niveau.type === 'hms') {
+    const hms = t => `${Math.floor(t / 3600)}h ${Math.floor(t / 60) % 60}min ${t % 60}s`;
+    let a, b, r;
+    do {   // conversion obligatoire sur les secondes ET sur les minutes
+      a = randInt(3600, 86399); b = randInt(61, plus ? 86399 - a : a - 1);
+      r = plus ? a + b : a - b;
+    } while (b < 61 || r < 1 || r > 86399 || (plus
+      ? !(a % 60 + b % 60 >= 60 && Math.floor(a / 60) % 60 + Math.floor(b / 60) % 60 >= 59)
+      : !(a % 60 < b % 60 && Math.floor(a / 60) % 60 <= Math.floor(b / 60) % 60)));
+    return { text: `${hms(a)} ${plus ? '+' : '-'} ${hms(b)}`, isDual: true, labels: ['h', 'min', 's'],
+      answer: { heures: Math.floor(r / 3600), minutes: Math.floor(r / 60) % 60, secondes: r % 60 } };
+  }
+  const { pas, retenue } = niveau, forme = auHasard(niveau.formes);
+  const [G, P] = auHasard([['h', 'min'], ['min', 's']]);
+  const ecrire = t => [[Math.floor(t / 60), G], [t % 60, P]].filter(x => x[0]).map(x => x[0] + x[1]).join(' ');
+  if (forme === 'heurePile') {
+    const h = randInt(1, 12), m = pas * randInt(1, 60 / pas - 1);
+    return qDouble(`${h}h - ${m}min`, 60 * h - m, 60, ['h', 'min'], false);
+  }
+  const maxG = G === 'h' ? 12 : 59, petite = () => pas * randInt(1, 60 / pas - 1);
+  let a, b, r, franchit;
+  do {
+    a = 60 * randInt(1, G === 'h' ? 11 : 20) + petite();
+    b = (forme === 'double' ? 60 * randInt(1, G === 'h' ? 11 : 20) : 0) + petite();
+    r = plus ? a + b : a - b;
+    franchit = plus ? a % 60 + b % 60 >= 60 : a % 60 < b % 60;
+  } while (r <= 0 || Math.floor(r / 60) > maxG || franchit !== retenue);
+  const texte = forme === 'simple' && G === 'min' ? `${ecrire(a)} ${plus ? '+' : '-'} ${b}s` : `${ecrire(a)} ${plus ? '+' : '-'} ${ecrire(b)}`;
+  return qDouble(texte, r, 60, [G, P], false);
+}
 
-  if (shape === 'additionTripleHMS' || shape === 'soustractionTripleHMS') {
-    const { maxH } = variantes[0];
-    const resultH = randInt(0, maxH - 1);
-    const resultM = randInt(0, 59);
-    const resultS = randInt(0, 59);
-    const resultTotal = resultH*3600 + resultM*60 + resultS;
-    const toHMS = (total) => ({ h: Math.floor(total/3600), m: Math.floor((total%3600)/60), s: total%60 });
-    const fmt = (hms) => `${hms.h}h${String(hms.m).padStart(2,'0')}min${String(hms.s).padStart(2,'0')}s`;
-
-    if (shape === 'additionTripleHMS') {
-      const op1Total = randInt(0, resultTotal);
-      const op2Total = resultTotal - op1Total;
-      return {
-        text: `${fmt(toHMS(op1Total))} + ${fmt(toHMS(op2Total))}`,
-        answer: { heures: resultH, minutes: resultM, secondes: resultS }, isDual: true, labels: ['h', 'min', 's'],
-      };
+function genDureesEntre2Heures(niveau) {
+  const hm = t => `${Math.floor(t / 60)}h${String(t % 60).padStart(2, '0')}`;
+  let debut, fin;
+  if (niveau.special) {
+    if (Math.random() < 0.5) {             // même heure, avec les secondes
+      const h = randInt(0, 23);
+      let a = randInt(0, 3599), b = randInt(0, 3599);
+      if (a === b) b = (b + 1) % 3600;
+      if (a > b) [a, b] = [b, a];
+      const t = x => `${h}h ${Math.floor(x / 60)}min ${x % 60}s`;
+      return qDouble(`De ${t(a)} à ${t(b)}, combien de temps s'est écoulé ?`, b - a, 60, ['min', 's']);
     }
-    const op2Total = randInt(0, 86399 - resultTotal);
-    const op1Total = resultTotal + op2Total;
-    return {
-      text: `${fmt(toHMS(op1Total))} - ${fmt(toHMS(op2Total))}`,
-      answer: { heures: resultH, minutes: resultM, secondes: resultS }, isDual: true, labels: ['h', 'min', 's'],
+    debut = 60 * randInt(18, 23) + randInt(0, 59);   // passage par minuit
+    fin = 60 * randInt(0, 5) + randInt(0, 59);
+  } else {
+    const k = auHasard(niveau.minutes), pas = k === 'toutes' ? 1 : k;
+    const tirer = () => {
+      const h = randInt(1, niveau.max);
+      const m = k === 1 ? 0 : (niveau.max === 12 && h === 12 ? 0 : pas * randInt(0, 60 / pas - 1));
+      return 60 * h + m;
     };
+    do { debut = tirer(); fin = tirer(); } while (fin <= debut);
   }
-
-  const v = variantes[randInt(0, variantes.length - 1)];
-  const relation = relationsDureesOperations[v.relationId];
-  const { grandeMax, petiteMax } = v;
-
-  if (shape === 'soustraction') {
-    const resultGrande = randInt(0, grandeMax - 1);
-    const resultPetite = randInt(0, Math.min(petiteMax, relation.facteur) - 1);
-    const resultTotal = resultGrande*relation.facteur + resultPetite;
-    const operandeGrande = randInt(resultGrande + 1, grandeMax + 5);
-    const operandePetite = operandeGrande*relation.facteur - resultTotal;
-    return {
-      text: `${operandeGrande} ${relation.grande} - ${operandePetite} ${relation.petite}`,
-      answer: { grande: resultGrande, petite: resultPetite }, isDual: true, labels: [relation.grande, relation.petite],
-    };
-  }
-
-  if (shape === 'additionCompositeComposite') {
-    const { forcerDepassement } = v;
-    const fabrique = () => {
-      let op1Petite, op2Petite;
-      if (forcerDepassement) {
-        op1Petite = randInt(1, relation.facteur - 1);
-        op2Petite = randInt(relation.facteur - op1Petite, relation.facteur - 1);
-      } else {
-        op1Petite = randInt(0, relation.facteur - 1);
-        op2Petite = randInt(0, relation.facteur - 1 - op1Petite);
-      }
-      const op1Grande = randInt(0, Math.max(0, Math.floor(grandeMax/2) - 1));
-      const op2Grande = randInt(0, Math.max(0, Math.floor(grandeMax/2) - 1));
-      const totalPetite = op1Petite + op2Petite;
-      const resultGrande = op1Grande + op2Grande + Math.floor(totalPetite / relation.facteur);
-      const resultPetite = totalPetite % relation.facteur;
-      return { op1Grande, op1Petite, op2Grande, op2Petite, resultGrande, resultPetite };
-    };
-    const r = tirageAvecCondition(fabrique, x => x.resultGrande < grandeMax);
-    return {
-      text: `${formatComposite(relation, r.op1Grande, r.op1Petite)} + ${formatComposite(relation, r.op2Grande, r.op2Petite)}`,
-      answer: { grande: r.resultGrande, petite: r.resultPetite }, isDual: true, labels: [relation.grande, relation.petite],
-    };
-  }
-
-  // shape === 'soustractionCompositeComposite'
-  const fabrique = () => {
-    const resultGrande = randInt(0, grandeMax - 1);
-    const resultPetite = randInt(0, Math.min(petiteMax, relation.facteur) - 1);
-    const resultTotal = resultGrande*relation.facteur + resultPetite;
-    const op2Grande = randInt(0, grandeMax - 1);
-    const op2Petite = randInt(0, relation.facteur - 1);
-    const op2Total = op2Grande*relation.facteur + op2Petite;
-    const op1Total = resultTotal + op2Total;
-    return {
-      op1Grande: Math.floor(op1Total/relation.facteur), op1Petite: op1Total % relation.facteur,
-      op2Grande, op2Petite, resultGrande, resultPetite,
-    };
-  };
-  const r = tirageAvecCondition(fabrique, x => x.op1Grande < grandeMax + 10);
-  return {
-    text: `${formatComposite(relation, r.op1Grande, r.op1Petite)} - ${formatComposite(relation, r.op2Grande, r.op2Petite)}`,
-    answer: { grande: r.resultGrande, petite: r.resultPetite }, isDual: true, labels: [relation.grande, relation.petite],
-  };
+  const d = (fin - debut + 1440) % 1440;
+  return { text: `De ${hm(debut)} à ${hm(fin)}, combien de temps s'est écoulé ?`,
+    answer: { heures: Math.floor(d / 60), minutes: d % 60 }, isDual: true, labels: ['h', 'min'], noSuffix: true };
 }
+
 
 
 /* ---------------------------------------------------------------------
@@ -3723,63 +3680,11 @@ const paliersConfigGrandeurs = {
     ]},
   ],
 
-  dureesConversions: [
-    { variantes: [
-      { relationId:'jour_heure', shape:'simple', limiteEntier:3 },
-      { relationId:'heure_min', shape:'simple', limiteEntier:5 },
-      { relationId:'min_s', shape:'simple', limiteEntier:5 },
-    ]},
-    { variantes: [
-      { relationId:'heure_min', shape:'decompositionDouble', limite:200 },
-      { relationId:'min_s', shape:'decompositionDouble', limite:200 },
-    ]},
-    { variantes: [
-      { relationId:'jour_heure', shape:'simple', limiteEntier:4 },
-      { relationId:'heure_min', shape:'simple', limiteEntier:10 },
-      { relationId:'min_s', shape:'simple', limiteEntier:10 },
-    ]},
-    { variantes: [
-      { relationId:'heure_min', shape:'decompositionDouble', limite:600 },
-      { relationId:'min_s', shape:'decompositionDouble', limite:600 },
-    ]},
-    { variantes: [
-      { relationId:'heure_min', shape:'decompositionDouble', limite:1500 },
-      { relationId:'min_s', shape:'decompositionDouble', limite:1500 },
-    ]},
-    { variantes: [
-      { shape:'decompositionTriple', limite:10000 },
-    ]},
-  ],
+  dureesConversions: DUREES.conversions,
 
-  dureesEntre2Heures: [
-    { max:12, modeDebut:'rien',        modeFin:'demiOuQuart', secondes:false },
-    { max:12, modeDebut:'demiOuQuart', modeFin:'demiOuQuart', secondes:false },
-    { max:12, modeDebut:'multiple5',   modeFin:'multiple5',   secondes:false },
-    { max:12, modeDebut:'quelconque',  modeFin:'quelconque',  secondes:false },
-    { max:24, modeDebut:'quelconque',  modeFin:'quelconque',  secondes:false },
-    { max:24, modeDebut:'quelconque',  modeFin:'quelconque',  secondes:true  },
-  ],
+  dureesEntre2Heures: DUREES.entre2Heures,
 
-  dureesOperations: [
-    { shape:'additionCompositeComposite', variantes: [
-      { relationId:'h_min',   grandeMax:12, petiteMax:60, forcerDepassement:false },
-      { relationId:'min_sec', grandeMax:60, petiteMax:60, forcerDepassement:false },
-    ]},
-    { shape:'soustraction', variantes: [
-      { relationId:'h_min',   grandeMax:12, petiteMax:60 },
-      { relationId:'min_sec', grandeMax:60, petiteMax:60 },
-    ]},
-    { shape:'additionCompositeComposite', variantes: [
-      { relationId:'h_min',   grandeMax:12, petiteMax:60, forcerDepassement:true },
-      { relationId:'min_sec', grandeMax:60, petiteMax:60, forcerDepassement:true },
-    ]},
-    { shape:'soustractionCompositeComposite', variantes: [
-      { relationId:'h_min',   grandeMax:12, petiteMax:60 },
-      { relationId:'min_sec', grandeMax:60, petiteMax:60 },
-    ]},
-    { shape:'additionTripleHMS', variantes: [{ maxH:12 }] },
-    { shape:'soustractionTripleHMS', variantes: [{ maxH:12 }] },
-  ],
+  dureesOperations: DUREES.operations,
 
   monnaieRendu: [
     { billet:10, prixMax:10, nbArticles:1, centimes:'multiple10' },
@@ -6890,9 +6795,9 @@ const CAT_DESC={
   longueurs:["km (entier < 10) → m, ou m (entier < 10) → cm, ou cm (entier < 10) → mm", "Entiers : m < 5000 → km + m, ou cm < 500 → m + cm, ou mm < 50 → cm + mm", "Entiers : km − m → km/m (résultat km < 10 et m < 1000), ou m − cm → m/cm (résultat m < 10 et cm < 100), ou cm − mm → cm/mm (résultat cm < 10 et mm < 10)", "Entiers : km/m + m → km/m (résultats km < 100 et m < 1000), ou m/cm + cm → m/cm (m < 100 et cm < 100), ou cm/mm + mm → cm/mm (cm < 100 et mm < 10)", "Entiers : km/m + km/m → km/m (résultats km < 100 et m < 1000), ou m/cm + m/cm → m/cm (m < 100 et cm < 100), ou cm/mm + cm/mm → cm/mm (cm < 100 et mm < 10)", "Mêmes additions qu’au niveau 5 (km/m, m/cm, cm/mm), avec des décimaux à 1, 2 ou 3 décimales et des entiers"],
   masses:["T (entier < 10) → kg, ou kg (entier < 10) → g, ou g (entier < 10) → mg", "Entiers : kg < 5000 → T + kg, ou g < 5000 → kg + g, ou mg < 5000 → g + mg", "Entiers : T − kg → T/kg (résultat T < 10 et kg < 1000), ou kg − g → kg/g (résultat kg < 10 et g < 1000), ou g − mg → g/mg (résultat g < 10 et mg < 1000)", "Entiers : T/kg + kg → T/kg (résultats T < 100 et kg < 1000), ou kg/g + g → kg/g (kg < 100 et g < 1000), ou g/mg + mg → g/mg (g < 100 et mg < 1000)", "Entiers : T/kg + T/kg → T/kg (résultats T < 100 et kg < 1000), ou kg/g + kg/g → kg/g (kg < 100 et g < 1000), ou g/mg + g/mg → g/mg (g < 100 et mg < 1000)", "Mêmes additions qu’au niveau 5 (T/kg, kg/g, g/mg), avec des décimaux à 1, 2 ou 3 décimales et des entiers"],
   contenances:["m³ (entier < 10) → l, ou l (entier < 10) → cl, ou cl (entier < 10) → ml", "Entiers : l < 5000 → m³ + l, ou cl < 500 → l + cl, ou ml < 5000 → l + ml, ou ml < 500 → cl + ml", "Entiers : m³ − l → m³/l (résultat m³ < 10 et l < 1000), ou l − cl → l/cl (l < 10 et cl < 100), ou cl − ml → cl/ml (cl < 10 et ml < 10), ou l − ml → l/ml (l < 10 et ml < 1000)", "Entiers : m³/l + l → m³/l (résultats m³ < 100 et l < 1000), ou l/cl + cl → l/cl (l < 100 et cl < 100), ou cl/ml + ml → cl/ml (cl < 100 et ml < 10), ou l/ml + ml → l/ml (l < 100 et ml < 1000)", "Entiers : m³/l + m³/l → m³/l (résultats m³ < 100 et l < 1000), ou l/cl + l/cl → l/cl (l < 100 et cl < 100), ou cl/ml + cl/ml → cl/ml (cl < 100 et ml < 10), ou l/ml + l/ml → l/ml (l < 100 et ml < 1000)", "Mêmes additions qu’au niveau 5 (m³/l, l/cl, cl/ml, l/ml), avec des décimaux à 1, 2 ou 3 décimales et des entiers"],
-  dureesConversions:["jours < 3 → heures, ou heures < 5 h → min, ou min < 5 min → s", "minutes < 200 → h + min, ou secondes < 200 → min + s", "jours < 4 → heures, ou heures < 10 h → min, ou min < 10 min → s", "minutes < 600 → h + min, ou secondes < 600 → min + s", "minutes < 1500 → h + min, ou secondes < 1500 → min + s", "secondes < 10000 → h + min + s"],
-  dureesEntre2Heures:["Heure de début < 12 h sans minutes ni secondes ; heure de fin < 12 h avec demi-heures ou quarts d’heure, sans secondes", "Heures de début et de fin < 12 h sans secondes, avec demi-heures ou quarts d’heure", "Heures de début et de fin < 12 h, avec minutes multiples de 5, sans secondes", "Heures de début et de fin < 12 h, sans secondes, avec minutes quelconques", "Heures de début et de fin < 24 h, sans secondes, avec minutes quelconques", "Heures de début et de fin < 24 h, avec minutes et secondes"],
-  dureesOperations:["h/min + h/min → h/min (résultat h < 12 et min < 60), ou min/s + min/s → min/s (résultat min < 60 et s < 60)", "h − min (h < 12 et min < 60) → h/min, ou min − s (min < 60 et s < 60) → min/s", "h/min + h/min → h/min (résultat h < 12, avec min > 60 à convertir en h), ou min/s + min/s → min/s (résultat min < 60, avec s > 60 à convertir en min)", "h/min − h/min (h < 12 et min < 60, avec conversions des h et min) → h/min, ou min/s − min/s (min < 60 et s < 60, avec conversions des min et s) → min/s", "h/min/s + h/min/s → h/min/s (h < 12, avec conversions des min et s)", "h/min/s − h/min/s → h/min/s (h < 12, avec conversions des h, min ou s)"],
+  dureesConversions:["semaines → jours (1 à 2) ; 1 an et … mois → mois", "1 j et … h, 1 h … min, semaines → jours, 1 an et … mois", "h + 15/30/45 min, 1 min … s, min → h min, jours → semaines", "j → h, h → min, min → s ; min → h min, s → min s, mois → ans", "mêmes conversions avec des multiples étendus", "conversions complexes et doubles (jusqu’à h min → s)"],
+  dureesEntre2Heures:["Heures piles, jusqu’à 12 h", "Heures piles et demi-heures, jusqu’à 12 h", "Minutes multiples de 15 ou de 10, jusqu’à 12 h", "Minutes multiples de 5, sur 24 h", "Minutes quelconques, sur 24 h", "Passage par minuit, ou secondes dans une même heure"],
+  dureesOperations:["Heures entières (≤ 12 h) ou dizaines de minutes (< 60)", "h min + min, ou min s + s, sans retenue (dizaines)", "h min ± h min, sans retenue (multiples de 5)", "heure pile − minutes, ou durées composées (multiples de 15)", "durées composées avec passage de 60 (multiples de 5)", "h min s ± h min s avec conversions"],
   monnaieRendu:["Je donne un billet de 10 € ; prix de l’article < 10 €, avec centimes multiples de 10", "Je donne un billet de 50 € ; prix de l’article < 50 €, avec centimes multiples de 10", "Je donne un billet de 10 € ; prix de l’article < 10 €, avec centimes quelconques", "Je donne un billet de 50 € ; prix de l’article < 10 €, avec centimes quelconques", "Je donne un billet de 50 € ; prix de 2 articles < 25 €, avec centimes quelconques", "Je donne un billet de 50 € ; prix de 3 articles < 16 €, avec centimes quelconques"],
   arrondir:["Entiers < 100, arrondir à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Entiers < 1000, arrondir à la centaine (accepter l’arrondi supérieur ou inférieur si unité = 50)", "Entiers < 100000, arrondir au millier (accepter le millier supérieur ou inférieur si unité = 500)", "Décimaux < 20 avec 1 décimale, arrondir à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 5)", "Décimaux < 100 avec 2 décimales, arrondir à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 50)", "Décimaux < 1000 avec 3 décimales, arrondir à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 500)"],
   estimerSomme:["Addition de 2 entiers < 50 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Addition de 2 entiers < 100 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Addition de 2 entiers < 1000 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 50)", "Addition de 2 décimaux < 20 avec 1 décimale : résultat arrondi à l’unité (accepter l’unité supérieure ou inférieure si dixièmes = 5)", "Addition de 3 entiers < 100 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 5)", "Addition de 3 entiers < 1000 : résultat arrondi à la dizaine (accepter la dizaine supérieure ou inférieure si unité = 50)"],
