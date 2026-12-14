@@ -1273,6 +1273,73 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
      (SDK chargé depuis le CDN, pas d'installation npm : compatible
      GitHub Pages tel quel, aucune étape de build nécessaire)
 ===================================================== -->
+<!-- ############################################################
+     RÈGLES DE CALCUL : pour les mettre à jour, remplacez tout le texte
+     entre la ligne <script ...> et la ligne </script> par celui de votre fichier.
+     Phrase comprise : « - exclure les calculs x1 » (signes x + - ÷ suivis d'un nombre)
+############################################################ -->
+<script type="text/plain" id="regles-calcul">
+Je voudrais que le programme respecte les règles de calculs suivantes :
+(Prévoir dans le programmes une mémorisation de ces règles qui soient facilement modifiables)
+
+Pour tous les niveaux :
+Addition :
+Soustraction :
+Multiplication :
+- exclure les calculs x1
+Division :
+Grandeurs :
+Estimation :
+
+
+A partir du niveau 2 étoiles :
+Addition :
+- exclure les calculs +1 sauf pour les maisons des nombres
+Soustraction :
+Multiplication :
+Division :
+Grandeurs :
+Estimation :
+
+
+A partir du niveau 3 étoiles :
+Addition : exclure les calculs +1 pour tous les types de calculs
+Soustraction :
+- exclure les calculs -1
+
+Multiplication :
+Division :
+Grandeurs :
+Estimation :
+
+
+A partir du niveau 4 étoiles :
+Addition :
+Soustraction :
+Multiplication :
+Division :
+Grandeurs :
+Estimation :
+
+
+A partir du niveau 5 étoiles :
+Addition :
+Soustraction :
+Multiplication :
+Division :
+Grandeurs :
+Estimation :
+
+
+A partir du niveau 6 étoiles :
+Addition :
+Soustraction :
+Multiplication :
+Division :
+Grandeurs :
+Estimation :
+</script>
+
 <script>
 // ============================================================================
 // FONCTIONS PURES POUR LES COMPTES (identifiants, e-mail technique, mots de passe)
@@ -4061,12 +4128,48 @@ const generateurs = {
   ...generateursEstimation,
 };
 
+// ---------- Règles de calcul (texte du bloc « regles-calcul ») ----------
+const ReglesCalcul = (function(){
+  const liste=[], erreurs=[];
+  const el=typeof document!=='undefined'&&document.getElementById('regles-calcul');
+  const CATS={addition:'add',soustraction:'sub',multiplication:'mul',division:'div',grandeurs:'mesure',estimation:'estimation'};
+  const signe=o=>/[x×*]/i.test(o)?'×':/[-−–]/.test(o)?'-':/[÷:\/]/.test(o)?'÷':'+';
+  const EXCEPTIONS=[[/^maisons?( des nombres)?$/i,/^maisons/],[/^compl[ée]ments?$/i,/^complements/],[/^(calculs |[ée]quations )?[àa] trous?$/i,/ATrou/i]];
+  let niveau=1, cat=null;
+  (el?el.textContent:'').split(/\r?\n/).forEach(brute=>{
+    let l=brute.trim(), m;
+    if(!l) return;
+    if(/^pour tous/i.test(l)){ niveau=1; cat=null; return; }
+    if((m=l.match(/partir du niveau\s*(\d)/i))){ niveau=+m[1]; cat=null; return; }
+    if((m=l.match(/^(addition|soustraction|multiplication|division|grandeurs|estimation)\s*:\s*(.*)$/i))){ cat=CATS[m[1].toLowerCase()]; l=m[2].trim(); if(!l) return; }
+    m=l.match(/^[-•*]?\s*exclure les calculs\s*([x×*+\-−–÷:\/])\s*(\d+(?:[.,]\d+)?)(?:\s+pour tous les types(?: de calculs?)?|\s+sauf (?:pour )?(?:les |la |le )?(.+?))?\s*[.;]?$/i);
+    const exc=m&&m[3]?EXCEPTIONS.find(e=>e[0].test(m[3])):null;   // « sauf pour … »
+    if(m&&cat&&(!m[3]||exc)) liste.push({niveau,cat,op:signe(m[1]),n:parseFloat(m[2].replace(',','.')),sauf:exc?exc[1]:null});
+    else if(cat) erreurs.push(brute.trim());     // le texte d'introduction (avant la 1re rubrique) est ignoré
+  });
+  if(erreurs.length) console.warn('Règles de calcul non comprises :', erreurs);
+  const categorie=id=>/^(arrondir|estimer|resultat)/.test(id)?'estimation':/soustra/i.test(id)?'sub':/^(maisons|complements|addition)/.test(id)?'add'
+    :/multipli|doubler|quadrupler/i.test(id)?'mul':/^(moitie|quart|divis|diviser)/.test(id)?'div':'mesure';
+  function interdit(q,id,palier){
+    const actives=liste.filter(r=>r.cat===categorie(id)&&palier>=r.niveau&&!(r.sauf&&r.sauf.test(id)));
+    if(!actives.length) return false;
+    let t=String(q.text);
+    if(typeof q.answer==='number') t=t.replace('?',q.answer);   // calculs à trou : « 5 × ? = 5 » cache un × 1
+    const j=t.match(/\d+(?:[.,]\d+)?(?:\/\d+)?|[+\-−×÷=]/g)||[];
+    const vaut=(x,n)=>x!==undefined&&!x.includes('/')&&Number(x.replace(',','.'))===n;
+    return actives.some(r=>j.some((x,i)=>(x==='−'?'-':x)===r.op&&(vaut(j[i+1],r.n)||((r.op==='+'||r.op==='×')&&vaut(j[i-1],r.n)))));
+  }
+  return {liste,erreurs,interdit};
+})();
+
 function genQ(subCompetenceId, palier /* 1 à 6 */) {
   const config = paliersConfig[subCompetenceId]?.[palier - 1];
   const generateur = generateurs[subCompetenceId];
   if (!config)     throw new Error(`Config manquante: ${subCompetenceId} palier ${palier}`);
   if (!generateur) throw new Error(`Générateur manquant: ${subCompetenceId}`);
-  return generateur(config);
+  let q = generateur(config);
+  for (let i = 0; i < 300 && ReglesCalcul.interdit(q, subCompetenceId, palier); i++) q = generateur(config);   // on retire un calcul interdit
+  return q;
 }
 
 function validerPaliersConfig(config) {
@@ -4089,6 +4192,7 @@ function validerPaliersConfig(config) {
 
 validerPaliersConfig(paliersConfig);
 
+window.ReglesCalcul = ReglesCalcul;
 window.MoteurCM = { paliersConfig, generateurs, genQ, validerPaliersConfig };
 
 })();
@@ -7087,6 +7191,7 @@ function seTirer(id,niv,n){
 // 1) ÉCRAN DE CHOIX
 // ================================================================
 async function ouvrirSeance(){
+  if(ReglesCalcul.erreurs.length) catErreur('Règles de calcul non comprises', ReglesCalcul.erreurs.join(' · '));
   nav('EnsSeance','fwd');
   try{ seReglages=await chargerReglagesEnseignant(); }catch(e){ seReglages=null; }   // temps préréglés = ceux de tes élèves
   rendreSeance();
