@@ -7054,8 +7054,23 @@ function seTempsDefaut(){ const t=seNiveaux.map(sePreset).filter(x=>x!=null); re
 const seTempsEffectif=()=>(seTempsPerso!=null?seTempsPerso:seTempsDefaut());
 // ---------- Son ----------
 function seInitAudio(){ try{ const a=getAC(); if(a.state==='suspended') a.resume(); }catch(e){} }
-// Bip de fin de temps de la séance projetée : deux notes (ré puis la) en onde triangulaire, plus claires que le son doux du logiciel élève
-function seBip(){ try{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.26,'triangle',0.32),170); }catch(e){} }
+// Bip de la séance projetée : le même bip (bBip) que dans le logiciel élève.
+// Le même bip marque le DÉBUT et la FIN de chaque calcul ; à la fin du dernier calcul, une troisième note plus grave s'ajoute.
+function seBip(){ try{ bBip(); }catch(e){} }
+function seBipFinal(){ try{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.16,'triangle',0.34),170); setTimeout(()=>beep(330,0.45,'triangle',0.34),340); }catch(e){} }
+// Garde la sortie audio « éveillée » pendant la séance : un souffle inaudible (≈ −68 dB) évite que les haut-parleurs du
+// vidéoprojecteur (HDMI, Bluetooth) ne se mettent en veille et ne coupent le début du premier bip.
+let seVeille=null;
+function seGarderAudioActif(){
+  try{
+    const a=getAC(); if(a.state==='suspended') a.resume();
+    if(seVeille) return;
+    const n=a.sampleRate, buf=a.createBuffer(1,n,a.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*0.0004;
+    const src=a.createBufferSource(); src.buffer=buf; src.loop=true; src.connect(a.destination); src.start(); seVeille=src;
+  }catch(e){}
+}
+function seArreterVeilleAudio(){ try{ if(seVeille){ seVeille.stop(); seVeille.disconnect(); } }catch(e){} seVeille=null; }
 // ---------- Calculs de la séance (même générateur et mêmes réglages que le logiciel élève) ----------
 function seTirer(id,niv,n){
   const res=[], vus=new Set();
@@ -7179,7 +7194,7 @@ function rendreSeance(){
 // ================================================================
 function lancerSeance(){
   if(!seSub||!seNiveaux.length) return;
-  seInitAudio();
+  seInitAudio(); seGarderAudioActif();
   const niveaux=[...seNiveaux], duree=seTempsEffectif()||10;
   const qs=niveaux.map(L=>seTirer(seSub,L,seNb));
   const nb=Math.min(seNb,...qs.map(a=>a.length));
@@ -7303,6 +7318,7 @@ function rendreSeanceRun(){
   const voile=catEl('div','sp-voile'); voile.innerHTML='<div>'+CAT_OEIL_BARRE+'</div><div>Écran masqué</div>'; zone.appendChild(voile);
   seDimensionner(); seAjusterTextes();
   requestAnimationFrame(()=>{ seDimensionner(); seAjusterTextes(); });
+  if(S.son) seBip();                                          // bip au début de chaque calcul
   clearInterval(S.timer); S.timer=setInterval(seTick,100);
 }
 function seTick(){
@@ -7314,7 +7330,7 @@ function seTick(){
   if(f){ f.style.width=(r*100)+'%'; f.className='g-timer-fill'+(r>=1?' rouge':r>=0.75?' orange':''); }
   const c=document.getElementById('spCompteur'); if(c) c.textContent=Math.max(0,Math.ceil(T-ecoule))+' s';
   if(r>=1){
-    if(!S.etapeFinie){ S.etapeFinie=true; if(S.son) seBip(); }
+    if(!S.etapeFinie){ S.etapeFinie=true; if(S.son){ if(S.etape>=S.nb-1) seBipFinal(); else seBip(); } }
     S.gap+=100; if(S.gap>=SE_PAUSE_FIN_MS) seSuivant();     // enchaînement automatique du calcul suivant
   }
 }
@@ -7345,7 +7361,7 @@ function seMajBoutonsPause(){
 }
 function seBasculerSon(){
   const S=seSess; if(!S) return; S.son=!S.son; seSon=S.son;
-  if(S.son){ seInitAudio(); seBip(); }
+  if(S.son){ seInitAudio(); seGarderAudioActif(); seBip(); }
   const b=document.getElementById('spSonBtn'); if(b) b.textContent=S.son?'🔔':'🔕';
 }
 function sePleinEcran(){
@@ -7358,7 +7374,7 @@ function sePleinEcran(){
 // 3) FIN DE SÉANCE ET CORRECTION (par tranches de 5 calculs)
 // ================================================================
 function seFin(){
-  const S=seSess; clearInterval(S.timer); S.phase='fin';
+  const S=seSess; clearInterval(S.timer); S.phase='fin'; seArreterVeilleAudio();
   seBarre();
   document.getElementById('spProgres').style.width='100%';
   const zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
@@ -7454,6 +7470,7 @@ function seRetourFin(){ const S=seSess; if(!S) return; S.phase='fin'; seFin(); }
 // ---------- Sortie ----------
 function seRetourChoix(){
   const S=seSess; if(S) clearInterval(S.timer);
+  seArreterVeilleAudio();
   try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
   seSess=null;
   nav('EnsSeance','back',true);   // la projection n'ajoute rien à l'historique du navigateur
@@ -8078,7 +8095,10 @@ function beep(f,d,type='sine',v=0.32){
   o.connect(g);g.connect(a.destination);o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);
   o.start();o.stop(a.currentTime+d);}catch(e){}}
-const bStart=()=>{beep(659,0.08,'sine',0.2);setTimeout(()=>beep(784,0.1,'sine',0.18),100);}
+// Bip commun (début de calcul, fin du temps) : deux notes (ré puis la) en onde triangulaire, assez clair sans être aigu.
+// Les sons « bonne réponse » (bOk) et « mauvaise réponse » (bWrong) restent doux et inchangés.
+const bBip=()=>{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.26,'triangle',0.32),170); };
+const bStart=()=>bBip();
 const bEnd=()=>{
   // Son doux : accord descendant en sinus
   beep(523,0.18,'sine',0.18);
@@ -9692,7 +9712,7 @@ function majBarreTemps(){
   const f=document.getElementById('gTimerFill');
   f.style.width=(r*100)+'%';
   f.className='g-timer-fill'+(r>=1?' rouge':r>=0.75?' orange':'');
-  if(r>=1){ arreterBarreTemps(); conclure(questions[curQ],false,null,true); }   // temps écoulé : calcul suivant automatiquement
+  if(r>=1){ arreterBarreTemps(); conclure(questions[curQ],false,null,true,true); }   // temps écoulé : calcul suivant automatiquement
 }
 function demarrerChrono(){ tDebutQ=performance.now(); pauseCumulMs=0; pauseDebutMs=null; }
 function suspendreChrono(){ if(pauseDebutMs===null) pauseDebutMs=performance.now(); }
@@ -10297,7 +10317,7 @@ function np(k){
 }
 
 // ---- Enregistrement d'une réponse + mise à jour du moteur adaptatif ----
-function conclure(q, ok, givenStr, nonReponse){
+function conclure(q, ok, givenStr, nonReponse, finTemps){
   answered=true;
   arreterBarreTemps();
   const palierAvant=etatProg.palier, compteurAvant=etatProg.compteur;
@@ -10307,7 +10327,7 @@ function conclure(q, ok, givenStr, nonReponse){
   etatProg = res.nouvelEtat;
   sessionLog.push({ok, nonReponse, tempsSecondes:tps, palierAvant, compteurAvant,
                    points:res.pointsAppliques, aProgresse:res.aProgresse});
-  if(ok){score++;bOk();showFb('✅');}else{bWrong();showFb('❌');}
+  if(ok){score++;bOk();showFb('✅');}else{ if(finTemps) bBip(); else bWrong(); showFb('❌'); }   // temps écoulé : le bip commun ; mauvaise réponse : le son doux habituel
   recordAns(givenStr,ok,nonReponse);
   setTimeout(nextQ,950);
 }
