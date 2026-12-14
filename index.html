@@ -7055,7 +7055,7 @@ const seTempsEffectif=()=>(seTempsPerso!=null?seTempsPerso:seTempsDefaut());
 // ---------- Son ----------
 function seInitAudio(){ try{ const a=getAC(); if(a.state==='suspended') a.resume(); }catch(e){} }
 // Bip de la séance projetée : le même bip (bBip) que dans le logiciel élève.
-// Le même bip marque le DÉBUT et la FIN de chaque calcul ; à la fin du dernier calcul, une troisième note plus grave s'ajoute.
+// Ce bip marque le DÉBUT de chaque calcul ; à la fin du dernier calcul seulement, le signal de fin de série (bBipFinal).
 function seBip(){ try{ bBip(); }catch(e){} }
 function seBipFinal(){ try{ bBipFinal(); }catch(e){} }
 // Garde la sortie audio « éveillée » pendant la séance : un souffle inaudible (≈ −68 dB) évite que les haut-parleurs du
@@ -7175,7 +7175,7 @@ function rendreSeance(){
   // ligne 1 : nombre de calculs · bip · lancer
   const nb=catEl('div','se-l1-nb'); nb.appendChild(catEl('span','se-lab','Nombre de calculs')); nb.appendChild(seBlocNb()); l1.appendChild(nb);
   const son=catEl('label','se-son'); const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=seSon; cb.onchange=()=>{ seSon=cb.checked; };
-  son.appendChild(cb); son.appendChild(document.createTextNode(' 🔔 Petit bip à la fin de chaque temps')); l1.appendChild(son);
+  son.appendChild(cb); son.appendChild(document.createTextNode(' 🔔 Bip à chaque calcul et signal de fin de série')); l1.appendChild(son);
   const go=catEl('button','btn btn-primary se-lancer','▶ Lancer la séance'); go.type='button'; go.id='seLancer'; go.disabled=!(seSub&&seNiveaux.length); go.onclick=lancerSeance; l1.appendChild(go);
   // droite : calcul à projeter
   d.appendChild(seOnglets()); d.appendChild(seListePanel());
@@ -7291,7 +7291,7 @@ function seBarre(){
       +'<div class="sp-titrebloc"><div class="sp-titre-g">'+echapHtml(S.titre)+'</div><div class="g-timer sp-temps"><div class="g-timer-fill" id="spTempsFill"></div></div><div class="sp-compteur" id="spCompteur">'+Math.ceil(S.duree)+' s</div></div>'
       +'<button class="g-chip g-chip-pause" id="spPauseBtn" onclick="sePauseMode(\'simple\')" title="Pause : les calculs restent visibles (Espace)"></button>'
       +'<button class="g-chip g-chip-pause" id="spPauseMasqueBtn" onclick="sePauseMode(\'masque\')" title="Pause avec calculs masqués (M)"></button>'
-      +btn('sp-btn',S.son?'🔔':'🔕','seBasculerSon()','spSonBtn','Bip de fin de temps (B)')
+      +btn('sp-btn',S.son?'🔔':'🔕','seBasculerSon()','spSonBtn','Sons (B)')
       +btn('sp-btn','⏭ Suivant','seSuivant()','','Passer au calcul suivant (→)')+plein;
     seMajBoutonsPause();
   }else if(S.phase==='fin'){
@@ -7330,7 +7330,7 @@ function seTick(){
   if(f){ f.style.width=(r*100)+'%'; f.className='g-timer-fill'+(r>=1?' rouge':r>=0.75?' orange':''); }
   const c=document.getElementById('spCompteur'); if(c) c.textContent=Math.max(0,Math.ceil(T-ecoule))+' s';
   if(r>=1){
-    if(!S.etapeFinie){ S.etapeFinie=true; if(S.son){ if(S.etape>=S.nb-1) seBipFinal(); else seBip(); } }
+    if(!S.etapeFinie){ S.etapeFinie=true; if(S.son&&S.etape>=S.nb-1) seBipFinal(); }   // signal de fin : dernier calcul seulement
     S.gap+=100; if(S.gap>=SE_PAUSE_FIN_MS) seSuivant();     // enchaînement automatique du calcul suivant
   }
 }
@@ -8100,11 +8100,11 @@ function beep(f,d,type='sine',v=0.32){
     if(a.state==='running') jouer();
     else{ const r=a.resume&&a.resume(); if(r&&r.then) r.then(jouer).catch(()=>{}); else jouer(); }   // contexte en veille : on le réveille puis on joue (le son n'est plus perdu)
   }catch(e){}}
-// Bip commun (début de calcul, fin du temps) : deux notes (ré puis la) en onde triangulaire, assez clair sans être aigu.
+// Bip commun (début de chaque calcul) : deux notes (ré puis la) en onde triangulaire, assez clair sans être aigu.
 // Les sons « bonne réponse » (bOk) et « mauvaise réponse » (bWrong) restent doux et inchangés.
 const bBip=()=>{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.26,'triangle',0.32),170); };
-// Bip de fin de TOUS les calculs : le même bip, avec une troisième note plus grave
-const bBipFinal=()=>{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.16,'triangle',0.34),170); setTimeout(()=>beep(330,0.45,'triangle',0.34),340); };
+// Signal de fin de série : trois notes plus graves qui descendent (sol, mi, do), la dernière plus longue
+const bBipFinal=()=>{ beep(392,0.18,'triangle',0.42); setTimeout(()=>beep(330,0.18,'triangle',0.42),230); setTimeout(()=>beep(262,0.7,'triangle',0.5),460); };
 const bStart=()=>bBip();
 const bEnd=()=>{
   // Son doux : accord descendant en sinus
@@ -10334,7 +10334,7 @@ function conclure(q, ok, givenStr, nonReponse, finTemps){
   etatProg = res.nouvelEtat;
   sessionLog.push({ok, nonReponse, tempsSecondes:tps, palierAvant, compteurAvant,
                    points:res.pointsAppliques, aProgresse:res.aProgresse});
-  if(ok){score++;bOk();showFb('✅');}else{ if(finTemps) bBip(); else bWrong(); showFb('❌'); }   // temps écoulé : le bip commun ; mauvaise réponse : le son doux habituel
+  if(ok){score++;bOk();showFb('✅');}else{ bWrong(); showFb('❌'); }   // le bip commun est réservé au début de chaque calcul
   recordAns(givenStr,ok,nonReponse);
   setTimeout(nextQ,950);
 }
