@@ -7057,7 +7057,7 @@ function seInitAudio(){ try{ const a=getAC(); if(a.state==='suspended') a.resume
 // Bip de la séance projetée : le même bip (bBip) que dans le logiciel élève.
 // Le même bip marque le DÉBUT et la FIN de chaque calcul ; à la fin du dernier calcul, une troisième note plus grave s'ajoute.
 function seBip(){ try{ bBip(); }catch(e){} }
-function seBipFinal(){ try{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.16,'triangle',0.34),170); setTimeout(()=>beep(330,0.45,'triangle',0.34),340); }catch(e){} }
+function seBipFinal(){ try{ bBipFinal(); }catch(e){} }
 // Garde la sortie audio « éveillée » pendant la séance : un souffle inaudible (≈ −68 dB) évite que les haut-parleurs du
 // vidéoprojecteur (HDMI, Bluetooth) ne se mettent en veille et ne coupent le début du premier bip.
 let seVeille=null;
@@ -8091,13 +8091,20 @@ let paused=false;
 let actx=null;
 function getAC(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx;}
 function beep(f,d,type='sine',v=0.32){
-  try{const a=getAC();const o=a.createOscillator();const g=a.createGain();
-  o.connect(g);g.connect(a.destination);o.type=type;o.frequency.value=f;
-  g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);
-  o.start();o.stop(a.currentTime+d);}catch(e){}}
+  try{
+    const a=getAC();
+    const jouer=()=>{ try{ const o=a.createOscillator();const g=a.createGain();
+      o.connect(g);g.connect(a.destination);o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(0.001,a.currentTime+d);
+      o.start();o.stop(a.currentTime+d); }catch(e){} };
+    if(a.state==='running') jouer();
+    else{ const r=a.resume&&a.resume(); if(r&&r.then) r.then(jouer).catch(()=>{}); else jouer(); }   // contexte en veille : on le réveille puis on joue (le son n'est plus perdu)
+  }catch(e){}}
 // Bip commun (début de calcul, fin du temps) : deux notes (ré puis la) en onde triangulaire, assez clair sans être aigu.
 // Les sons « bonne réponse » (bOk) et « mauvaise réponse » (bWrong) restent doux et inchangés.
 const bBip=()=>{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.26,'triangle',0.32),170); };
+// Bip de fin de TOUS les calculs : le même bip, avec une troisième note plus grave
+const bBipFinal=()=>{ beep(587,0.16,'triangle',0.36); setTimeout(()=>beep(440,0.16,'triangle',0.34),170); setTimeout(()=>beep(330,0.45,'triangle',0.34),340); };
 const bStart=()=>bBip();
 const bEnd=()=>{
   // Son doux : accord descendant en sinus
@@ -10415,6 +10422,7 @@ function nextQ(){if(!partieActive)return;curQ++;if(curQ>=nbQ)endGame();else show
 
 function endGame(){
   partieActive=false; arreterBarreTemps();
+  bBipFinal();                                   // signal sonore : tous les calculs sont terminés
   nav(5,'fwd');
   const total=nbQ,correct=answers.filter(a=>a.ok).length;
   const wrong=answers.filter(a=>!a.ok&&!a.skipped).length;
