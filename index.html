@@ -8440,7 +8440,9 @@ function r2(b){return Math.max(2,r(2,Math.max(2,b)));} // min 2, for additions
 function rd1(a,b){return Math.round((Math.random()*(b-a)+a)*10)/10;}
 function rd2(a,b){return Math.round((Math.random()*(b-a)+a)*100)/100;}
 function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
-function fmt(n){return Number.isInteger(n)?String(n):String(n).replace('.',',');}
+// Affichage des grands nombres : espace fine insécable entre les milliers (14 540). Ne touche ni aux décimales ni aux heures (2h45min).
+function grouperMilliers(t){ return String(t).replace(/(^|[^\d,.])(\d{4,})(?!\d)/g,(m,av,n)=>av+n.replace(/\B(?=(\d{3})+$)/g,'\u202F')); }
+function fmt(n){return grouperMilliers(Number.isInteger(n)?String(n):String(n).replace('.',','));}
 function parseAns(s){return parseFloat(s.replace(',','.'));}
 
 function genQ(typeId,subIdx,lv){
@@ -9840,6 +9842,10 @@ function adapterQuestion(raw, subId, palier){
   // Affichage à la française : virgule décimale (le moteur écrit "3.5")
   q.text=q.text.replace(/(\d)\.(\d)/g,'$1,$2');
   if(q.consigne) q.consigne=q.consigne.replace(/(\d)\.(\d)/g,'$1,$2');
+  q.text=grouperMilliers(q.text);
+  if(q.consigne) q.consigne=grouperMilliers(q.consigne);
+  if(q.maisonDisplay!=null) q.maisonDisplay=grouperMilliers(q.maisonDisplay);
+  if(q.maisonTgt!=null) q.maisonTgt=grouperMilliers(q.maisonTgt);
   return q;
 }
 
