@@ -7314,6 +7314,7 @@ function seBarre(){
       +'<button class="g-chip g-chip-pause" id="spPauseBtn" onclick="sePauseMode(\'simple\')" title="Pause : les calculs restent visibles (Espace)"></button>'
       +'<button class="g-chip g-chip-pause" id="spPauseMasqueBtn" onclick="sePauseMode(\'masque\')" title="Pause avec calculs masqués (M)"></button>'
       +btn('sp-btn',S.son?'🔔':'🔕','seBasculerSon()','spSonBtn','Sons (B)')
+      +btn('sp-btn','⏮ Précédent','sePrecedent()','spPrecBtn','Revenir au calcul précédent (←)')
       +btn('sp-btn','⏭ Suivant','seSuivant()','','Passer au calcul suivant (→)')+plein;
     seMajBoutonsPause();
   }else if(S.phase==='fin'){
@@ -7347,6 +7348,7 @@ function rendreSeanceRun(pause){   // pause : mode de pause à conserver (« Sui
   seBarre();
   document.getElementById('spProgres').style.width=(S.etape/S.nb*100)+'%';
   seConstruireCartes();
+  const bp=document.getElementById('spPrecBtn'); if(bp) bp.disabled=(S.etape<=0);
   seDimensionner(); seAjusterTextes();
   requestAnimationFrame(()=>{ seDimensionner(); seAjusterTextes(); });
   if(S.son&&!pause) seBip();                                  // bip au début de chaque calcul (en pause : au moment de la reprise)
@@ -7364,6 +7366,12 @@ function seTick(){
     if(!S.etapeFinie){ S.etapeFinie=true; if(S.son&&S.etape>=S.nb-1) seBipFinal(); }   // signal de fin : dernier calcul seulement
     S.gap+=100; if(S.gap>=SE_PAUSE_FIN_MS) seSuivant();     // enchaînement automatique du calcul suivant
   }
+}
+function sePrecedent(){   // revient au calcul précédent ; le chronomètre repart à zéro (ou reste en pause si la pause est active)
+  const S=seSess; if(!S||S.phase!=='run'||S.etape<=0) return;
+  clearInterval(S.timer);
+  S.etape--;
+  rendreSeanceRun(S.pauseMode);
 }
 function seSuivant(){
   const S=seSess; if(!S||S.phase!=='run') return;
@@ -7559,6 +7567,7 @@ document.addEventListener('keydown',e=>{
   else if(S.phase==='run'){
     if(k===' ') sePauseMode(S.pauseMode||'simple');           // Espace : pause / reprise (reprend la pause en cours, quelle qu'elle soit)
     else if(k==='ArrowRight'||kl==='n') seSuivant();
+    else if(k==='ArrowLeft'||kl==='p') sePrecedent();
     else if(kl==='m'){ if(S.pauseMode===null||S.pauseMode==='masque') sePauseMode('masque'); }
     else if(kl==='b') seBasculerSon();
     else pris=false;
