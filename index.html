@@ -7410,8 +7410,19 @@ function seFin(){
 }
 function seOuvrirCorrection(){ const S=seSess; if(!S) return; S.phase='corr'; S.page=0; S.corrVisible=false; rendreCorrection(); }
 // Correction : un calcul long sur les durées passe sur deux lignes (même découpage que pendant la séance)
-function seCorrAffichee(f){ return Object.assign({},f,{t:seFormeAffichage(f.t)}); }
+function seCorrA(f){ return Object.assign({},f,{t:seFormeAffichage(f.t)}); }
+// Disposition « empilée » : le calcul (sur 1 ou 2 lignes), puis le résultat en vert sur sa propre ligne
+function seCorrB(f){
+  const pos=[]; for(let i=0;i<f.t.length;i++) if(f.t[i]==='?') pos.push(i);
+  if(!pos.length) return Object.assign({},f,{t:seFormeAffichage(f.t)+'\n= ?',vals:null});
+  const tous=!/\? = \?$/.test(f.t)&&f.vals&&f.vals.length===pos.length&&pos.length>1;
+  const first=tous?pos[0]:pos[pos.length-1], prefixe=f.t.slice(0,first).trimEnd();
+  if(!prefixe||/[=+×÷\-−\d]/.test(f.t.slice(first).replace(/\?/g,''))) return seCorrA(f);   // le résultat doit être à la fin du calcul
+  return Object.assign({},f,{t:seFormeAffichage(prefixe)+'\n'+f.t.slice(first)});
+}
+function seCorrAffichee(f){ return seSess&&seSess.modeCorr==='B'?seCorrB(f):seCorrA(f); }
 function rendreCorrection(){
+  seSess.modeRendu=seSess.modeCorr||'A';
   const S=seSess, zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
   const d=S.page*SE_PAR_PAGE, f=Math.min(S.nb,d+SE_PAR_PAGE), n=S.niveaux.length;
   seBarre();
@@ -7450,28 +7461,36 @@ function seAjusterCorrection(){
   const zone=document.getElementById('spZone'), cells=[...zone.querySelectorAll('.sp-cc')]; if(!cells.length) return;
   const n=S.niveaux.length, plafond=n===1?140:n===2?120:n===3?100:88;
   const kPour=f=>f>=100?1:f>=80?1.12:1.25;                       // plus la police est petite, plus le résultat est agrandi
-  if(!S.mesuresCorr){   // largeur du texte corrigé et de son résultat (police 100 px), pour chaque calcul de la séance
+  if(!S.mesuresCorr){   // largeurs (police 100 px) de chaque calcul de la séance, dans les deux dispositions : A = une ligne, B = calcul puis résultat
     S.mesuresCorr=[]; S.qs.forEach(a=>a.forEach(x=>{
       const rs=(x.f.vals&&x.f.vals.length>1)?x.f.vals.join(''):String(x.f.rep);
-      const lignes=seTexteCorrige(seCorrAffichee(x.f)).split('\n');
-      S.lignesCorr=Math.max(S.lignesCorr||1,lignes.length);
-      S.mesuresCorr.push({t:Math.max(...lignes.map(seLargeurTexte)),r:seLargeurTexte(rs)});
+      const la=seTexteCorrige(seCorrA(x.f)).split('\n'), lb=seTexteCorrige(seCorrB(x.f)).split('\n');
+      S.mesuresCorr.push({
+        A:{t:Math.max(...la.map(seLargeurTexte)), r:seLargeurTexte(rs), l:la.length},
+        B:{t:lb.length>1?Math.max(...lb.slice(0,-1).map(seLargeurTexte)):0, r:seLargeurTexte(lb[lb.length-1]), l:lb.length}});
     }));
   }
   const appliquer=(v,k)=>{ zone.style.setProperty('--sp-cfs',v+'px'); zone.style.setProperty('--sp-ak',k); };
-  let fs=S.corrFs, k=S.corrK||1;
-  if(!fs){
-    const wMin=Math.min(...cells.map(c=>c.clientWidth)), hMin=Math.min(...cells.map(c=>c.clientHeight));
-    const avecNote=S.qs.some(a=>a.some(x=>x.f.note));
-    const calc=kk=>{                                              // meilleure taille si le résultat est agrandi de kk
+  const wMin=Math.min(...cells.map(c=>c.clientWidth)), hMin=Math.min(...cells.map(c=>c.clientHeight));
+  const avecNote=S.qs.some(a=>a.some(x=>x.f.note));
+  const meilleur=mode=>{                                          // meilleure taille (et agrandissement du résultat) pour une disposition
+    const M=S.mesuresCorr.map(m=>m[mode]), lignes=Math.max(...M.map(m=>m.l));
+    const calc=kk=>{
       let f=plafond;
-      if(wMin>0){ const l=Math.max(...S.mesuresCorr.map(m=>m.t+(kk-1)*m.r)); if(l>0) f=Math.min(f,(wMin-20)/(l/100)); }
-      if(hMin>0) f=Math.min(f,(hMin-12)/((avecNote?1.5:1.2)*kk*(S.lignesCorr||1)));
+      if(wMin>0){ const l=Math.max(...M.map(m=>mode==='A'?m.t+(kk-1)*m.r:Math.max(m.t,m.r*kk))); if(l>0) f=Math.min(f,(wMin-20)/(l/100)); }
+      if(hMin>0) f=Math.min(f,(hMin-12)/(mode==='A'?(avecNote?1.5:1.2)*kk*lignes:(lignes-1+kk)*1.2+(avecNote?0.3:0)));
       return Math.max(18,Math.floor(f));
     };
-    fs=calc(1); k=1;
+    let fs=calc(1), k=1;
     for(const kk of [1.25,1.12]){ const f=calc(kk); if(kPour(f)>=kk){ fs=f; k=kk; break; } }
+    return {fs,k};
+  };
+  if(!S.modeFixe){      // choix, une seule fois par séance : on empile le calcul et le résultat si cela permet un texte nettement plus grand
+    S.modeFixe=true; S.modeCorr=meilleur('B').fs>=meilleur('A').fs*1.15?'B':'A';
+    if(S.modeCorr!==S.modeRendu){ rendreCorrection(); return; }
   }
+  let fs=S.corrFs, k=S.corrK||1;
+  if(!fs){ const m=meilleur(S.modeCorr); fs=m.fs; k=m.k; }
   appliquer(fs,k);
   const etaient=cells.map(c=>c.classList.contains('revele')); cells.forEach(c=>c.classList.add('revele'));   // sécurité : mesure avec les réponses
   const depasse=()=>cells.some(c=>{ const t=c.querySelector('.cat-ex-t'); return c.clientWidth>0&&t&&(Math.max(t.scrollWidth,t.getBoundingClientRect().width)>c.clientWidth-16||c.scrollHeight>c.clientHeight+1); });   // un <span> en ligne a scrollWidth = 0 : on mesure aussi sa largeur réelle
