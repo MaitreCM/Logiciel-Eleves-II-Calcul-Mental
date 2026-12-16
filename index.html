@@ -1206,7 +1206,8 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .pb-gab { visibility:hidden; }
 .sp-barre .g-chip-pause { display:inline-grid; justify-items:center; align-items:center; }
 .sp-btn:disabled { opacity:.4; cursor:not-allowed; }
-.sp-btn.on, .sp-barre .g-chip-pause.on { background:var(--accent2); color:#102a14; }
+.sp-btn.on { background:var(--accent2); color:#102a14; }
+.sp-barre .g-chip-pause.on { background:var(--accent3); border-color:var(--accent3); color:#102a14; }   /* « Reprendre » : vert */
 .sp-barre .g-chip:disabled { opacity:.4; cursor:not-allowed; }
 .sp-titre { flex:1; text-align:center; font-family:'Fredoka One',cursive; font-size:clamp(1.1rem,2.2vw,1.8rem); background:linear-gradient(135deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; min-width:8em; }
 .sp-progres { margin-bottom:10px; }
