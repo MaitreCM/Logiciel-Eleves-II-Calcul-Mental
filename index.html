@@ -7291,10 +7291,10 @@ function seAjusterTextes(){
   let fs=Math.max(18,Math.floor(Math.min(plafond,fsLarg))); appliquer(fs);
   let g=0; while(depasse()&&fs>18&&g++<150){ fs-=2; appliquer(fs); }
 }
-// Espace libre en bas de l'écran : la zone des calculs s'arrête aux 2/3 de la hauteur, celle de la correction à 96 %
+// Espace libre en bas de l'écran : la zone des calculs s'arrête aux 2/3 de la hauteur, celle de la correction à 88 %
 function seDimensionner(){
   if(window.innerWidth<=760) return;
-  [['#spZone .sp-cartes',0.667],['#spZone .sp-corr',0.96]].forEach(([sel,part])=>{   // calculs : 2/3 de l'écran ; correction : 96 % (petit espace libre en bas)
+  [['#spZone .sp-cartes',0.667],['#spZone .sp-corr',0.88]].forEach(([sel,part])=>{   // calculs : 2/3 de l'écran ; correction : 88 % (petit espace libre en bas)
     const cible=window.innerHeight*part;
     const e=document.querySelector(sel); if(!e) return;
     const haut=e.getBoundingClientRect().top+window.scrollY;
@@ -7474,7 +7474,7 @@ function seAjusterCorrection(){
   }
   appliquer(fs,k);
   const etaient=cells.map(c=>c.classList.contains('revele')); cells.forEach(c=>c.classList.add('revele'));   // sécurité : mesure avec les réponses
-  const depasse=()=>cells.some(c=>{ const t=c.querySelector('.cat-ex-t'); return c.clientWidth>0&&t&&(t.scrollWidth>c.clientWidth-10||c.scrollHeight>c.clientHeight+1); });
+  const depasse=()=>cells.some(c=>{ const t=c.querySelector('.cat-ex-t'); return c.clientWidth>0&&t&&(Math.max(t.scrollWidth,t.getBoundingClientRect().width)>c.clientWidth-16||c.scrollHeight>c.clientHeight+1); });   // un <span> en ligne a scrollWidth = 0 : on mesure aussi sa largeur réelle
   let g=0; while(depasse()&&fs>18&&g++<120){ fs-=2; appliquer(fs,k); }
   cells.forEach((c,i)=>c.classList.toggle('revele',etaient[i]));
   S.corrFs=fs; S.corrK=k;   // même taille sur toutes les pages
