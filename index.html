@@ -7386,7 +7386,7 @@ function seSuivant(){
 function sePauseMode(mode){
   const S=seSess; if(!S||S.phase!=='run') return;
   if(S.pauseMode===null){ S.pauseMode=mode; S.pauseDeb=performance.now(); }
-  else if(S.pauseMode===mode){ const etaitMasque=(mode==='masque'); S.pauseCum+=performance.now()-S.pauseDeb; S.pauseDeb=null; S.pauseMode=null; if(S.bipAttente||etaitMasque){ S.bipAttente=false; if(S.son) seBip(); } }   // petit bip à la reprise
+  else if(S.pauseMode===mode){ S.pauseCum+=performance.now()-S.pauseDeb; S.pauseDeb=null; S.pauseMode=null; S.bipAttente=false; if(S.son) seBip(); }   // petit bip à chaque reprise (pause simple ou masquée)
   else return;                                              // l'autre bouton est inactif
   document.getElementById('spZone').classList.toggle('masque',S.pauseMode==='masque');
   seMajBoutonsPause();
