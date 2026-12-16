@@ -7329,7 +7329,7 @@ function seBarre(){
   }
 }
 function seConstruireCartes(){
-  const S=seSess, zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
+  const S=seSess, zone=document.getElementById('spZone'); zone.className='sp-zone'+(S.pauseMode==='masque'?' masque':''); zone.innerHTML='';
   const n=S.niveaux.length, cartes=catEl('div','sp-cartes '+(n===4?'sp-mode-grille':'sp-mode-lignes'));
   cartes.style.gridTemplateRows='repeat('+(n===4?2:n)+',minmax(0,1fr))';   // 1 à 3 calculs : une ligne chacun ; 4 calculs : 2 × 2
   S.niveaux.forEach((L,i)=>cartes.appendChild(seCarte(S.qs[i][S.etape].q,L,i)));
@@ -7342,14 +7342,14 @@ function seTailleSeance(){
   for(let e=0;e<S.nb;e++){ S.etape=e; seConstruireCartes(); seDimensionner(); mn=Math.min(mn,seAjusterTextes()); }
   S.mesure=false; S.etape=e0; S.fsSeance=mn; seConstruireCartes(); seDimensionner();
 }
-function rendreSeanceRun(){
-  const S=seSess; S.phase='run'; S.t0=performance.now(); S.pauseCum=0; S.pauseDeb=null; S.pauseMode=null; S.etapeFinie=false; S.gap=0;
+function rendreSeanceRun(pause){   // pause : mode de pause à conserver (« Suivant » pendant une pause laisse le chronomètre arrêté)
+  const S=seSess; S.phase='run'; S.t0=performance.now(); S.pauseCum=0; S.pauseMode=pause||null; S.pauseDeb=pause?performance.now():null; S.bipAttente=!!pause; S.etapeFinie=false; S.gap=0;
   seBarre();
   document.getElementById('spProgres').style.width=(S.etape/S.nb*100)+'%';
   seConstruireCartes();
   seDimensionner(); seAjusterTextes();
   requestAnimationFrame(()=>{ seDimensionner(); seAjusterTextes(); });
-  if(S.son) seBip();                                          // bip au début de chaque calcul
+  if(S.son&&!pause) seBip();                                  // bip au début de chaque calcul (en pause : au moment de la reprise)
   clearInterval(S.timer); S.timer=setInterval(seTick,100);
 }
 function seTick(){
@@ -7369,14 +7369,14 @@ function seSuivant(){
   const S=seSess; if(!S||S.phase!=='run') return;
   clearInterval(S.timer);
   S.etape++;
-  if(S.etape>=S.nb) seFin(); else rendreSeanceRun();
+  if(S.etape>=S.nb) seFin(); else rendreSeanceRun(S.pauseMode);
 }
 // Deux boutons de pause : « simple » (les calculs restent visibles) et « masquée » (pause + écran masqué).
 // Quand l'un est actif, l'autre est inactif : on reprend avec le même bouton, qui devient « Reprendre ».
 function sePauseMode(mode){
   const S=seSess; if(!S||S.phase!=='run') return;
   if(S.pauseMode===null){ S.pauseMode=mode; S.pauseDeb=performance.now(); }
-  else if(S.pauseMode===mode){ S.pauseCum+=performance.now()-S.pauseDeb; S.pauseDeb=null; S.pauseMode=null; }
+  else if(S.pauseMode===mode){ S.pauseCum+=performance.now()-S.pauseDeb; S.pauseDeb=null; S.pauseMode=null; if(S.bipAttente){ S.bipAttente=false; if(S.son) seBip(); } }
   else return;                                              // l'autre bouton est inactif
   document.getElementById('spZone').classList.toggle('masque',S.pauseMode==='masque');
   seMajBoutonsPause();
