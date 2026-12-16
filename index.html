@@ -1202,6 +1202,9 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-barre .g-chip { border:none; font-family:'Nunito',sans-serif; display:inline-flex; align-items:center; gap:4px; }
 .sp-btn { cursor:pointer; font-size:0.85rem; font-weight:800; color:var(--text); padding:6px 14px; }
 .sp-btn:hover { background:var(--card2); }
+.pb-gab, .pb-vis { grid-area:1/1; display:inline-flex; align-items:center; justify-content:center; gap:.3em; white-space:nowrap; }
+.pb-gab { visibility:hidden; }
+.sp-barre .g-chip-pause { display:inline-grid; justify-items:center; align-items:center; }
 .sp-btn:disabled { opacity:.4; cursor:not-allowed; }
 .sp-btn.on, .sp-barre .g-chip-pause.on { background:var(--accent2); color:#102a14; }
 .sp-barre .g-chip:disabled { opacity:.4; cursor:not-allowed; }
@@ -7395,8 +7398,10 @@ function seMajBoutonsPause(){
   const S=seSess; if(!S) return;
   const b1=document.getElementById('spPauseBtn'), b2=document.getElementById('spPauseMasqueBtn'); if(!b1||!b2) return;
   const m=S.pauseMode;
-  b1.innerHTML=(m==='simple'?'▶ Reprendre ':'⏸ Pause ')+CAT_OEIL;
-  b2.innerHTML=(m==='masque'?'▶ Reprendre ':'⏸ Pause ')+CAT_OEIL_BARRE;
+  // largeur fixe : le texte le plus long (« Reprendre ») est présent en invisible, quel que soit l'état
+  const lib=(actif,ico)=>'<span class="pb-gab">▶ Reprendre '+ico+'</span><span class="pb-vis">'+(actif?'▶ Reprendre ':'⏸ Pause ')+ico+'</span>';
+  b1.innerHTML=lib(m==='simple',CAT_OEIL);
+  b2.innerHTML=lib(m==='masque',CAT_OEIL_BARRE);
   b1.disabled=(m==='masque'); b2.disabled=(m==='simple');
   b1.classList.toggle('on',m==='simple'); b2.classList.toggle('on',m==='masque');
   const bp=document.getElementById('spPrecBtn'), bs=document.getElementById('spSuivBtn');   // pause masquée : navigation bloquée
