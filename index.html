@@ -3518,7 +3518,7 @@ function genDureesOperations(niveau) {
   }
   const { pas, retenue } = niveau, forme = auHasard(niveau.formes);
   const [G, P] = auHasard([['h', 'min'], ['min', 's']]);
-  const ecrire = t => [[Math.floor(t / 60), G], [t % 60, P]].filter(x => x[0]).map(x => x[0] + x[1]).join(' ');
+  const ecrire = t => [[Math.floor(t / 60), G], [t % 60, P]].filter(x => x[0]).map(x => x[0] + x[1]).join('');
   if (forme === 'heurePile') {
     const h = randInt(1, 12), m = pas * randInt(1, 60 / pas - 1);
     return qDouble(`${h}h - ${m}min`, 60 * h - m, 60, ['h', 'min'], false);
@@ -3544,8 +3544,8 @@ function genDureesEntre2Heures(niveau) {
       let a = randInt(0, 3599), b = randInt(0, 3599);
       if (a === b) b = (b + 1) % 3600;
       if (a > b) [a, b] = [b, a];
-      const t = x => `${h}h ${Math.floor(x / 60)}min ${x % 60}s`;
-      return qDouble(`De ${t(a)} à ${t(b)}, combien de temps s'est écoulé ?`, b - a, 60, ['min', 's']);
+      const t = x => `${h}h${Math.floor(x / 60)}min${String(x % 60).padStart(2, '0')}s`;
+      return qDouble(`De ${t(a)} à ${t(b)} : ?`, b - a, 60, ['min', 's']);
     }
     debut = 60 * randInt(18, 23) + randInt(0, 59);   // passage par minuit
     fin = 60 * randInt(0, 5) + randInt(0, 59);
@@ -3559,7 +3559,7 @@ function genDureesEntre2Heures(niveau) {
     do { debut = tirer(); fin = tirer(); } while (fin <= debut);
   }
   const d = (fin - debut + 1440) % 1440;
-  return { text: `De ${hm(debut)} à ${hm(fin)}, combien de temps s'est écoulé ?`,
+  return { text: `De ${hm(debut)} à ${hm(fin)} : ?`,
     answer: { heures: Math.floor(d / 60), minutes: d % 60 }, isDual: true, labels: ['h', 'min'], noSuffix: true };
 }
 
@@ -7211,7 +7211,7 @@ function lancerSeance(){
   const nb=Math.min(seNb,...qs.map(a=>a.length));
   if(!nb){ catErreur('Séance impossible','Aucun calcul n’a pu être généré pour ce choix.'); return; }
   let largeurMax=0;   // largeur du calcul le plus long (police 100 px) : sert à fixer UNE taille de police pour toute la séance
-  qs.forEach(a=>a.forEach(x=>{ if(!x.q.isMaison&&!x.q.isFrac) largeurMax=Math.max(largeurMax,seLargeurTexte(x.q.text)); }));
+  qs.forEach(a=>a.forEach(x=>{ if(!x.q.isMaison&&!x.q.isFrac) largeurMax=Math.max(largeurMax,seLargeurAffichage(x.q.text)); }));
   seSess={sub:seSub,titre:seNomType(seSub),niveaux,duree,largeurMax,nb,qs,etape:0,phase:'run',pauseMode:null,son:seSon,page:0,corrVisible:false,timer:null};
   nav('EnsSeanceProj','fwd');
   rendreSeanceRun();
@@ -7231,6 +7231,15 @@ function seMaison(q,numero){
   w.querySelector('.m-tgt').textContent=q.maisonTgt; w.querySelector('.m-calc').textContent=q.maisonDisplay; w.querySelector('.m-lab').textContent='CALCUL '+numero;
   return w;
 }
+// Les calculs longs sur les durées passent sur deux lignes : la police peut alors être bien plus grande
+function seFormeAffichage(txt){
+  txt=String(txt);
+  if(!/^(\d+ ?(h|min)|\d+h|\d+min)/.test(txt)&&!/^De /.test(txt)) return txt;
+  if(/^De /.test(txt)) return txt.length>24?txt.replace(' à ','\nà '):txt;
+  if(txt.length>12&&!txt.includes('=')&&/min|\ds\b/.test(txt)) return txt.replace(/ ([+-]) (?=\d)/,'\n$1 ');
+  return txt;
+}
+function seLargeurAffichage(txt){ return Math.max(...seFormeAffichage(txt).split('\n').map(seLargeurTexte)); }
 function seCarte(q,L,i){
   const S=seSess;
   const c=catEl('div','sp-carte'); c.id='spCarte'+i;
@@ -7241,7 +7250,7 @@ function seCarte(q,L,i){
     const card=catEl('div','question-card sp-qcard'), wrap=catEl('div','sp-frac');
     card.appendChild(wrap); renderFracDisplay(q,wrap); k.appendChild(card);
   }else{
-    const card=catEl('div','question-card sp-qcard'); card.appendChild(catEl('div','question-text',q.text)); k.appendChild(card);
+    const card=catEl('div','question-card sp-qcard'); card.appendChild(catEl('div','question-text',seFormeAffichage(q.text))); card.lastChild.style.whiteSpace='pre'; k.appendChild(card);
   }
   if(q.consigne) k.appendChild(catEl('div','consigne',q.consigne));
   if(q.isChoice){
@@ -7271,7 +7280,7 @@ function seAjusterTextes(){
   const zone=document.getElementById('spZone');
   const cartes=[...zone.querySelectorAll('.sp-carte')]; if(!cartes.length) return;
   const qcards=[...zone.querySelectorAll('.sp-qcard')];
-  const n=S.niveaux.length, plafond=n===1?120:n===2?100:n===3?84:80;
+  const n=S.niveaux.length, plafond=n===1?120:n===2?100:n===3?84:96;
   const wMin=qcards.length?Math.min(...qcards.map(c=>c.clientWidth)):0;
   const fsLarg=(S.largeurMax>0&&wMin>0)?(wMin-48)/(S.largeurMax/100):Infinity;
   const appliquer=fs=>{ zone.style.setProperty('--sp-fs',fs+'px'); zone.querySelectorAll('.sp-frac').forEach(f=>{ f.style.zoom=Math.max(0.5,fs/70); }); };
