@@ -7277,6 +7277,7 @@ function seLargeurTexte(txt){
 // de chaque case (consigne, choix, cases de réponse…) de tenir dans sa case, dans les deux tiers du haut de l'écran.
 function seAjusterTextes(){
   const S=seSess; if(!S||S.phase!=='run') return;
+  if(S.fsSeance==null&&!S.mesure) seTailleSeance();
   const zone=document.getElementById('spZone');
   const cartes=[...zone.querySelectorAll('.sp-carte')]; if(!cartes.length) return;
   const qcards=[...zone.querySelectorAll('.sp-qcard')];
@@ -7288,8 +7289,9 @@ function seAjusterTextes(){
     const k=c.querySelector('.sp-contenu'), q=c.querySelector('.sp-qcard'), t=c.querySelector('.question-text');
     return (k&&k.scrollHeight>k.clientHeight+1)||(q&&q.scrollHeight>q.clientHeight+1)||(t&&q&&q.clientWidth>0&&t.scrollWidth>q.clientWidth-8);
   });
-  let fs=Math.max(18,Math.floor(Math.min(plafond,fsLarg))); appliquer(fs);
+  let fs=Math.max(18,Math.floor(Math.min(plafond,fsLarg,S.mesure?Infinity:(S.fsSeance||Infinity)))); appliquer(fs);
   let g=0; while(depasse()&&fs>18&&g++<150){ fs-=2; appliquer(fs); }
+  return fs;
 }
 // Espace libre en bas de l'écran : la zone des calculs s'arrête aux 2/3 de la hauteur, celle de la correction à 88 %
 function seDimensionner(){
@@ -7326,16 +7328,25 @@ function seBarre(){
       +'<button class="g-chip sp-btn'+(S.corrVisible?' on':'')+'" id="spCorrBtn" onclick="seBasculerCorr()" title="Afficher / masquer les corrections (C)">'+catLibelleCorr(S.corrVisible)+'</button>'+plein;
   }
 }
-function rendreSeanceRun(){
-  const S=seSess; S.phase='run'; S.t0=performance.now(); S.pauseCum=0; S.pauseDeb=null; S.pauseMode=null; S.etapeFinie=false; S.gap=0;
-  seBarre();
-  document.getElementById('spProgres').style.width=(S.etape/S.nb*100)+'%';
-  const zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
+function seConstruireCartes(){
+  const S=seSess, zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
   const n=S.niveaux.length, cartes=catEl('div','sp-cartes '+(n===4?'sp-mode-grille':'sp-mode-lignes'));
   cartes.style.gridTemplateRows='repeat('+(n===4?2:n)+',minmax(0,1fr))';   // 1 à 3 calculs : une ligne chacun ; 4 calculs : 2 × 2
   S.niveaux.forEach((L,i)=>cartes.appendChild(seCarte(S.qs[i][S.etape].q,L,i)));
   zone.appendChild(cartes);
   const voile=catEl('div','sp-voile'); voile.innerHTML='<div>'+CAT_OEIL_BARRE+'</div><div>Écran masqué</div>'; zone.appendChild(voile);
+}
+// Taille de police UNIQUE pour toute la séance : on essaie chaque calcul et on garde la plus petite taille nécessaire
+function seTailleSeance(){
+  const S=seSess, e0=S.etape; let mn=Infinity; S.mesure=true;
+  for(let e=0;e<S.nb;e++){ S.etape=e; seConstruireCartes(); seDimensionner(); mn=Math.min(mn,seAjusterTextes()); }
+  S.mesure=false; S.etape=e0; S.fsSeance=mn; seConstruireCartes(); seDimensionner();
+}
+function rendreSeanceRun(){
+  const S=seSess; S.phase='run'; S.t0=performance.now(); S.pauseCum=0; S.pauseDeb=null; S.pauseMode=null; S.etapeFinie=false; S.gap=0;
+  seBarre();
+  document.getElementById('spProgres').style.width=(S.etape/S.nb*100)+'%';
+  seConstruireCartes();
   seDimensionner(); seAjusterTextes();
   requestAnimationFrame(()=>{ seDimensionner(); seAjusterTextes(); });
   if(S.son) seBip();                                          // bip au début de chaque calcul
@@ -7408,7 +7419,11 @@ function seFin(){
   const b3=catEl('button','btn btn-secondary','← Retour au choix'); b3.type='button'; b3.onclick=seRetourChoix;
   f.appendChild(b1); f.appendChild(b2); f.appendChild(b3); zone.appendChild(f);
 }
-function seOuvrirCorrection(){ const S=seSess; if(!S) return; S.phase='corr'; S.page=0; S.corrVisible=false; rendreCorrection(); }
+function seOuvrirCorrection(){
+  const S=seSess; if(!S) return; S.phase='corr'; S.corrVisible=false;
+  for(let p=Math.ceil(S.nb/SE_PAR_PAGE)-1;p>=0;p--){ S.page=p; rendreCorrection(); }   // on passe par toutes les pages : la taille retenue est la plus petite nécessaire, donc la même partout
+  S.page=0; rendreCorrection();
+}
 // Correction : un calcul long sur les durées passe sur deux lignes (même découpage que pendant la séance)
 function seCorrA(f){ return Object.assign({},f,{t:seFormeAffichage(f.t)}); }
 // Disposition « empilée » : le calcul (sur 1 ou 2 lignes), puis le résultat en vert sur sa propre ligne
@@ -7438,7 +7453,7 @@ function rendreCorrection(){
       const w=catEl('span'); w.appendChild(t); if(x.note) w.appendChild(catEl('span','cat-ex-note',x.note)); c.appendChild(w); g.appendChild(c);
     });
   }
-  g.style.gridTemplateRows='auto repeat('+(f-d)+',minmax(0,1fr))';
+  g.style.gridTemplateRows='auto repeat('+SE_PAR_PAGE+',minmax(0,1fr))';   // toujours 4 lignes de même hauteur, même sur la dernière page
   zone.appendChild(g);
   seDimensionner(); seAjusterCorrection();
 }
@@ -7528,7 +7543,7 @@ function seQuitter(){
       .then(ok=>{ if(ok) seRetourChoix(); else if(!dejaEnPause&&seSess&&seSess.pauseMode==='simple') sePauseMode('simple'); });
   }else seRetourChoix();
 }
-const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run') seAjusterTextes(); else if(seSess.phase==='corr'){ seSess.corrFs=null; seSess.mesuresCorr=null; seAjusterCorrection(); } } };
+const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run'){ seSess.fsSeance=null; seAjusterTextes(); } else if(seSess.phase==='corr'){ seSess.corrFs=null; seSess.mesuresCorr=null; seAjusterCorrection(); } } };
 window.addEventListener('resize',seRecalculer);
 document.addEventListener('fullscreenchange',()=>{ seRecalculer(); setTimeout(seRecalculer,150); setTimeout(seRecalculer,500); });   // la taille de l'écran se stabilise un peu après
 // ---------- Raccourcis clavier ----------
