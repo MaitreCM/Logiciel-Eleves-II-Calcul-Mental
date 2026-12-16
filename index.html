@@ -1243,7 +1243,7 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .sp-corr-et { text-align:center; font-size:1.3rem; align-self:end; }
 .sp-corr-num { display:flex; align-items:center; justify-content:center; color:var(--muted); font-family:'Fredoka One',cursive; font-size:1.5rem; }
 #sEnsSeanceProj .sp-cc.cat-ex { padding:4px 8px; min-height:0; align-content:center; overflow:hidden; }
-#sEnsSeanceProj .sp-cc .cat-ex-t { font-family:'Nunito',sans-serif; font-size:var(--sp-cfs,40px); font-weight:700; white-space:nowrap; line-height:1.15; }
+#sEnsSeanceProj .sp-cc .cat-ex-t { font-family:'Nunito',sans-serif; font-size:var(--sp-cfs,40px); font-weight:700; white-space:pre; line-height:1.15; }
 #sEnsSeanceProj .sp-cc .cat-ex-note { font-size:max(11px,calc(var(--sp-cfs,40px)*0.3)); white-space:nowrap; }
 #sEnsSeanceProj .sp-cc .cat-a { font-size:calc(1em*var(--sp-ak,1)); line-height:1; }
 
@@ -7052,10 +7052,10 @@ function rendreCatalogue(){
 
 // ================================================================
 // SÉANCE VIDÉO PROJETABLE : l'enseignant choisit un calcul, 1 à 3 niveaux (⭐) et un nombre de calculs ;
-// les calculs s'enchaînent au tableau avec la barre de temps, puis on propose la correction par tranches de 5.
+// les calculs s'enchaînent au tableau avec la barre de temps, puis on propose la correction par tranches de 4.
 // Rien n'est enregistré : ni progression, ni étoiles, ni réglages (les temps modifiés ne valent que pour la séance).
 // ================================================================
-const SE_MAX_NIVEAUX=4, SE_PAR_PAGE=5, SE_PAUSE_FIN_MS=1200;
+const SE_MAX_NIVEAUX=4, SE_PAR_PAGE=4, SE_PAUSE_FIN_MS=1200;
 let seCat='add', seSub=null, seNiveaux=[], seTempsPerso=null, seNb=10, seSon=true, seReglages=null, seSess=null;
 const seNomType=id=>{ const t=catTrouverType(id); return t?catNomType(t):''; };
 function sePreset(L){ try{ return MoteurAdaptatif.tempsReference(seSub,L,seReglages||reglagesActifs||MoteurAdaptatif.reglagesParDefaut); }catch(e){ return null; } }
@@ -7291,10 +7291,10 @@ function seAjusterTextes(){
   let fs=Math.max(18,Math.floor(Math.min(plafond,fsLarg))); appliquer(fs);
   let g=0; while(depasse()&&fs>18&&g++<150){ fs-=2; appliquer(fs); }
 }
-// Espace libre en bas de l'écran : la zone des calculs s'arrête aux 2/3 de la hauteur, celle de la correction à 88 %
+// Espace libre en bas de l'écran : la zone des calculs s'arrête aux 2/3 de la hauteur, celle de la correction à 96 %
 function seDimensionner(){
   if(window.innerWidth<=760) return;
-  [['#spZone .sp-cartes',0.667],['#spZone .sp-corr',0.88]].forEach(([sel,part])=>{   // calculs : 2/3 de l'écran ; correction : 88 % (petit espace libre en bas)
+  [['#spZone .sp-cartes',0.667],['#spZone .sp-corr',0.96]].forEach(([sel,part])=>{   // calculs : 2/3 de l'écran ; correction : 96 % (petit espace libre en bas)
     const cible=window.innerHeight*part;
     const e=document.querySelector(sel); if(!e) return;
     const haut=e.getBoundingClientRect().top+window.scrollY;
@@ -7391,7 +7391,7 @@ function sePleinEcran(){
   }catch(e){}
 }
 // ================================================================
-// 3) FIN DE SÉANCE ET CORRECTION (par tranches de 5 calculs)
+// 3) FIN DE SÉANCE ET CORRECTION (par tranches de 4 calculs)
 // ================================================================
 function seFin(){
   const S=seSess; clearInterval(S.timer); S.phase='fin'; seArreterVeilleAudio();
@@ -7409,6 +7409,8 @@ function seFin(){
   f.appendChild(b1); f.appendChild(b2); f.appendChild(b3); zone.appendChild(f);
 }
 function seOuvrirCorrection(){ const S=seSess; if(!S) return; S.phase='corr'; S.page=0; S.corrVisible=false; rendreCorrection(); }
+// Correction : un calcul long sur les durées passe sur deux lignes (même découpage que pendant la séance)
+function seCorrAffichee(f){ return Object.assign({},f,{t:seFormeAffichage(f.t)}); }
 function rendreCorrection(){
   const S=seSess, zone=document.getElementById('spZone'); zone.className='sp-zone'; zone.innerHTML='';
   const d=S.page*SE_PAR_PAGE, f=Math.min(S.nb,d+SE_PAR_PAGE), n=S.niveaux.length;
@@ -7420,7 +7422,7 @@ function rendreCorrection(){
   for(let k=d;k<f;k++){
     g.appendChild(catEl('div','sp-corr-num',String(k+1)));
     S.niveaux.forEach((L,i)=>{
-      const x=S.qs[i][k].f, c=catEl('div','cat-ex sp-cc'+(S.corrVisible?' revele':'')), t=catEl('span','cat-ex-t');
+      const x=seCorrAffichee(S.qs[i][k].f), c=catEl('div','cat-ex sp-cc'+(S.corrVisible?' revele':'')), t=catEl('span','cat-ex-t');
       catRemplirTexte(t,x);
       const w=catEl('span'); w.appendChild(t); if(x.note) w.appendChild(catEl('span','cat-ex-note',x.note)); c.appendChild(w); g.appendChild(c);
     });
@@ -7451,7 +7453,9 @@ function seAjusterCorrection(){
   if(!S.mesuresCorr){   // largeur du texte corrigé et de son résultat (police 100 px), pour chaque calcul de la séance
     S.mesuresCorr=[]; S.qs.forEach(a=>a.forEach(x=>{
       const rs=(x.f.vals&&x.f.vals.length>1)?x.f.vals.join(''):String(x.f.rep);
-      S.mesuresCorr.push({t:seLargeurTexte(seTexteCorrige(x.f)),r:seLargeurTexte(rs)});
+      const lignes=seTexteCorrige(seCorrAffichee(x.f)).split('\n');
+      S.lignesCorr=Math.max(S.lignesCorr||1,lignes.length);
+      S.mesuresCorr.push({t:Math.max(...lignes.map(seLargeurTexte)),r:seLargeurTexte(rs)});
     }));
   }
   const appliquer=(v,k)=>{ zone.style.setProperty('--sp-cfs',v+'px'); zone.style.setProperty('--sp-ak',k); };
@@ -7462,7 +7466,7 @@ function seAjusterCorrection(){
     const calc=kk=>{                                              // meilleure taille si le résultat est agrandi de kk
       let f=plafond;
       if(wMin>0){ const l=Math.max(...S.mesuresCorr.map(m=>m.t+(kk-1)*m.r)); if(l>0) f=Math.min(f,(wMin-20)/(l/100)); }
-      if(hMin>0) f=Math.min(f,(hMin-12)/((avecNote?1.5:1.2)*kk));
+      if(hMin>0) f=Math.min(f,(hMin-12)/((avecNote?1.5:1.2)*kk*(S.lignesCorr||1)));
       return Math.max(18,Math.floor(f));
     };
     fs=calc(1); k=1;
