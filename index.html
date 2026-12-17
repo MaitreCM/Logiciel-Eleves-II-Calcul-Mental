@@ -526,8 +526,7 @@ html.ens-pc #sEnsTableau .tableau-classe td { height:36px; }
 html.ens-pc #sEnsTableau .cel { width:min(30px,84%); height:28px; line-height:28px; }
 /* échelle automatique de tout l'espace enseignant selon la définition de l'écran (valeur calculée par ajusterEchelleEns) */
 html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh / var(--ens-zoom,1)); }
-.case-plein-ens { position:fixed; top:8px; right:12px; z-index:900; align-items:center; gap:4px; background:var(--card); border:1.5px solid var(--surface); border-radius:50px; padding:4px 12px; font-size:0.78rem; font-weight:800; color:var(--text); cursor:pointer; }
-.case-plein-ens input { width:16px; height:16px; accent-color:var(--accent3,#6bcb77); }
+.pe-icone { position:absolute; z-index:900; cursor:pointer; border:none; font-family:inherit; }
 html.ens-pc #sEnsSeanceProj.screen { zoom:1; min-height:100vh; }   /* la séance projetée gère elle-même ses tailles : pas de zoom */
 
 .cadre-creation { background:var(--card); border:2px solid var(--surface); border-radius:16px; padding:16px 18px; margin-top:20px; }
@@ -7686,17 +7685,34 @@ function entrerPlein(){ const d=document.documentElement; try{ const r=(d.reques
 function sortirPlein(){ try{ if(pleinActif()) (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} }
 function creerCasePleinEns(){
   if(document.getElementById('casePleinEns')) return;
-  const l=document.createElement('label'); l.id='casePleinEns'; l.className='case-plein-ens'; l.style.display='none';
-  const c=document.createElement('input'); c.type='checkbox'; c.onchange=()=>choisirPleinEcranEns(c.checked);
-  l.appendChild(c); l.appendChild(document.createTextNode(' ⛶ Plein écran')); document.body.appendChild(l);
+  const bt=document.createElement('button'); bt.id='casePleinEns'; bt.type='button'; bt.className='g-chip sp-btn pe-icone';   // même bouton que celui de la séance projetée
+  bt.textContent='⛶'; bt.style.display='none'; bt.onclick=()=>choisirPleinEcranEns(!pleinActif());
+  document.body.appendChild(bt);
 }
+// Le bouton se place sur la 1re ligne de l'écran (celle de « Retour », « Déconnexion »…), au bord droit de la colonne la plus à droite
+function positionnerPleinEns(){
+  const bt=document.getElementById('casePleinEns'); if(!bt||bt.style.display==='none') return;
+  const ecran=document.querySelector('.screen.active'); if(!ecran) return;
+  const vis=e=>{ const r=e.getBoundingClientRect(); return r.width>0&&r.height>0; };
+  const premier=[...ecran.querySelectorAll('button')].find(vis);
+  const bords=[...ecran.children].filter(vis).map(e=>e.getBoundingClientRect().right);
+  if(!premier||!bords.length) return;
+  const r=premier.getBoundingClientRect(), w=bt.offsetWidth, h=bt.offsetHeight;
+  bt.style.top=Math.round(r.top+window.scrollY+(r.height-h)/2)+'px';
+  bt.style.left=Math.round(Math.max(...bords)+window.scrollX-w)+'px';
+}
+let pleinObs=null, pleinEcranObserve=null;
 function majCasePleinEns(){
   creerCasePleinEns();
-  const l=document.getElementById('casePleinEns'), c=l.querySelector('input'), id=(typeof ecranActifId==='function')?ecranActifId():null;
-  c.checked=pleinDispo()&&(lirePleinEns()||pleinActif()); c.disabled=!pleinDispo();
-  l.title=pleinDispo()?'Tous les écrans en plein écran':'Plein écran non disponible sur cet appareil ou ce navigateur';
-  l.style.display=(id&&id.indexOf('Ens')===0&&id!=='EnsSeanceProj')?'flex':'none';   // écrans enseignant ; la séance projetée a son propre bouton ⛶
+  const bt=document.getElementById('casePleinEns'), id=(typeof ecranActifId==='function')?ecranActifId():null;
+  bt.disabled=!pleinDispo();
+  bt.title=pleinDispo()?'Plein écran (tous les écrans)':'Plein écran non disponible sur cet appareil ou ce navigateur';
+  bt.style.display=(id&&id.indexOf('Ens')===0&&id!=='EnsSeanceProj')?'':'none';   // écrans enseignant ; la séance projetée a le même bouton dans sa barre
+  positionnerPleinEns(); requestAnimationFrame(positionnerPleinEns); setTimeout(positionnerPleinEns,200);
+  const ecran=document.querySelector('.screen.active');
+  if(window.ResizeObserver&&ecran&&ecran!==pleinEcranObserve){ if(pleinObs) pleinObs.disconnect(); pleinObs=new ResizeObserver(positionnerPleinEns); pleinObs.observe(ecran); pleinEcranObserve=ecran; }
 }
+window.addEventListener('resize',()=>positionnerPleinEns());
 function choisirPleinEcranEns(oui){ ecrirePleinEns(oui); if(oui) entrerPlein(); else sortirPlein(); majCasePleinEns(); }
 function pleinEcranAuPremierClic(){   // choix « oui » mémorisé : le navigateur exige un geste de l'utilisateur
   if(!pleinDispo()||!lirePleinEns()||pleinActif()) return;
