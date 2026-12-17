@@ -526,6 +526,7 @@ html.ens-pc #sEnsTableau .tableau-classe td { height:36px; }
 html.ens-pc #sEnsTableau .cel { width:min(30px,84%); height:28px; line-height:28px; }
 /* échelle automatique de tout l'espace enseignant selon la définition de l'écran (valeur calculée par ajusterEchelleEns) */
 html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh / var(--ens-zoom,1)); }
+html.ens-pc #sEnsSeanceProj.screen { zoom:1; min-height:100vh; }   /* la séance projetée gère elle-même ses tailles : pas de zoom */
 
 .cadre-creation { background:var(--card); border:2px solid var(--surface); border-radius:16px; padding:16px 18px; margin-top:20px; }
 .cadre-creation .cadre-titre { font-weight:800; margin-bottom:12px; }
