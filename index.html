@@ -7439,8 +7439,16 @@ function seFin(){
 }
 function seOuvrirCorrection(){
   const S=seSess; if(!S) return; S.phase='corr'; S.corrVisible=false; S.corrProposee=true;
-  for(let p=Math.ceil(S.nb/SE_PAR_PAGE)-1;p>=0;p--){ S.page=p; rendreCorrection(); }   // on passe par toutes les pages : la taille retenue est la plus petite nécessaire, donc la même partout
-  S.page=0; rendreCorrection();
+  seCalculerCorrection(0);
+}
+// Calcule la disposition de la correction en passant par toutes les pages : la taille retenue est la plus petite nécessaire, donc la même partout.
+// Appelée à l'ouverture, et de nouveau après un changement de taille de l'écran (plein écran…) : le résultat est alors identique à celui d'une ouverture.
+function seCalculerCorrection(pageFinale){
+  const S=seSess; if(!S||S.phase!=='corr') return;
+  S.corrFs=null; S.corrK=null; S.mesuresCorr=null; S.modeFixe=false; S.modeCorr=null;
+  if(window.scrollY) window.scrollTo(0,0);
+  for(let p=Math.ceil(S.nb/SE_PAR_PAGE)-1;p>=0;p--){ S.page=p; rendreCorrection(); }
+  S.page=Math.min(pageFinale,Math.ceil(S.nb/SE_PAR_PAGE)-1); rendreCorrection();
 }
 // Correction : un calcul long sur les durées passe sur deux lignes (même découpage que pendant la séance)
 function seCorrA(f){ return Object.assign({},f,{t:seFormeAffichage(f.t)}); }
@@ -7568,7 +7576,7 @@ function seQuitter(){
       .then(ok=>{ if(ok) seRetourChoix(); else if(!dejaEnPause&&seSess&&seSess.pauseMode==='simple') sePauseMode('simple'); });
   }else seSortieFin(seRetourChoix,'Quitter cette séance');
 }
-const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run'){ seSess.fsSeance=null; seAjusterTextes(); } else if(seSess.phase==='corr'){ seSess.corrFs=null; seSess.mesuresCorr=null; seAjusterCorrection(); } } };
+const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run'){ seSess.fsSeance=null; seAjusterTextes(); } else if(seSess.phase==='corr'){ seCalculerCorrection(seSess.page||0); } } };
 window.addEventListener('resize',seRecalculer);
 document.addEventListener('fullscreenchange',()=>{ seRecalculer(); setTimeout(seRecalculer,150); setTimeout(seRecalculer,500); });   // la taille de l'écran se stabilise un peu après
 // ---------- Raccourcis clavier ----------
