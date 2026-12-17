@@ -7576,9 +7576,14 @@ function seQuitter(){
       .then(ok=>{ if(ok) seRetourChoix(); else if(!dejaEnPause&&seSess&&seSess.pauseMode==='simple') sePauseMode('simple'); });
   }else seSortieFin(seRetourChoix,'Quitter cette séance');
 }
-const seRecalculer=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run'){ seSess.fsSeance=null; seAjusterTextes(); } else if(seSess.phase==='corr'){ seCalculerCorrection(seSess.page||0); } } };
+// Recalcul de la mise en page après un changement de taille de l'écran (plein écran, redimensionnement…).
+// On attend que la taille ne bouge plus : le plein écran passe par plusieurs tailles intermédiaires, seule la dernière compte.
+const seRecalculerVraiment=()=>{ if(seSess&&ecranActifId()==='EnsSeanceProj'){ seDimensionner(); if(seSess.phase==='run'){ seSess.fsSeance=null; seAjusterTextes(); } else if(seSess.phase==='corr'){ seCalculerCorrection(seSess.page||0); } } };
+let seMinuterie=null;
+const seRecalculer=()=>{ clearTimeout(seMinuterie); seMinuterie=setTimeout(seRecalculerVraiment,150); };
+if(window.ResizeObserver) new ResizeObserver(seRecalculer).observe(document.documentElement);   // se déclenche à chaque changement réel de taille de la fenêtre
 window.addEventListener('resize',seRecalculer);
-document.addEventListener('fullscreenchange',()=>{ seRecalculer(); setTimeout(seRecalculer,150); setTimeout(seRecalculer,500); });   // la taille de l'écran se stabilise un peu après
+document.addEventListener('fullscreenchange',()=>{ seRecalculer(); setTimeout(seRecalculer,500); setTimeout(seRecalculer,1200); });   // la taille de l'écran se stabilise un peu après
 // ---------- Raccourcis clavier ----------
 document.addEventListener('keydown',e=>{
   const S=seSess;
