@@ -389,7 +389,7 @@ body {
 .ens-section { text-align:center; width:100%; margin:30px 0 14px; }
 /* Menu enseignant (smartphone / tablette) : Déconnexion en haut à droite, titre centré dessous */
 #sEnsAdmin .ens-entete { flex-direction:column-reverse; align-items:center; gap:6px; margin-top:24px; }
-#sEnsAdmin .ens-entete > button { align-self:flex-end; }
+#sEnsAdmin .ens-entete > button { align-self:flex-start; }   /* Déconnexion en haut à gauche */
 #sEnsAdmin .ens-entete .app-title { text-align:center; width:100%; }
 html.ens-pc #sEnsAdmin .ens-entete { flex-direction:row; align-items:center; gap:10px; margin-top:40px; }
 /* ---- Mise en page « ordinateur » (espace enseignant uniquement) : classe ens-pc sur <html> ---- */
@@ -480,7 +480,7 @@ html.ens-pc #sEnsAdmin, html.ens-pc #sEnsClasse, html.ens-pc #sEnsEval, html.ens
 html.ens-pc #sEnsTableau { max-width:none; padding-left:20px; padding-right:20px; }
 html.ens-pc #sEnsAdmin .login-box, html.ens-pc #sEnsClasse .login-box, html.ens-pc #sEnsEval .login-box, html.ens-pc #sEnsEleve .login-box, html.ens-pc #sEnsCalculs .login-box,
 html.ens-pc #sEnsAdmin div[style*="max-width"], html.ens-pc #sEnsClasse div[style*="max-width"], html.ens-pc #sEnsEval div[style*="max-width"], html.ens-pc #sEnsEleve div[style*="max-width"], html.ens-pc #sEnsCalculs div[style*="max-width"] { max-width:none !important; }
-html.ens-pc #sEnsAdmin .ens-entete { max-width:none; justify-content:flex-end; }
+html.ens-pc #sEnsAdmin .ens-entete { max-width:none; justify-content:flex-start; }   /* Déconnexion en haut à gauche */
 html.ens-pc #sEnsAdmin .ens-titre-mobile { display:none; }
 html.ens-pc #sEnsAdmin .ens-section.ens-titre-pc { display:block; }
 html.ens-pc #sEnsAdmin .ens-colonnes { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:32px; align-items:start; }
@@ -526,6 +526,8 @@ html.ens-pc #sEnsTableau .tableau-classe td { height:36px; }
 html.ens-pc #sEnsTableau .cel { width:min(30px,84%); height:28px; line-height:28px; }
 /* échelle automatique de tout l'espace enseignant selon la définition de l'écran (valeur calculée par ajusterEchelleEns) */
 html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh / var(--ens-zoom,1)); }
+.case-plein-ens { position:fixed; top:8px; right:12px; z-index:900; align-items:center; gap:4px; background:var(--card); border:1.5px solid var(--surface); border-radius:50px; padding:4px 12px; font-size:0.78rem; font-weight:800; color:var(--text); cursor:pointer; }
+.case-plein-ens input { width:16px; height:16px; accent-color:var(--accent3,#6bcb77); }
 html.ens-pc #sEnsSeanceProj.screen { zoom:1; min-height:100vh; }   /* la séance projetée gère elle-même ses tailles : pas de zoom */
 
 .cadre-creation { background:var(--card); border:2px solid var(--surface); border-radius:16px; padding:16px 18px; margin-top:20px; }
@@ -4461,9 +4463,6 @@ window.MoteurAdaptatif = {
         <div class="eval-label" style="margin-top:0;">Mise en page de mes écrans</div>
         <label class="ens-choix"><input type="radio" name="ensAffichage" value="mobile" onchange="choisirAffichageEns('mobile')"> 📱 Smartphone / tablette</label>
         <label class="ens-choix"><input type="radio" name="ensAffichage" value="pc" onchange="choisirAffichageEns('pc')"> 💻 Ordinateur</label>
-        <div class="eval-label" style="margin-top:10px;">Plein écran</div>
-        <label class="ens-choix"><input type="checkbox" id="ensPleinEcran" onchange="choisirPleinEcranEns(this.checked)"> ⛶ Afficher tous les écrans en plein écran</label>
-        <div class="ens-note-pe" id="ensPleinEcranNote" style="display:none;font-size:0.78rem;color:var(--muted);">Plein écran non disponible sur cet appareil ou ce navigateur.</div>
       </div>
     </div>
 
@@ -7064,7 +7063,7 @@ function rendreCatalogue(){
 // Rien n'est enregistré : ni progression, ni étoiles, ni réglages (les temps modifiés ne valent que pour la séance).
 // ================================================================
 const SE_MAX_NIVEAUX=4, SE_PAR_PAGE=4, SE_PAUSE_FIN_MS=1200;
-let seCasePlein=null, seCat='add', seSub=null, seNiveaux=[], seTempsPerso=null, seNb=12, seSon=true, sePlein=(function(){ try{ return localStorage.getItem('cm_seance_plein')==='1'; }catch(e){ return false; } })(), seReglages=null, seSess=null;
+let seCat='add', seSub=null, seNiveaux=[], seTempsPerso=null, seNb=12, seSon=true, seReglages=null, seSess=null;
 const seNomType=id=>{ const t=catTrouverType(id); return t?catNomType(t):''; };
 function sePreset(L){ try{ return MoteurAdaptatif.tempsReference(seSub,L,seReglages||reglagesActifs||MoteurAdaptatif.reglagesParDefaut); }catch(e){ return null; } }
 // Temps de la séance : par défaut le plus long des temps préréglés des niveaux choisis ; l'enseignant peut le modifier (séance seulement)
@@ -7195,9 +7194,6 @@ function rendreSeance(){
   const nb=catEl('div','se-l1-nb'); nb.appendChild(catEl('span','se-lab','Nombre de calculs')); nb.appendChild(seBlocNb()); l1.appendChild(nb);
   const son=catEl('label','se-son'); const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=seSon; cb.onchange=()=>{ seSon=cb.checked; };
   son.appendChild(cb); son.appendChild(document.createTextNode(' 🔔 Bip à chaque calcul et signal de fin de série')); l1.appendChild(son);
-  const pl=catEl('label','se-son'); const cp=document.createElement('input'); cp.type='checkbox'; seCasePlein=cp; majCasePleinEns();
-  cp.onchange=()=>{ ecrireSePlein(cp.checked); };
-  pl.appendChild(cp); pl.appendChild(document.createTextNode(' ⛶ Plein écran')); pl.title=!pleinDispo()?'Plein écran non disponible sur cet appareil':lirePleinEns()?'Plein écran activé pour tous les écrans (page d’accueil)':'La séance démarre en plein écran'; l1.appendChild(pl);
   const go=catEl('button','btn btn-primary se-lancer','▶ Lancer la séance'); go.type='button'; go.id='seLancer'; go.disabled=!(seSub&&seNiveaux.length); go.onclick=lancerSeance; l1.appendChild(go);
   // droite : calcul à projeter
   d.appendChild(seOnglets()); d.appendChild(seListePanel());
@@ -7216,7 +7212,6 @@ function rendreSeance(){
 // ================================================================
 function lancerSeance(){
   if(!seSub||!seNiveaux.length) return;
-  if(pleinSeanceVoulu()&&pleinDispo()&&!pleinActif()) entrerPlein();   // dans le geste de clic : la séance démarre directement en plein écran
   seInitAudio(); seGarderAudioActif();
   const niveaux=[...seNiveaux], duree=seTempsEffectif()||10;
   const qs=niveaux.map(L=>seTirer(seSub,L,seNb));
@@ -7563,7 +7558,7 @@ function seRetourFin(){ const S=seSess; if(!S) return; S.phase='fin'; seFin(); }
 function seRetourChoix(){
   const S=seSess; if(S) clearInterval(S.timer);
   seArreterVeilleAudio();
-  try{ if(document.fullscreenElement&&!lirePleinEns()) sortirPlein(); }catch(e){}   // le plein écran choisi par l'enseignant reste actif
+
   seSess=null;
   nav('EnsSeance','back',true);   // la projection n'ajoute rien à l'historique du navigateur
   rendreSeance();
@@ -7679,7 +7674,8 @@ function choisirAffichageEns(m){
 }
 appliquerAffichageEns();
 
-// ---- Plein écran pour tous les écrans (choix de l'enseignant, mémorisé sur cet appareil) ----
+// ---- Plein écran : une seule case, en haut à droite de tous les écrans enseignant ----
+// Coché = tous les écrans en plein écran ; décoché = fenêtre normale. Mémorisé sur cet appareil.
 // Un navigateur n'autorise le plein écran qu'après un clic ou une touche : si le choix est « oui » à l'ouverture, il s'active au premier clic.
 const CLE_PLEIN_ENS='cm_ens_plein';
 const pleinDispo=()=>!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
@@ -7687,29 +7683,30 @@ const pleinActif=()=>!!(document.fullscreenElement||document.webkitFullscreenEle
 function lirePleinEns(){ try{ return localStorage.getItem(CLE_PLEIN_ENS)==='1'; }catch(e){ return false; } }
 function ecrirePleinEns(v){ try{ localStorage.setItem(CLE_PLEIN_ENS,v?'1':'0'); }catch(e){} }
 function entrerPlein(){ const d=document.documentElement; try{ const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }
-let pleinSortieProgrammee=false;   // sortie demandée par le programme (fin de séance…) : à ne pas confondre avec une sortie voulue par l'enseignant
-function sortirPlein(){ try{ if(pleinActif()){ pleinSortieProgrammee=true; setTimeout(()=>{ pleinSortieProgrammee=false; },1000); (document.exitFullscreen||document.webkitExitFullscreen).call(document); } }catch(e){} }
-const pleinSeanceVoulu=()=>lirePleinEns()||sePlein;   // plein écran général, ou choix mémorisé pour la séance
-function ecrireSePlein(v){ sePlein=!!v; try{ localStorage.setItem('cm_seance_plein',sePlein?'1':'0'); }catch(e){} }
+function sortirPlein(){ try{ if(pleinActif()) (document.exitFullscreen||document.webkitExitFullscreen).call(document); }catch(e){} }
+function creerCasePleinEns(){
+  if(document.getElementById('casePleinEns')) return;
+  const l=document.createElement('label'); l.id='casePleinEns'; l.className='case-plein-ens'; l.style.display='none';
+  const c=document.createElement('input'); c.type='checkbox'; c.onchange=()=>choisirPleinEcranEns(c.checked);
+  l.appendChild(c); l.appendChild(document.createTextNode(' ⛶ Plein écran')); document.body.appendChild(l);
+}
 function majCasePleinEns(){
-  const c=document.getElementById('ensPleinEcran'), n=document.getElementById('ensPleinEcranNote');
-  if(c){ c.disabled=!pleinDispo(); c.checked=pleinDispo()&&lirePleinEns(); }
-  if(n) n.style.display=pleinDispo()?'none':'block';
-  if(seCasePlein&&seCasePlein.isConnected){ seCasePlein.checked=pleinDispo()&&pleinSeanceVoulu(); seCasePlein.disabled=!pleinDispo()||lirePleinEns(); }   // coché d'office si le plein écran est choisi pour tous les écrans
+  creerCasePleinEns();
+  const l=document.getElementById('casePleinEns'), c=l.querySelector('input'), id=(typeof ecranActifId==='function')?ecranActifId():null;
+  c.checked=pleinDispo()&&(lirePleinEns()||pleinActif()); c.disabled=!pleinDispo();
+  l.title=pleinDispo()?'Tous les écrans en plein écran':'Plein écran non disponible sur cet appareil ou ce navigateur';
+  l.style.display=(id&&id.indexOf('Ens')===0&&id!=='EnsSeanceProj')?'flex':'none';   // écrans enseignant ; la séance projetée a son propre bouton ⛶
 }
-function choisirPleinEcranEns(oui){
-  ecrirePleinEns(oui); if(oui) entrerPlein(); else sortirPlein(); majCasePleinEns();
-}
+function choisirPleinEcranEns(oui){ ecrirePleinEns(oui); if(oui) entrerPlein(); else sortirPlein(); majCasePleinEns(); }
 function pleinEcranAuPremierClic(){   // choix « oui » mémorisé : le navigateur exige un geste de l'utilisateur
   if(!pleinDispo()||!lirePleinEns()||pleinActif()) return;
   const lancer=()=>{ ['click','touchend','keydown'].forEach(e=>document.removeEventListener(e,lancer,true)); if(lirePleinEns()&&!pleinActif()) entrerPlein(); };
   ['click','touchend','keydown'].forEach(e=>document.addEventListener(e,lancer,true));
 }
+let pleinDechargement=false;   // rechargement de la page : la sortie automatique du plein écran ne doit pas effacer le choix
+window.addEventListener('beforeunload',()=>{ pleinDechargement=true; }); window.addEventListener('pagehide',()=>{ pleinDechargement=true; });
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
-  if(!pleinActif()){
-    if(pleinSortieProgrammee) pleinSortieProgrammee=false;       // fin de séance : les choix mémorisés ne changent pas
-    else { ecrirePleinEns(false); ecrireSePlein(false); }        // sortie voulue (Échap, bouton ⛶…) : tout est décoché
-  } else if(!lirePleinEns()&&ecranActifId()==='EnsSeanceProj') ecrireSePlein(true);   // entrée par le bouton ⛶ de la séance : mémorisé pour la séance
+  if(!pleinDechargement) ecrirePleinEns(pleinActif());   // entrée ou sortie, par n'importe quel moyen (case, Échap, bouton ⛶, F11) : le choix suit l'état réel
   majCasePleinEns();
 }));
 majCasePleinEns(); pleinEcranAuPremierClic();
@@ -8319,6 +8316,7 @@ function nav(screenNum, dir='fwd', depuisHistorique=false) {
   if(screenNum===3&&typeof preparerChoixNiveau==='function') preparerChoixNiveau(dir!=='back');
   if(typeof viderChampsConnexion==='function') viderChampsConnexion();
   if(!depuisHistorique) majHistoriqueEcran(idCible,idPrec);
+  if(typeof majCasePleinEns==='function') majCasePleinEns();
 }
 // ================================================================
 // SCREEN 1 → 2 : select category
