@@ -409,7 +409,8 @@ html.ens-pc #sEnsEval .ens-eval-entete > div:first-child, html.ens-pc #sEnsRegla
 html.ens-pc #sEnsEval .ens-eval-entete > .app-title, html.ens-pc #sEnsReglages .ens-eval-entete > .app-title, html.ens-pc #sEnsClasse .ens-eval-entete > .app-title { flex:1; text-align:center; margin:0 !important; }
 .reg-save-haut { display:none; }
 .recomp-entete { display:contents; }
-#sEnsRecomp #recompGlobalNote { width:100%; max-width:560px; box-sizing:border-box; margin-top:16px; }
+#sEnsRecomp #recompGlobalNote { width:100%; max-width:560px; box-sizing:border-box; margin:16px auto 0; text-align:center; }
+#sEnsRecomp .rc-note { text-align:center; }
 .rar-panel[hidden] { display:none; }
 .rar-tabs { grid-template-columns:repeat(4,1fr); margin:12px 0 4px; }
 html.ens-pc #sEnsRecomp { max-width:none; padding-left:28px; padding-right:28px; }
@@ -451,7 +452,8 @@ html.ens-pc #sEnsRecomp .boutique-grille { grid-template-columns:repeat(auto-fil
 .btn-save-haut .reg-disk { display:inline-block; filter:grayscale(1); opacity:0.4; transition:opacity .2s; }
 .btn-save-haut.reg-modif .reg-disk { filter:none; opacity:1; }
 .btn-save-haut.reg-modif { box-shadow:0 0 0 2px var(--accent2) inset; }
-#sEnsCalculs .ens-ligne-haut { max-width:none; margin:0; }   /* Retour + Enregistrer tout à gauche de l'écran */
+#sEnsCalculs .ens-ligne-haut { max-width:none; margin:0; flex-wrap:nowrap; padding-right:50px; box-sizing:border-box; }   /* 50 px = icône plein écran (38) + même écart que celui de « Enregistrer » */
+#sEnsCalculs #calcTitre { flex:1 1 0; min-width:0; margin:0 !important; text-align:center; font-size:clamp(0.9rem,3.8vw,1.8rem) !important; line-height:1.2; overflow-wrap:anywhere; }   /* Retour + Enregistrer tout à gauche de l'écran */
 html.ens-pc #sEnsCalculs { max-width:none; }
 .reg-titre-bloc { display:contents; }
 .reg-titre-bloc .progres-legende { max-width:520px; margin:2px auto 10px; }
@@ -473,7 +475,7 @@ html.ens-pc #sEnsReglages .reg-save-haut small { font-size:0.78rem; font-weight:
 html.ens-pc #sEnsReglages .reg-save-haut small:empty { display:none; }
 html.ens-pc #sEnsReglages .reg-titre-bloc { display:block; flex:1; text-align:center; }
 html.ens-pc #sEnsReglages .reg-titre-bloc .app-title { margin:0 !important; }
-html.ens-pc #sEnsReglages .reg-titre-bloc .progres-legende { max-width:none; margin:4px 0 0; }
+html.ens-pc #sEnsReglages .reg-titre-bloc .progres-legende { max-width:none; margin:4px 0 0; text-align:center; }
 .fiche-cat-titre { font-weight:800; font-size:0.95rem; color:var(--clr); border-bottom:3px solid var(--clr); padding:0 2px 5px; margin-bottom:8px; }
 .fiche-cat { display:flex; flex-direction:column; gap:7px; }
 html.ens-pc #sEnsAdmin, html.ens-pc #sEnsClasse, html.ens-pc #sEnsEval, html.ens-pc #sEnsEleve, html.ens-pc #sEnsCalculs { max-width:1280px; padding-left:28px; padding-right:28px; }
@@ -529,7 +531,6 @@ html.ens-pc .screen[id^="sEns"] { zoom:var(--ens-zoom,1); min-height:calc(100vh 
 /* Place réservée à l'icône plein écran, en haut à droite : les titres et noms se décalent au lieu de passer dessous */
 #sEnsEleve > div:first-child { box-sizing:border-box; padding-right:46px; }
 .ens-entete, .ens-tab-entete { box-sizing:border-box; padding-right:46px; }
-#sEnsReglages .progres-legende { box-sizing:border-box; padding-right:46px; }
 .pe-icone { position:absolute; z-index:900; cursor:pointer; border:none; font-family:inherit; }
 html.ens-pc #sEnsSeanceProj.screen { zoom:1; min-height:100vh; }   /* la séance projetée gère elle-même ses tailles : pas de zoom */
 
@@ -730,6 +731,11 @@ html.ens-pc #sEnsSeanceProj.screen { zoom:1; min-height:100vh; }   /* la séance
 .cel.vide { background:transparent; color:var(--muted); opacity:0.45; }
 .reg-label { font-size:0.8rem; font-weight:800; margin:14px 0 4px; }
 .reg-grille { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:0 32px; }
+.reg-param { display:flex; flex-direction:column; justify-content:flex-end; }                      /* secours : le champ reste en bas du bloc */
+@supports (grid-template-rows:subgrid) {
+  .reg-param { display:grid; grid-row:span 2; grid-template-rows:subgrid; gap:0; }               /* les libellés d'une même ligne partagent la même hauteur : les cases sont alignées */
+  .reg-param .reg-label { align-self:end; }
+}
 .reg-pied { margin-top:14px; }
 .reg-statut { text-align:center; font-size:0.8rem; font-weight:800; min-height:1.2em; margin:10px 0 2px; }
 .res-prog { text-align:center; font-weight:800; font-size:1.05rem; margin:4px 0 2px; width:100%; }
@@ -4531,7 +4537,8 @@ window.MoteurAdaptatif = {
   <button class="btn btn-secondary reg-save-haut" id="regBtnHaut" style="visibility:hidden;" onclick="enregistrerReglages()"><span><span class="reg-disk">💾</span> Enregistrer</span><small id="regStatutHaut"></small></button>
   <div class="reg-titre-bloc">
     <div class="app-title" style="margin-top:18px;font-size:1.8rem;">⚙️ Paramètres de progression</div>
-    <div class="progres-legende">Ces paramètres valent pour TOUTES TES CLASSES : ils règlent les points qu’un élève gagne ou perd, et ceux qu’il lui faut pour passer au palier suivant. (Les temps de réponse se règlent dans le « Répertoire des calculs ».)</div>
+    <div class="progres-legende">Ces paramètres valent pour TOUTES LES CLASSES</div>
+    <div class="progres-legende">(Les temps de réponse se règlent dans le « Répertoire des calculs ».)</div>
   </div>
   </div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
@@ -4546,8 +4553,8 @@ window.MoteurAdaptatif = {
   <div class="ens-ligne-haut">
     <button class="btn btn-secondary" style="padding:9px 16px;font-size:0.85rem;" onclick="quitterCalculs()">← Retour</button>
     <button class="btn btn-secondary btn-save-haut" id="calcBtnHaut" style="visibility:hidden;" onclick="enregistrerCalculs()"><span><span class="reg-disk">💾</span> Enregistrer</span></button>
+    <div class="app-title" id="calcTitre">🧮 Choix des calculs</div>
   </div>
-  <div class="app-title" id="calcTitre" style="margin-top:18px;font-size:1.8rem;">🧮 Choix des calculs</div>
   <div class="login-box" style="margin-top:12px;max-width:520px;">
     <div class="progres-legende" id="calcLegende"></div>
     <div id="calcCorps"></div>
