@@ -7701,14 +7701,28 @@ function positionnerPleinEns(){
   bt.style.top=Math.round(r.top+window.scrollY+(r.height-h)/2)+'px';
   bt.style.left=Math.round(Math.max(...bords)+window.scrollX-w)+'px';
 }
-let pleinObs=null, pleinEcranObserve=null;
+let pleinObs=null, pleinEcranObserve=null, pleinJeton=0;
+// L'écran met un instant à se mettre en page (zoom, polices, contenu) : on garde l'icône invisible jusqu'à ce que sa position ne bouge plus,
+// pour qu'elle apparaisse directement au bon endroit.
+function montrerPleinQuandStable(bt){
+  const jeton=++pleinJeton, t0=performance.now(); let derniere='', stables=0;
+  bt.style.visibility='hidden';
+  const tick=()=>{
+    if(jeton!==pleinJeton) return;
+    positionnerPleinEns();
+    const cle=bt.style.left+'|'+bt.style.top; stables=(cle===derniere)?stables+1:0; derniere=cle;
+    if(stables>=4||performance.now()-t0>800){ bt.style.visibility=''; return; }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
 function majCasePleinEns(){
   creerCasePleinEns();
   const bt=document.getElementById('casePleinEns'), id=(typeof ecranActifId==='function')?ecranActifId():null;
   bt.disabled=!pleinDispo();
   bt.title=pleinDispo()?'Plein écran (tous les écrans)':'Plein écran non disponible sur cet appareil ou ce navigateur';
   bt.style.display=(id&&id.indexOf('Ens')===0&&id!=='EnsSeanceProj')?'':'none';   // écrans enseignant ; la séance projetée a le même bouton dans sa barre
-  positionnerPleinEns(); requestAnimationFrame(positionnerPleinEns); setTimeout(positionnerPleinEns,200);
+  if(bt.style.display!=='none') montrerPleinQuandStable(bt);
   const ecran=document.querySelector('.screen.active');
   if(window.ResizeObserver&&ecran&&ecran!==pleinEcranObserve){ if(pleinObs) pleinObs.disconnect(); pleinObs=new ResizeObserver(positionnerPleinEns); pleinObs.observe(ecran); pleinEcranObserve=ecran; }
 }
