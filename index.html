@@ -1170,7 +1170,7 @@ body:has(.tr-ecran) #casePleinEns { display:none !important; }
 .tr-ecran .tr-cols { align-items:stretch; }
 .tr-ecran .tr-cols > div { display:flex; flex-direction:column; min-width:0; }
 .tr-ecran .tr-cols .cat-col-titre { text-align:center; }
-.tr-ecran .tr-cols > div:last-child { justify-content:center; }
+.tr-ecran .tr-cols > div:last-child { justify-content:flex-start; }
 #sEnsCatalogue .cat-col-titre { text-align:center; }
 .tr-ecran .tr-rail .cat-pal-et { width:auto; min-width:8.6em; flex-shrink:0; }
 .tr-ecran .tr-pal .tr-info { min-width:0; }
@@ -1219,6 +1219,13 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .tr-ecran .tr-eleve .corps { flex:1 1 0; }
 .tr-ecran .tr-eleve .nom { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .tr-ecran .tr-eleve .tr-coef { margin:0; flex-shrink:0; gap:3px; }
+.tr-ecran .tr-page.large .tr-sections { margin-bottom:1.8em; }
+.tr-ecran .cat-pals.tr-grille:not(.tr-eleves) { display:flex; flex-direction:column; gap:3px; max-width:720px; margin:0 auto 8px; }
+.tr-ecran .tr-grille:not(.tr-eleves) .tr-ligne { padding:1px 12px; align-items:center; }
+.tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-ligne { width:auto; flex-shrink:0; }
+.tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-inp { padding-top:0; padding-bottom:0; font-size:0.95rem; width:4em; }
+.tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-fl { height:0.95em; }
+.tr-ecran .tr-grille:not(.tr-eleves) ~ .btn { display:block; margin:0 auto; }
 .tr-barre { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-bottom:10px; }
 .tr-titre-coef { font-weight:800; font-size:1.2rem; }
 .tr-barre .tr-classes { flex:1; width:auto; margin:0; }
