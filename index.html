@@ -1114,14 +1114,13 @@ body.cat-proport { --clr-active: #0652dd; }
 #sEnsCatalogue { justify-content:flex-start; }
 html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:28px; }
 .tr-ecran { position:fixed; inset:0; z-index:250; overflow:auto; background:var(--bg); color:var(--text); color-scheme:dark; padding:16px 14px 40px; }
-.tr-page { max-width:900px; margin:0 auto; }
+.tr-page { max-width:1040px; margin:0 auto; }
 .tr-retour { padding:9px 16px; font-size:0.85rem; margin-top:4px; }
 .tr-titre { text-align:center; margin:8px 0; }
 .tr-statut { text-align:center; font-weight:800; font-size:0.85rem; color:var(--muted); min-height:1.4em; margin-bottom:6px; }
-.tr-cols { display:grid; grid-template-columns:minmax(0,260px) minmax(0,1fr); gap:16px; align-items:start; }
+.tr-cols { display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:16px; align-items:start; }
 @media (max-width:640px){ .tr-cols { grid-template-columns:1fr; } }
 .tr-pal { cursor:default; align-items:center; }
-.tr-grille { max-width:560px; margin:0 auto 12px; }
 .tr-ligne { cursor:default; align-items:center; }
 .tr-detail { flex:1; min-width:0; font-weight:700; font-size:0.85rem; }
 .tr-nom { font-weight:800; font-size:0.95rem; }
@@ -1130,6 +1129,22 @@ html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:
 .tr-mode { display:inline-flex; gap:4px; background:var(--surface); border-radius:10px; padding:3px; }
 .tr-mode button { border:none; border-radius:8px; padding:6px 12px; background:transparent; color:var(--muted); font-family:'Nunito',sans-serif; font-weight:800; font-size:0.8rem; cursor:pointer; }
 .tr-mode button.on { background:var(--clr); color:#102a14; }
+.tr-haut { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; }
+.tr-boutons { display:flex; gap:8px; }
+.tr-boutons .btn { width:auto; margin:0; white-space:nowrap; }
+.tr-haut .tr-titre { margin:0; white-space:nowrap; font-size:clamp(1rem,3.6vw,1.8rem); }
+.tr-ecran .cat-onglets { grid-template-columns:repeat(6,1fr); }
+.tr-ecran .tr-sections { display:flex; justify-content:center; }
+.tr-sections .progres-onglet { width:calc((100% - 35px)/6); }
+@media (max-width:640px){ .tr-ecran .cat-onglets { grid-template-columns:repeat(3,1fr); } .tr-sections .progres-onglet { width:calc((100% - 14px)/3); }
+  .tr-haut { grid-template-columns:1fr; justify-items:center; } }
+.tr-ecran .cat-liste { gap:4px; }
+.tr-ecran .cat-comp { padding:6px 8px; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-page.large { max-width:1200px; }
+.tr-grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:6px; margin-bottom:10px; }
+.tr-page.large .tr-ligne { padding:6px 10px; gap:8px; }
+.tr-page.large .tr-info { margin-top:0; }
+.tr-page.large .cat-vide { grid-column:1/-1; }
 .cat-wrap { width:100%; }
 .cat-haut { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:100%; margin-top:6px; }
 .cat-haut .app-title { margin:0; width:100%; text-align:center; }
@@ -4737,7 +4752,7 @@ window.MoteurAdaptatif = {
       <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirRecompensesGlobales()">🎁 Récompenses pour toutes les classes</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirCalculs()">🧮 Choix des calculs (toutes les classes)</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirReglages()">⚙️ Paramètres de progression</button>
-      <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="trOuvrir()"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-0.25em" aria-hidden="true"><rect x="9.5" y="0.8" width="5" height="3" rx="1" fill="#ffd93d"/><circle cx="12" cy="13.5" r="10" fill="#4d96ff"/><circle cx="12" cy="13.5" r="7.4" fill="#fff"/><path d="M12 13.5V6.1a7.4 7.4 0 0 1 7.4 7.4z" fill="#6bcb77"/><path d="M12 8.5v5l3.6 2.4" stroke="#ff6b6b" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Temps de réponse</button>
+      <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="trOuvrir()"><svg viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-0.25em" aria-hidden="true"><rect x="9.5" y="0.8" width="5" height="3" rx="1" fill="#ffd93d"/><circle cx="12" cy="13.5" r="10" fill="#4d96ff"/><circle cx="12" cy="13.5" r="8.7" fill="#fff"/><path d="M12 13.5V4.8a8.7 8.7 0 0 1 8.7 8.7z" fill="#6bcb77"/><path d="M12 8.5v5l3.6 2.4" stroke="#ff6b6b" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg> Temps de réponse</button>
       <div class="ens-affichage">
         <div class="eval-label" style="margin-top:0;">Mise en page de mes écrans</div>
         <label class="ens-choix"><input type="radio" name="ensAffichage" value="mobile" onchange="choisirAffichageEns('mobile')"> 📱 Smartphone / tablette</label>
@@ -11266,19 +11281,34 @@ async function trRattrapage(r){   // à la connexion de l'enseignant
     const l=await F.getDoc(trRef('reponsesTemps',uid,'calculs',cle));
     if(l.exists()){await trMajTemps(uid,cle,0,l.data().l,P);} }
 }
-const TR_CHRONO='<svg viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-0.25em;-webkit-text-fill-color:initial" aria-hidden="true"><rect x="9.5" y="0.8" width="5" height="3" rx="1" fill="#ffd93d"/><path d="M18 5.5l2.2-2 1.6 1.7-2.1 2z" fill="#ff9f43"/><circle cx="12" cy="13.5" r="10" fill="#4d96ff"/><circle cx="12" cy="13.5" r="7.4" fill="#fff"/><path d="M12 13.5V6.1a7.4 7.4 0 0 1 7.4 7.4z" fill="#6bcb77"/><path d="M12 8.5v5l3.6 2.4" stroke="#ff6b6b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const TR_CHRONO='<svg viewBox="0 0 24 24" width="1.25em" height="1.25em" style="vertical-align:-0.25em;-webkit-text-fill-color:initial" aria-hidden="true"><rect x="9.5" y="0.8" width="5" height="3" rx="1" fill="#ffd93d"/><path d="M18 5.5l2.2-2 1.6 1.7-2.1 2z" fill="#ff9f43"/><circle cx="12" cy="13.5" r="10" fill="#4d96ff"/><circle cx="12" cy="13.5" r="8.7" fill="#fff"/><path d="M12 13.5V4.8a8.7 8.7 0 0 1 8.7 8.7z" fill="#6bcb77"/><path d="M12 8.5v5l3.6 2.4" stroke="#ff6b6b" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>';
 async function trOuvrir(){
   const F=window.FirebaseApp, uid=F.auth.currentUser.uid;
   const el=(p,tag,cls,txt)=>{const n=document.createElement(tag||'div');if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;if(p)p.appendChild(n);return n;};
   const fond=el(document.body,'div','tr-ecran'), page=el(fond,'div','tr-page');
-  const retour=el(page,'button','btn btn-secondary tr-retour','← Retour');retour.onclick=()=>fond.remove();
-  el(page,'h2','app-title tr-titre').innerHTML=TR_CHRONO+' Temps de réponse';
-  const st=el(page,'div','tr-statut','⏳ Chargement…'), sections=el(page,'div','progres-onglets eval-tabs cat-onglets'), corps=el(page,'div');
+  const haut=el(page,'div','tr-haut'), gauche=el(haut,'div','tr-boutons');
+  const retour=el(gauche,'button','btn btn-secondary tr-retour','← Retour');retour.onclick=()=>fond.remove();
+  const save=el(gauche,'button','btn btn-secondary btn-save-haut tr-retour');save.innerHTML='<span><span class="reg-disk">💾</span> Enregistrer</span>';save.style.visibility='hidden';
+  el(haut,'h2','app-title tr-titre').innerHTML=TR_CHRONO+' Temps de réponse';
+  const st=el(page,'div','tr-statut','⏳ Chargement…'), sections=el(page,'div','progres-onglets eval-tabs cat-onglets tr-sections'), corps=el(page,'div');
   try{
     const snap=await F.getDoc(trRef('reglages',uid)), data=snap.exists()?snap.data():{};
     const reg=reglagesFusionnes(data); await trRattrapage(reg); const listes=await trListes(uid); let P=trP(reg);
     data.tempsFixes=data.tempsFixes||{}; st.textContent='';
-    const publier=async()=>{st.textContent='Enregistrement…';try{await F.setDoc(trRef('reglages',uid),data);const k=await publierReglagesPourEleves(data);reglagesActifs=Object.assign(reglagesFusionnes(data),{_adapt:reg._adapt});P=trP(reglagesActifs);st.textContent=k.length?'Copie impossible : '+k.join(', '):'Enregistré ✓';}catch(e){st.textContent='Échec de l’enregistrement';}};
+    let attAdapt={}, attCoef={}; const cliche=()=>JSON.stringify([data.tempsFixes,data.tr||{}],(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([,x])=>typeof x!=='object'||Object.keys(x).length).sort()):v);
+    let depart=cliche();
+    save.onclick=async()=>{if(!modifie())return;st.textContent='Enregistrement…';
+      try{
+        for(const [cle,x] of Object.entries(attAdapt)){await F.updateDoc(trRef('tempsAdaptatifs',uid),{k:cle,[cle]:x});reg._adapt[cle]=x;delete attAdapt[cle];}
+        for(const [e,v] of Object.entries(attCoef)){await F.updateDoc(trRef('profilsEleves',e),{coefTemps:v});eleves.find(o=>o.u===e).coef=v;delete attCoef[e];}
+        let echecs=[];if(cliche()!==depart){await F.setDoc(trRef('reglages',uid),data);echecs=await publierReglagesPourEleves(data);depart=cliche();}
+        reglagesActifs=Object.assign(reglagesFusionnes(data),{_adapt:reg._adapt});P=trP(reglagesActifs);
+        dessiner();st.textContent=echecs.length?'Copie impossible : '+echecs.join(', '):'Enregistré ✓';
+      }catch(e){console.warn(e);st.textContent='Échec de l’enregistrement';}marquer();};
+    const modifie=()=>cliche()!==depart||Object.keys(attAdapt).length>0||Object.keys(attCoef).length>0;
+    const marquer=()=>{save.classList.toggle('reg-modif',modifie());if(modifie())st.textContent='';};
+    save.style.visibility='visible';
+    retour.onclick=async()=>{if(!modifie()||await confirmerQuitterSansEnregistrer())fond.remove();};
     // champ sombre avec flèches, comme dans le répertoire
     const champ=(p,val,min,pas,max,change)=>{const l=el(p,'div','cat-pal-ligne'), i=el(l,'input','cat-pal-inp');i.type='text';i.inputMode='decimal';i.value=val;
       const poser=v=>{v=Math.round(Math.min(max,Math.max(min,v))*100)/100;i.value=v;change(v);};
@@ -11290,12 +11320,11 @@ async function trOuvrir(){
       el(et,'span',null,'⭐'.repeat(n));
       const d=el(c,'div','tr-detail'); if(absent){el(d,'div','tr-info','Non abordé');continue;}
       const id=sub, cle=id+'_'+n, fixe=()=>data.tempsFixes[id]&&data.tempsFixes[id][n], a=reg._adapt[cle];
-      const val=fixe()||(a&&a.t)||TEMPS_REF[id][n-1];
-      const ecrire=async(v,enFixe)=>{const avait=fixe();
-        try{ if(enFixe){(data.tempsFixes[id]=data.tempsFixes[id]||{})[n]=v;await publier();}
-        else{if(avait)delete data.tempsFixes[id][n];
-          const x={t:v,n:0,h:0,d:Date.now(),nb:(listes[cle]||[]).length};await F.updateDoc(trRef('tempsAdaptatifs',uid),{k:cle,[cle]:x});reg._adapt[cle]=x;
-          if(avait)await publier();else st.textContent='Enregistré ✓';}}catch(e){st.textContent='Échec de l’enregistrement';}
+      const val=fixe()||(attAdapt[cle]&&attAdapt[cle].t)||(a&&a.t)||TEMPS_REF[id][n-1];
+      const ecrire=(v,enFixe)=>{
+        if(enFixe){(data.tempsFixes[id]=data.tempsFixes[id]||{})[n]=v;delete attAdapt[cle];}
+        else{if(fixe())delete data.tempsFixes[id][n];
+          if(v!==((a&&a.t)||TEMPS_REF[id][n-1]))attAdapt[cle]={t:v,n:0,h:0,d:Date.now(),nb:(listes[cle]||[]).length};else delete attAdapt[cle];}
         dessiner();};
       champ(rail,val,1,1,600,v=>ecrire(Math.round(v),!!fixe()));
       const m=el(d,'div','tr-mode');[['Adaptatif',false],['Fixe',true]].forEach(([nom,f])=>{const b=el(m,'button',!!fixe()===f?'on':'',nom);b.onclick=()=>{if(!!fixe()!==f)ecrire(val,f);};});
@@ -11307,8 +11336,8 @@ async function trOuvrir(){
       if(pr.exists())eleves.push({u,c:c.nom,nom:[e.prenom,e.nom].filter(Boolean).join(' ')||e.identifiant||u,coef:pr.data().coefTemps||1});}
     const toutes=Object.values(listes).flat(), taux=l=>l.length?l.filter(o=>o.r==='a').length*100/l.length:0;
     const dessiner=()=>{
-      const y=fond.scrollTop; corps.innerHTML=''; sections.innerHTML='';
-      [['temps','Temps par calcul'],['eleves','Élèves'],['params','Paramètres']].forEach(([k,n])=>{el(sections,'button','progres-onglet'+(vue===k?' selected':''),n).onclick=()=>{vue=k;st.textContent='';dessiner();};});
+      const y=fond.scrollTop; corps.innerHTML=''; sections.innerHTML=''; page.classList.toggle('large',vue!=='temps');
+      [['temps','Temps par calcul'],['eleves','Élèves'],['params','Paramètres']].forEach(([k,n])=>{el(sections,'button','progres-onglet'+(vue===k?' selected':''),n).onclick=()=>{vue=k;st.textContent='';fond.scrollTop=0;dessiner();};});
       if(vue==='temps'){
         const w=el(corps,'div','cat-wrap');w.style.setProperty('--clr',COULEURS_CAT[cat]);
         const tabs=el(w,'div','progres-onglets eval-tabs cat-onglets');
@@ -11322,14 +11351,14 @@ async function trOuvrir(){
         eleves.forEach(e=>{const c=el(g,'div','cat-pal tr-ligne'), t=el(c,'div','tr-detail');el(t,'div','tr-nom',e.nom);el(t,'div','tr-info',e.c);
           const mien=toutes.filter(o=>o.e===trAnon(e.u));
           if(mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');
-          el(c,'span','tr-info','Coefficient ×');champ(c,e.coef,0.5,0.1,3,async v=>{try{await F.updateDoc(trRef('profilsEleves',e.u),{coefTemps:v});e.coef=v;st.textContent='Coefficient enregistré ✓';}catch(x){st.textContent='Échec';}});});
+          el(c,'span','tr-info','Coefficient ×');champ(c,attCoef[e.u]??e.coef,0.5,0.1,3,v=>{if(v===e.coef)delete attCoef[e.u];else attCoef[e.u]=v;marquer();});});
       }else{
         const g=el(corps,'div','cat-pals tr-grille');
         for(const k in TR_DEF){const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);
-          champ(c,P[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});P[k]=v;publier();});}
-        el(corps,'button','btn btn-secondary tr-retour','Rétablir les valeurs par défaut').onclick=async()=>{delete data.tr;await publier();dessiner();};
+          champ(c,(data.tr&&data.tr[k])??TR_DEF[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();});}
+        el(corps,'button','btn btn-secondary tr-retour','Rétablir les valeurs par défaut').onclick=()=>{delete data.tr;dessiner();};
       }
-      fond.scrollTop=y;
+      fond.scrollTop=y; marquer();
     };
     dessiner();
   }catch(e){console.warn(e);st.textContent='Chargement impossible : vérifiez la connexion et que les nouvelles règles sont publiées.';}
