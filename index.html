@@ -1155,9 +1155,14 @@ body:has(.tr-ecran) #casePleinEns { display:none !important; }
 .tr-ecran .tr-pal .tr-info { margin:0; }
 .tr-ecran .tr-mode { flex-shrink:0; }
 .tr-ecran .tr-mode button { padding:4px 9px; }
-.tr-ecran .tr-grille.tr-eleves { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.tr-ecran .tr-grille.tr-eleves { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 14px; }
+.tr-ecran .tr-eleve { margin:0; align-items:center; }
+.tr-ecran .tr-eleve .corps { flex:1; min-width:0; }
+.tr-coef { display:flex; align-items:center; gap:6px; margin-top:4px; }
+.tr-coef .cat-pal-ligne { width:auto; --clr:var(--accent3); }
+.tr-ecran .tr-cols > div:last-child .cat-col-titre { margin-bottom:1.6em; }
 .tr-eleves .tr-nom { overflow-wrap:anywhere; font-size:0.88rem; }
-@media (max-width:640px){ .tr-ecran .tr-grille.tr-eleves { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px){ .tr-ecran .tr-grille.tr-eleves { grid-template-columns:1fr; } }
 .tr-classes { flex-wrap:wrap; justify-content:center; }
 .tr-ecran .tr-haut .tr-plein { position:static; }
 .tr-ecran .tr-sections { display:flex; width:100%; max-width:none; gap:7px; }
@@ -11373,10 +11378,12 @@ async function trOuvrir(){
         classes.forEach(c=>{el(ong,'button','onglet-classe'+(c.id===classe?' selected':''),c.nom).onclick=()=>{classe=c.id;dessiner();};});
         const g=el(corps,'div','cat-pals tr-grille tr-eleves'), liste=eleves.filter(e=>e.cid===classe);
         if(!liste.length)el(g,'div','cat-vide',classes.length?'Aucun élève dans cette classe.':'Aucune classe.');
-        liste.forEach(e=>{const c=el(g,'div','cat-pal tr-ligne'), t=el(c,'div','tr-detail');el(t,'div','tr-nom',e.nom);
+        liste.sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(e=>{
+          const c=el(g,'div','admin-list-item admin-ens tr-eleve');c.innerHTML=avatarHtmlEns(e.avatar);
+          const t=el(c,'div','corps');el(t,'div','nom',e.nom);el(t,'div','detail','Coefficient de temps de réponse');
+          const lc=el(t,'div','tr-coef');el(lc,'span','tr-info','×');champ(lc,attCoef[e.u]??e.coef,0.5,0.1,3,v=>{if(v===e.coef)delete attCoef[e.u];else attCoef[e.u]=v;marquer();});
           const mien=toutes.filter(o=>o.e===trAnon(e.u));
-          if(mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');
-          el(c,'span','tr-info','×');champ(c,attCoef[e.u]??e.coef,0.5,0.1,3,v=>{if(v===e.coef)delete attCoef[e.u];else attCoef[e.u]=v;marquer();});});
+          if(mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');});
       }else{
         const g=el(corps,'div','cat-pals tr-grille');
         for(const k in TR_DEF){const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);
@@ -11393,7 +11400,7 @@ async function trOuvrir(){
     classes=cl; classe=cl[0]&&cl[0].id; pret=true; corps.style.pointerEvents=''; save.style.visibility='visible'; dessiner();
     const lots=await Promise.all(cl.map(async c=>Promise.all((await F.listerEleves(c.id)).map(async e=>{
       const id=e.uid||e.id, pr=await F.getDoc(trRef('profilsEleves',id));
-      return pr.exists()?{u:id,cid:c.id,nom:[e.prenom,e.nom].filter(Boolean).join(' ')||e.identifiant||id,coef:pr.data().coefTemps||1}:null;}))));
+      return pr.exists()?{u:id,cid:c.id,nom:[e.prenom,e.nom].filter(Boolean).join(' ')||e.identifiant||id,coef:pr.data().coefTemps||1,avatar:pr.data().avatar||null}:null;}))));
     eleves.push(...lots.flat().filter(Boolean)); if(vue==='eleves')dessiner();
     trRattrapage(reg).then(()=>{if(!modifie())dessiner();}).catch(e=>console.warn('rattrapage :',e));
   }catch(e){console.warn(e);st.textContent='Chargement impossible : vérifiez la connexion et que les nouvelles règles sont publiées.';}
