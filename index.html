@@ -11103,6 +11103,9 @@ function printResults(){
   .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
   .ctrl-btn{padding:8px 16px;border-radius:50px;border:2px solid var(--surface);background:var(--surface);color:var(--text);font-size:0.9rem;font-weight:700;cursor:pointer;}
   .ctrl-btn:hover{border-color:var(--muted);}
+  .bascule{display:inline-grid;justify-items:center;}
+  .bascule span{grid-area:1/1;white-space:nowrap;}
+  .bascule .cache{visibility:hidden;}
   .size-btn{width:34px;height:34px;border-radius:50%;border:2px solid var(--surface);background:var(--surface);color:var(--text);font-size:1.1rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   table{width:100%;border-collapse:collapse;font-size:var(--fs);}
   th{padding:10px 16px;text-align:left;font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:var(--muted);border-bottom:2px solid var(--surface);}
@@ -11126,8 +11129,7 @@ function printResults(){
   <div class="controls">
     <button class="size-btn" onclick="changeSize(-0.15)">−</button>
     <button class="size-btn" onclick="changeSize(0.15)">+</button>
-    <button class="ctrl-btn" onclick="revealAll()">👁 Tout révéler</button>
-    <button class="ctrl-btn" onclick="hideAll()">🚫👁 Tout masquer</button>
+    <button class="ctrl-btn bascule" onclick="basculerTout(this)"><span>👁 Tout révéler</span><span class="cache">🚫👁 Tout masquer</span></button>
   </div>
 </header>
 
@@ -11145,6 +11147,7 @@ function printResults(){
 
 <script>
 function revealRow(tr){tr.classList.toggle('revealed');}
+function basculerTout(b){const s=b.children;const reveler=s[1].classList.contains('cache');reveler?revealAll():hideAll();s[0].classList.toggle('cache',reveler);s[1].classList.toggle('cache',!reveler);}
 function revealAll(){document.querySelectorAll('.calc-row').forEach(tr=>tr.classList.add('revealed'));}
 function hideAll(){document.querySelectorAll('.calc-row').forEach(tr=>tr.classList.remove('revealed'));}
 function changeSize(delta){
