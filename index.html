@@ -1310,7 +1310,6 @@ Estimation :
 
 A partir du niveau 2 étoiles :
 Addition :
-- exclure les calculs +1 sauf pour les maisons des nombres
 Soustraction :
 Multiplication :
 Division :
@@ -1319,7 +1318,7 @@ Estimation :
 
 
 A partir du niveau 3 étoiles :
-Addition : exclure les calculs +1 pour tous les types de calculs
+Addition :
 Soustraction :
 - exclure les calculs -1
 
@@ -4069,8 +4068,8 @@ const ReglesCalcul = (function(){
     else if(cat) erreurs.push(brute.trim());     // le texte d'introduction (avant la 1re rubrique) est ignoré
   });
   if(erreurs.length) console.warn('Règles de calcul non comprises :', erreurs);
-  const categorie=id=>/^(arrondir|estimer|resultat)/.test(id)?'estimation':/soustra/i.test(id)?'sub':/^(maisons|complements|addition)/.test(id)?'add'
-    :/multipli|doubler|quadrupler/i.test(id)?'mul':/^(moitie|quart|divis|diviser)/.test(id)?'div':'mesure';
+  const categorie=id=>/^(arrondir|estimer|resultat)/.test(id)?'estimation':/soustra/i.test(id)?'sub':/^(maisons|presque|complements|addition)/.test(id)?'add'
+    :/multipli|doubler|tripler|quadrupler/i.test(id)?'mul':/^(moitie|tiers|quart|divis|diviser)/.test(id)?'div':'mesure';
   function interdit(q,id,palier){
     const actives=liste.filter(r=>r.cat===categorie(id)&&palier>=r.niveau&&!(r.sauf&&r.sauf.test(id)));
     if(!actives.length) return false;
@@ -4112,6 +4111,245 @@ function validerPaliersConfig(config) {
 }
 
 validerPaliersConfig(paliersConfig);
+
+
+/* ===== Référentiel v7 : ADDITIONS (hors 3/4 entiers et fractions) ===== */
+(function(){
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)), P=t=>t[R(0,t.length-1)], C=()=>Math.random()<.5;
+const until=(f,ok)=>{let v,i=0;do v=f();while(!ok(v)&&++i<500);return v;};
+const F=(v,d)=>v.toFixed(d), r=v=>Math.round(v*1000)/1000;
+const D=(a,b)=>({text:a+' - '+b,answer:r(a-b)});
+const S=(...t)=>({text:t.join(' + '),answer:r(t.reduce((x,y)=>x+Number(y),0))});
+const sw=(a,b)=>C()?S(a,b):S(b,a);
+const H=(a,c,d=0)=>({text:(d?F(a,d):a)+' + ? = '+c,answer:r(c-a),noSuffix:true});
+const M=(c,a,d=0)=>({cible:c,connu:d?F(a,d).replace('.',','):a,manquant:r(c-a),text:(d?F(a,d):a)+' + ? = '+c,answer:r(c-a),noSuffix:true});
+const U=(lo,hi,bad)=>until(()=>R(lo,hi),n=>!bad.includes(n%10));
+function fin(d,p){const bad=d===9?[0,1]:[0,1,2], big=()=>U(3,P([99,999,9999]),bad);
+  if(p===1)return S(U(3,100-d,bad),d);
+  if(p===2)return S(U(13,999,bad),d===9?P([9,19,29]):8);
+  if(p===3)return S(big(),P([0,10,20,30])+d);
+  if(p===4)return S(big(),R(1,9)*10+d);
+  if(p===5)return S(big(),C()?R(1,9)*10+d:R(1,9)*100+P([90,R(0,9)*10])+d);
+  return S(U(103,99999,bad),P([90+d,R(1,9)*100+90+d,990+d,R(1,9)*1000+990+d]));}
+const X=(a,b)=>({text:a+' × '+b,answer:r(a*b)}), Q=(a,b)=>({text:a+' ÷ '+b,answer:r(a/b)});
+const D2=(text,x,y,l1,l2)=>({text,answer:{x,y},labels:[l1,l2]});
+const near=(u,m)=>Math.max(1,Math.round(R(u,m)/u))*u+P([-2,-1,1,2])*u/10, dec=m=>R(1,m-1)+P([1,2,8,9])/10;
+const E=(t,u,o)=>{const a=t.map(v=>Math.round(v/u)*u);return {text:t.join(' '+o+' '),answer:a.slice(1).reduce((x,y)=>o==='+'?x+y:x-y,a[0]),consigne:'Arrondis chaque nombre '+({1:"à l'unité",10:'à la dizaine',100:'à la centaine',1000:'au millier'})[u]+', puis calcule'};};
+function conv(p,simple,mix,debut){const [g,s,k]=P(p===debut?simple:mix);const e=(t,a)=>({text:t,answer:r(a),noSuffix:true});
+  if(p<=debut||(p===3&&debut===2)){const n=R(2,9),[G2,S2,K]=p===3&&debut===2?P(mix):[g,s,k];return e(n+' '+G2+' = ? '+S2,n*K);}
+  if(p===4){const n=R(1,9),m=R(1,k/5-1)*5;return e(n+' '+g+' '+m+' '+s+' = ? '+s,n*k+m);}
+  const n=p===5?R(11,99)/10:R(11,999)/100;return e(n+' '+g+' = ? '+s,n*k);}
+const G={
+maisonsDesNombres(p){ if(p===6&&C()){const c=P([1,10]);return M(c,until(()=>R(1,c*10-1),n=>n%10)/10,1);}
+  const c=p===1?R(3,6):p===2?R(7,10):P(p===3?[10,20]:p===4?[50,100]:[100,1000]); return M(c,R(1,c-1));},
+presqueDoubles(p){ if(p<4){const n=R(...[[2,9],[5,14],[15,48]][p-1]);return sw(n,n+1);}
+  if(p===4||C()&&C()){if(C()){const n=R(2,40)*10;return sw(n,n+10);}const n=R(101,450);return sw(n,n+1);}
+  const d=p===6&&C()?2:1,n=R(...(d===2?[101,998]:[11,98])),k=10**d;return sw(F(n/k,d),F((n+P([1,-1]))/k,d));},
+complementsNbEntiers(p){const nm=(a,b,m)=>until(()=>R(a,b),n=>n%m), up=(n,m)=>H(n,Math.ceil(n/m)*m);
+  if(p===1)return C()?H(R(2,8),10):up(nm(11,99,10),10);
+  if(p===2)return C()?up(nm(11,989,10),10):up(nm(11,99,10)*10,100);
+  if(p===3)return C()?H(R(2,98),100):H(R(1,9)*100,1000);
+  if(p===4){const m=P([10,100,1000]);return up(m===10?nm(101,9989,10):nm(11,999,m/10)*10,m);}
+  if(p===6&&C()){const d=P([1,2]),k=10**d,n=nm(k+1,10*k-1,k);return H(n/k,d===1?Math.ceil(n/k):10,d);}
+  return C()?H(nm(2,998,100),1000):H(nm(11,999,10)*10,10000);},
+additionner2Multiples10(p){
+  if(p===1){const a=R(1,8);return S(a*10,R(1,10-a)*10);}
+  if(p===2){const h=C(),x=until(()=>[R(101,899),R(1,8)*(h?100:10)],([a,b])=>h?a%1000+b<1000:(Math.floor(a/10)%10)+b/10<10);return S(...x);}
+  if(p===3)return S(...until(()=>[R(101,999),R(2,9)*P([10,100])],([a,b])=>a+b<=1000));
+  if(p===4)return S(R(101,899)*10+R(0,9),R(1,9)*100*P([1,1,10]));
+  if(p===5)return S(R(1001,90999),R(1,9)*1000);
+  const k=P([100,1000]);return S(R(101,899)*1000,R(11,99)*k);},
+additionner2Multiples5ou10(p){const m=(hi,st=5)=>R(1,Math.floor(hi/st))*st;
+  if(p===1)return S(R(1,8)*10,5);
+  const max=[100,200,1000,1000,10000][p-2];
+  return S(...until(()=>p===5?[m(600),m(400),m(300)]:p===6?[m(8000,25),m(1900)]:[m(max-5),m(max-5)],
+    t=>t.some(n=>n%10===5)&&t.reduce((a,b)=>a+b)<max));},
+additionner2FinissantPar9:p=>fin(9,p),
+additionner2FinissantPar8ou9:p=>fin(8,p),
+additionner2Entiers(p){const u=(a,b)=>a%10+b%10, g=(x,y,ok)=>S(...until(()=>[R(...x),R(...y)],([a,b])=>ok(a,b)));
+  if(p===1)return g([11,98],[2,9],(a,b)=>a+b<=100);
+  if(p===2)return g([11,88],[11,88],(a,b)=>u(a,b)<10&&a+b<100);
+  if(p===3)return g([12,89],[12,89],(a,b)=>u(a,b)>9&&a+b<150);
+  if(p===4)return g([101,999],[12,999],(a,b)=>u(a,b)>9);
+  if(p===5)return g([101,999],[101,999],(a,b)=>u(a,b)>9);
+  return g([1001,8999],[101,8999],(a,b)=>a+b<20000);},
+additionsDecimaux(p){
+  if(p<=4){ if(C()){const a=F(R(11,99)/10,1);return sw(R(2,9),a);}
+    const a=until(()=>R(101,979),n=>n%10&&Math.floor(n/10)%10<9);return S(F(a/100,2),F(R(1,9-Math.floor(a/10)%10)/10,1));}
+  if(p===5){ if(C()){const a=until(()=>[R(11,99),R(11,99)],([x,y])=>x%10+y%10>9);return S(F(a[0]/10,1),F(a[1]/10,1));}
+    return S(F(until(()=>R(101,999),n=>n%100>30)/100,2),F(R(7,9)/10,1));}
+  const a=until(()=>[R(1001,9999),R(1001,9999)],([x,y])=>x%10+y%10>9&&x%100+y%100>99);return S(F(a[0]/100,2),F(a[1]/100,2));},
+additionATrous(p){
+  if(p===1){const a=R(2,10),b=R(2,10);return C()?H(a,a+b):{text:(a+b)+' = '+a+' + ?',answer:b,noSuffix:true};}
+  if(p<4){const x=until(()=>[R(11,88),R(12,99)],([a,c])=>c>a+1&&(p===2?c%10===0||c%10>=a%10:c%10<a%10));return H(...x);}
+  if(p===5&&C()){const n=until(()=>R(11,99),v=>v%10);return H(n/10,Math.ceil(n/10)+P([0,1,3]),1);}
+  if(p===6){ if(C())return G.additionATrous(5);const a=until(()=>R(101,899),v=>v%10),c=until(()=>R(a+5,999),v=>v%10===0);return H(a/100,c/100,2);}
+  const c=R(120,1000);return H(R(11,c-11),c);}
+,
+additionner3Entiers(p){ if(p===1){const a=R(2,8),t=[a,10-a,R(2,9)];return S(...t.sort(()=>Math.random()-.5));}
+  if(p===6)return S(R(101,999),R(101,999),R(12,99),R(12,99));
+  const m=[0,0,P([10,20]),10,10,100][p], hi=[0,0,19,99,99,999][p];
+  const a=until(()=>p===5?R(2,99)*5:R(2,hi),x=>x%m), b=p===2?(a<m?m-a:20-a):Math.ceil(a/m)*m-a+(p===5?R(0,7)*100:p>2?R(0,3)*10:0);
+  if(p===2&&(b<2||a+b!==10&&a+b!==20))return G.additionner3Entiers(2);
+  const t=[a,b,R(2,hi)]; if(p===4||p===5&&C())t.push(R(2,hi)); return S(...t.sort(()=>Math.random()-.5));},
+additionFractions(p){
+  if(p===4){ if(C()){const d=R(2,5),k=R(2,5);return {text:(k*d)+'/'+d,answer:k};}
+    const d=R(3,10),a=R(1,d-1),b=R(1,d-1);return {text:a+'/'+d+' + '+b+'/'+d,answer:a+b,isFrac:true,frac:{type:'add',n1:a,d1:d,n2:b,d2:d,ansDen:d}};}
+  if(p===5){const d=P([2,3,4,5,8,10]),e=R(1,3),n=R(1,d-1);return {text:(e*d+n)+'/'+d+' = '+e+' + ?/'+d,answer:n,noSuffix:true};}
+  const [x,y]=P([[2,4],[2,8],[4,8],[5,10]]),a=R(1,x-1),b=R(1,y-1),[n1,d1,n2,d2]=C()?[a,x,b,y]:[b,y,a,x];
+  return {text:n1+'/'+d1+' + '+n2+'/'+d2,answer:a*y/x+b,isFrac:true,frac:{type:'add_mult',n1,d1,n2,d2,ansDen:y}};},
+additionEquivalences(p){const q=(text,answer)=>({text,answer});
+  if(p===4){const d=P([10,100]),n=R(1,d-1),v=n/d,k=R(1,3);
+    if(k===1)return q(n+'/'+d,v); if(k===2)return {text:v+' = ?/'+d,answer:n,noSuffix:true};
+    const a=R(11,90),b=R(2,9);return q(a/100+' + '+b+'/100',(a+b)/100);}
+  if(p===5){ if(C()){const [t,v]=P([['1/4',.25],['1/2',.5],['3/4',.75],['3/2',1.5],['5/2',2.5]]);return q(t,v);}
+    const a=R(101,990),b=R(2,9);return q(a/1000+' + '+b+'/1000',(a+b)/1000);}
+  if(C()){const [t,n,d]=P([['25 %',1,4],['50 %',1,2],['75 %',3,4],['10 %',1,10],['20 %',1,5]]);return {text:t+' = ?/'+d,answer:n,noSuffix:true};}
+  const [t,v]=P([['1/5',.2],['2/5',.4],['3/5',.6],['4/5',.8],['25 %',.25],['75 %',.75],['10 %',.1]]);return q(t,v);}
+,
+soustraction2Multiples10(p){
+  if(p===1){ if(C()){const a=R(2,10);return D(a*10,R(1,a-1)*10);} const a=U(21,99,[0]);return D(a,R(1,Math.floor(a/10))*10);}
+  if(p===2){if(C()){const a=R(201,999);return D(a,R(1,Math.floor(a/100)-1)*100);}const t=R(2,9),a=R(1,9)*100+t*10+R(0,9);return D(a,R(1,t)*10);}
+  if(p===3)return D(...until(()=>[R(11,99)*10,R(2,89)*10],([a,b])=>a>b&&a%100<b%100));
+  if(p===4){const a=R(12,99)*100;return D(a,R(1,9)*100);}
+  if(p===5){const a=R(2001,99999);return D(a,R(1,Math.min(9,Math.floor((a-1)/1000)))*1000);}
+  const a=R(20,999);return D(a*1000,R(2,a-1)*1000);},
+soustraction2Multiples5ou10(p){
+  if(p===1)return D(R(1,4)*10+10,5);
+  if(p===2){const a=R(5,19)*5;return D(a,P([5,10]));}
+  const h=[100,500,1000,10000][p-3], st=p===6?25:5;
+  return D(...until(()=>[R(3,h/5-1)*5,R(1,h/st-1)*st],([a,b])=>a>b&&(a%10===5||b%10===5)));},
+soustractionFinissantPar9(p){const [a,b]=until(()=>[U(11,P([99,999,p===2?999:9999,p===6?99999:999]),[9]),
+  p<3?9:p===3?P([9,19,29,39]):p===4?R(1,9)*10+9:p===5?P([99,R(1,9)*10+9]):P([99,999])],([a,b])=>a>b&&(p>2||a<1000));return D(a,b);},
+soustractionFinissantPar8ou9(p){const [a,b]=until(()=>[U(11,p===6?99999:9999,[8,9]),p<5?P([8,18,28,38]):p===5?P([8,18,28,38,98]):P([98,998])],([a,b])=>a>b);return D(a,b);},
+soustraire1EntierA1(p){const g=(x,y,ok)=>D(...until(()=>[R(...x),R(...y)],([a,b])=>a>b&&ok(a,b))), br=(a,b)=>a%10<b%10, z=a=>!/^\d0\d$/.test(a);
+  if(p===1){if(C())return D(R(4,99),P([1,2]));return D(R(2,9)*10,R(2,9));}
+  if(p===2)return g([101,999],[2,8],br);
+  if(p===3)return g([21,98],[12,89],(a,b)=>br(a,b)&&z(a)&&z(b));
+  if(p===4)return g([120,999],[12,99],(a,b)=>br(a,b)&&z(a));
+  if(p===5)return g([201,999],[101,899],br);
+  return g([1001,9999],[101,8999],br);},
+soustraire2EntiersA1(p){const n=()=>{
+  if(p===1)return [R(10,19),R(2,4),R(2,4)];
+  if(p===2)return [R(31,49),R(1,2)*10,R(1,2)*10];
+  if(p===3)return [R(40,99),R(11,19),R(11,19)];
+  if(p===4)return [R(50,99),R(11,39),R(11,39)];
+  if(p===5)return [R(21,49)*10+R(0,9),R(11,99),R(11,99)];
+  const t=[R(50,99)*10,R(5,30)*10+P([0,2,8]),R(5,30)*10+P([0,8,2])];if(C())t.push(R(2,9)*10);return t;};
+  const t=until(n,([a,...b])=>a>b.reduce((x,y)=>x+y)&&(p!==3||b.every(v=>v%10)&&a%10>=b[0]%10+b[1]%10));
+  return {text:t.join(' - '),answer:t.slice(1).reduce((x,y)=>x-y,t[0])};},
+soustractionsDecimaux(p){
+  if(p<=4){if(C()){const a=until(()=>R(41,159),v=>v%10);return D(F(a/10,1),R(2,Math.min(9,Math.floor(a/10)-1)));}
+    const [a,b]=until(()=>[R(21,199),R(11,99)],([a,b])=>a>b&&b%10&&a%10>b%10);return D(F(a/10,1),F(b/10,1));}
+  if(p===5){const a=R(5,19),b=until(()=>R(11,a*10-1),v=>v%10);return D(a,F(b/10,1));}
+  const k=P([1,2]),m=10**k,[a,b]=until(()=>[R(101,999),R(11*m,99*m)],([a,b])=>a*(m/10)>b&&b%10&&(a*(m/10))%m<b%m);
+  return D(F(a/10,1),F(b/m,k));},
+equationATrousSoustraction(p){const h=(a,c,d=0)=>({text:(d?F(a,d):a)+' - ? = '+c,answer:r(a-c),noSuffix:true});
+  if(p<4){const [a,b]=until(()=>[R(p===1?5:21,p===1?20:100),R(2,p===1?18:89)],([a,b])=>a>b+1&&(p===1||(p===2?a%10>=b%10:a%10<b%10)));return h(a,a-b);}
+  if(p===6&&C()){const a=until(()=>R(21,199),v=>v%10),b=until(()=>R(101,a*10-1),v=>v%10);return h(a/10,b/100,1);}
+  if(p>=5&&C()){const a=R(5,20),b=until(()=>R(11,a*10-1),v=>v%10);return h(a,b/10);}
+  const a=R(2,30)*10,b=R(2,19)*10;return {text:'? - '+a+' = '+b,answer:a+b,noSuffix:true};},
+soustractionFractions(p){const fr=(type,n1,d1,n2,d2,ansDen,answer)=>({text:n1+'/'+d1+' - '+n2+'/'+d2,answer,isFrac:true,frac:{type,n1,d1,n2,d2,ansDen}});
+  const ent=(e,n,d)=>({text:e+' - '+n+'/'+d,answer:e*d-n,isFrac:true,frac:{type:'sub_ent',entier:e,n1:n,d1:d,ansDen:d}});
+  if(p===4){const k=R(1,3);if(k===1)return ent(1,1,P([2,3,4,5]));if(k===2)return fr('sub_mult',1,2,1,4,4,1);
+    const d=R(3,10),a=R(2,d-1);const b=R(1,a-1);return fr('sub',a,d,b,d,d,a-b);}
+  if(p===5){const [n,d]=P([[1,2],[1,4],[3,4]]);return ent(R(2,5),n,d);}
+  const [x,y]=P([[2,4],[2,8],[4,8],[5,10]]);const [a,b]=until(()=>[R(1,y-1),R(1,x-1)],([a,b])=>a>b*y/x);
+  return fr('sub_mult',a,y,b,x,y,a-b*y/x);}
+,
+tablesMultiplication(p){const a=p<4?R(2,10):P([2,3,4,5,6,7,8,9,10,6,7,8,9]);
+  if(p===4&&C()&&C())return X(R(2,9),25); if(p===5&&C()&&C())return C()?X(4,15):X(5,12); if(p===6)return X(P([11,12,15]),R(2,9)); return X(a,R(2,10));},
+tablesMultiplicationATrou(p){let a=R(2,10),n=R(2,10);
+  if(p===4&&C())[a,n]=P([[25,R(2,8)],[4,15],[5,12],[6,10]]); if(p===5)[a,n]=[R(2,9),R(2,9)*P([10,100])];
+  if(p===6)return {text:'? × '+a+' = '+r(a*n/10),answer:r(n/10),noSuffix:true};
+  return C()?{text:'? × '+a+' = '+a*n,answer:n,noSuffix:true}:{text:a*n+' = '+a+' × ?',answer:n,noSuffix:true};},
+multiplierPar10_100_1000(p){const d=(k)=>R(101,9999)/k;
+  if(p===2)return X(R(2,99),10); if(p===3)return X(R(2,99),P([10,100]));
+  if(p===4)return C()?X(R(2,99),P([10,100,1000])):X(d(100),10); return X(d(P(p===5?[10,100]:[10,100,1000])),P([10,100,1000]));},
+doubler(p){const e=p===1?P([R(2,10),R(2,5)*10]):p===2?P([R(2,15),R(20,50),R(1,5)*100]):p===3?P([R(2,20),R(20,75),R(1,6)*100]):R(11,499);
+  if(p===5&&C())return X(2,R(101,999)/P([10,100])); if(p===6&&C())return X(R(1001,19999)/P([100,1000]),2); return X(e,2);},
+tripler(p){if(p===6)return X(R(101,999)/P([10,100]),3); if(p===5&&C())return X(R(11,99)/10,3); return X(R(...[[2,10],[11,29],[11,99],[11,499]][p-2]),3);},
+quadrupler(p){const k=p===2?4:P([4,8]); if(p===6&&C())return X(R(11,99)/10,k); return X(p===2?R(2,10):R(11,p===3?49:p===4?99:249),k);},
+multiplier5_25_50(p){ if(p===2)return X(R(2,10),5); if(p===3)return X(R(2,19)*2,5); if(p===4)return C()?X(R(11,199),5):X(R(11,99),50);
+  const dec=()=>C()?X(5,R(101,999)/100):X(50,R(50,99)*2/10);
+  if(p===5)return C()?dec():X(R(11,199),P([5,50])); return C()?dec():X(R(11,99),P([5,25,50]));},
+multiplier9ou11(p){ if(p===3)return X(R(2,10),P([9,11])); if(p===4)return C()?X(until(()=>R(12,29),n=>Math.floor(n/10)+n%10<10),11):X(R(2,10),P([18,19,28,29]));
+  if(p===5)return X(R(12,99),P([9,11,18,19,28,29,38,39])); return X(R(101,999),P([9,11]));},
+multiplicationsVarieesEntiers(p){ if(p===2)return X(R(11,19),R(2,9)); if(p===3)return C()?X(until(()=>R(12,99),n=>n%10),R(3,9)):X(R(2,9),R(2,9)*10);
+  if(p===4)return C()?X(R(2,9),R(2,9)*100):X(R(12,49),R(12,49)); if(p===5)return C()?X(R(2,9)*P([10,100]),R(2,9)*P([10,100])):X(12,R(13,49)); return X(R(12,49),R(12,99));},
+multiplicationsVarieesDecimaux(p){ if(p===5)return X(until(()=>R(11,99),n=>n%10)/10,R(2,9));
+  const k=P([.5,.25,.1,.01,.001]); if(k===.5)return X(R(2,99)*2,k); if(k===.25)return X(R(2,50)*4,k); return X(R(2,99)/(k===.001?1:P([1,10])),k);},
+moitie(p){let n=p===1?P([R(2,10)*2,R(4,10)*10]):p===2?P([R(2,15)*2,R(4,10)*10,R(2,10)*100]):p===3?P([R(2,25)*2,R(5,29)*10,R(3,12)*100]):R(3,p===4?499:599)*2;
+  if(p>4){const k=R(1,3); if(k===2)n=P([1,3,5,7,9,11,13,15]); if(k===3)n=R(11,999)/(p===5?10:P([10,100]));} return Q(n,2);},
+tiers(p){if(p===6&&C())return Q(R(5,66)*3/10,3); return Q(R(2,p===3?10:p===4?33:333)*3,3);},
+quart(p){ if(p<5)return Q(R(2,p===3?10:24)*4,4); if(p===6&&C())return Q(until(()=>R(3,50)*2,n=>n%4),4); const k=P([4,8]);return Q(k===4?R(11,99)*4:R(5,60)*4,k);},
+diviserPar10_100_1000(p){ if(p===3)return Q(R(2,99)*10,10); if(p===4)return Q(R(101,999)/10,10);
+  return Q(p===5?R(101,9999)/P([1,10]):P([R(2,999),R(2,99)/10]),P([10,100,1000]));},
+diviser5_25_50(p){ if(p===3)return Q(R(2,10)*5,5); if(p===4)return Q(R(2,49)*10,5); const k=P([25,50,125]);
+  if(p===6&&C())return Q(until(()=>R(11,999),n=>n%5),5); if(C())return Q(R(2,49)*10,5); return Q(k*R(2,k===125?24:20),k);},
+divisionQuotientReste(p){ if(p===3){const d=R(2,9);return Q(d*R(2,10),d);}
+  const d=p===6?P([11,12,15,20,25]):R(2,9), q=R(2,Math.floor((p===4?99:p===5?199:999)/d)-1), m=p===4&&Math.random()<.9?0:R(1,d-1);
+  return {text:(d*q+m)+' ÷ '+d,answer:{q,r:m},labels:['quotient','reste']};},
+diviserParDecimal(){const d=P([.5,.25,.1]);return Q(R(2,40),d);},
+longueurs:p=>conv(p,[['m','cm',100]],[['km','m',1000],['m','cm',100]],2),
+masses:p=>conv(p,[['kg','g',1000]],[['kg','g',1000],['t','kg',1000]],3),
+contenances:p=>conv(p,[['L','cL',100]],[['L','cL',100],['L','mL',1000]],3),
+monnaieRendu(p){const eur=v=>r(v/100).toFixed(v%100?2:0)+' €';let b=p===1?20:p===2?P([20,50]):p===3?10:p===4?P([10,20]):p===5?P([20,50]):50;
+  const c=()=>p<3?R(2,p===1?19:b-2)*100:p===3?R(1,9)*100+50:p===4?until(()=>R(11,b*10-1),v=>v%10)*10:until(()=>R(101,p===6?2400:b*100-1),v=>v%100);
+  const x=c(),y=p===6?c():0;return {text:(y?'Deux articles : '+eur(x)+' et '+eur(y):'Prix : '+eur(x))+'. Tu donnes '+b+' €. Rendu en € = ?',answer:r((b*100-x-y)/100),noSuffix:true};},
+dureesConversions(p){const e=(t,a)=>({text:t,answer:a,noSuffix:true});
+  if(p===1){const n=R(1,2);return C()?e(n+' sem = ? jours',7*n):P([e('1 h = ? min',60),e('2 h = ? min',120),e('1 h 30 = ? min',90)]);}
+  if(p===2){const n=R(1,2);return C()?e(n+' h = ? min',60*n):e('1 h 30 = ? min',90);}
+  if(p===3){const h=R(1,3),m=R(1,11)*5;return e(h+' h '+m+' min = ? min',60*h+m);}
+  if(p===6){const h=R(1,5),f=P([.25,.5,.75]);return D2((h+f)+' h',h,f*60,'h','min');}
+  const m=p===4?R(7,30)*P([10,15]):until(()=>R(61,599),v=>v%60);const [u,v]=p===5&&C()?['s','min']:['min','h'];return D2(m+' '+u,Math.floor(m/60),m%60,v,u);},
+dureesOperations(p){const t=(h,m)=>h+' h '+String(m).padStart(2,'0');
+  if(p===2){const a=R(1,6),b=R(1,6);return {text:a+' h + '+b+' h = ? h',answer:a+b,noSuffix:true};}
+  if(p===4){const h=R(2,12),m=R(1,11)*5;return D2(h+' h - '+m+' min',h-1,60-m,'h','min');}
+  if(p===6){const a=R(3700,10000),b=R(3700,6000),f=s=>Math.floor(s/3600)+' h '+Math.floor(s/60)%60+' min '+s%60+' s',s=a+b;
+    return {text:f(a)+' + '+f(b),answer:{h:Math.floor(s/3600),m:Math.floor(s/60)%60,s:s%60},labels:['h','min','s']};}
+  const sub=p===5&&C(),[a,b]=until(()=>[R(13,60)*5,R(3,23)*5],([a,b])=>a>b&&(p===3?b>60&&a%60+b%60<60:sub?a%60<b%60:a%60+b%60>=60));
+  const c=sub?a-b:a+b;return D2(t(Math.floor(a/60),a%60)+(sub?' - ':' + ')+t(Math.floor(b/60),b%60),Math.floor(c/60),c%60,'h','min');},
+dureesEntre2Heures(p){const st=p===2?60:p===3?30:p===4?15:1;let a=R(0,Math.floor((p<4?660:1380)/st))*st,b=R(0,Math.floor((p<4?720:1439)/st))*st;
+  if(p===6){a=R(1200,1439);b=R(1,240);} else while(b<=a){a=R(0,Math.floor(600/st))*st;b=a+R(1,Math.floor(120/st)+1)*st;}
+  const d=(b-a+1440)%1440,f=m=>Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'),text='De '+f(a)+' à '+f(b);
+  return p===2?{text:text+' : ? h',answer:d/60,noSuffix:true}:D2(text,Math.floor(d/60),d%60,'h','min');},
+arrondir(p){let n,pas,nom;
+  if(p<=4){pas=10**(p-1);n=until(()=>R(pas+1,pas*10-1),v=>v%pas);nom=['à la dizaine','à la centaine','au millier'][p-2];}
+  else if(p===5){const two=C(),k=two?100:10;n=until(()=>R(k+1,20*k-1),v=>v%10)/k;pas=two&&C()?.1:1;nom=pas===1?"à l'unité":'au dixième';}
+  else {n=until(()=>R(101,9999),v=>v%10)/100;pas=C()?.1:1;nom=pas===1?"à l'unité":'au dixième';}
+  const x=n/pas,a=r(Math.round(x+1e-9)*pas),q={text:n+' '+nom,answer:a,consigne:'Écris le nombre arrondi'};
+  if(Math.abs(x%1-.5)<1e-6)q.altAnswers=[r(Math.floor(x)*pas)];return q;},
+estimerSomme(p){ if(p<5){const u=[10,100,1000][p-2];return E([near(u,u*5),near(u,u*5)],u,'+');}
+  return p===5?E([dec(20),dec(20)],1,'+'):E([dec(99),dec(99),dec(99)],1,'+');},
+estimerDifference(p){const u=p===3?100:p===4?1000:p===5?1:10;
+  const t=until(()=>p>4?[dec(p===5?20:99),dec(p===5?20:99)]:[near(u,u*5),near(u,u*5)],([a,b])=>a-b>u*1.5);return E(t,p>4?1:u,'-');},
+estimerProduit(p){const k=R(3,9), u=p===5?100:10;
+  const a=p===6?dec(19):u===100?R(2,9)*100+P([-2,-1,1,2]):R(2,9)*10+P([-2,-1,1,2]), v=p===6?1:u;
+  return {text:a+' × '+k,answer:Math.round(a/v)*v*k,consigne:'Arrondis '+a+' '+(v===1?"à l'unité":v===10?'à la dizaine':'à la centaine')+', puis calcule'};},
+resultatPlausible(p){let text,a,pas=10;
+  if(p===2||p===3){const m=p===2?99:999,[x,y]=until(()=>[R(12,m),R(12,m)],([x,y])=>x>y),s=C();text=x+(s?' + ':' - ')+y;a=s?x+y:x-y;pas=p===2?20:100;}
+  else if(p===4){const x=R(12,99),y=R(3,9);text=x+' × '+y;a=x*y;pas=30;}
+  else if(p===5){const x=R(101,999)/10,y=R(11,99)/10;text=x+' + '+y;a=r(x+y);}
+  else {const x=R(21,199)/P([1,10]),y=R(3,9);text=x+' × '+y;a=r(x*y);pas=20;}
+  const o=[a,r(a+pas),r(a+2*pas),r(a>pas?a-pas:a+3*pas)].sort(()=>Math.random()-.5);return {text,answer:a,options:o};}
+};
+const T={soustraction2Multiples10:[11,8,6,29,34,41],soustraction2Multiples5ou10:[11,8,6,29,34,41],soustractionFinissantPar9:[20,20,18,20,27,27],
+soustractionFinissantPar8ou9:[20,20,20,20,27,27],soustraire1EntierA1:[20,23,18,27,27,34],soustraire2EntiersA1:[25,23,18,37,42,49],
+soustractionsDecimaux:[40,40,40,40,47,57],equationATrousSoustraction:[24,23,18,37,41,47],soustractionFractions:[25,25,25,25,25,25],additionner3Entiers:[23,23,18,35,38,40],additionFractions:[23,23,23,23,23,30],additionEquivalences:[23,23,23,23,23,30],maisonsDesNombres:[6,6,6,8,8,8],presqueDoubles:[11,8,6,27,30,39],complementsNbEntiers:[11,8,6,32,25,32],
+additionner2Multiples10:[11,8,6,27,30,39],additionner2Multiples5ou10:[11,8,6,27,30,39],additionner2FinissantPar9:[20,18,18,18,25,25],
+additionner2FinissantPar8ou9:[20,18,18,18,25,25],additionner2Entiers:[20,22,18,27,30,39],additionsDecimaux:[45,45,45,45,55,62],additionATrous:[11,8,6,35,46,52]};
+const MINS={"maisonsDesNombres": 1, "presqueDoubles": 1, "complementsNbEntiers": 1, "additionner2Multiples10": 1, "additionner2Multiples5ou10": 1, "additionner2FinissantPar9": 1, "additionner2FinissantPar8ou9": 1, "additionner2Entiers": 1, "additionner3Entiers": 1, "additionsDecimaux": 4, "additionATrous": 1, "additionFractions": 4, "additionEquivalences": 4, "soustraction2Multiples10": 1, "soustraction2Multiples5ou10": 1, "soustractionFinissantPar9": 2, "soustractionFinissantPar8ou9": 4, "soustraire1EntierA1": 1, "soustraire2EntiersA1": 1, "soustractionsDecimaux": 4, "equationATrousSoustraction": 1, "soustractionFractions": 4, "tablesMultiplication": 2, "tablesMultiplicationATrou": 2, "multiplierPar10_100_1000": 2, "doubler": 1, "tripler": 2, "quadrupler": 2, "multiplier5_25_50": 2, "multiplier9ou11": 3, "multiplicationsVarieesEntiers": 2, "multiplicationsVarieesDecimaux": 5, "moitie": 1, "tiers": 3, "quart": 3, "diviserPar10_100_1000": 3, "diviser5_25_50": 3, "divisionQuotientReste": 3, "diviserParDecimal": 6, "longueurs": 2, "masses": 3, "contenances": 3, "monnaieRendu": 1, "dureesConversions": 1, "dureesOperations": 2, "dureesEntre2Heures": 2, "arrondir": 2, "estimerSomme": 2, "estimerDifference": 3, "estimerProduit": 4, "resultatPlausible": 2};
+window.nivMin=id=>MINS[id]||1;
+for(const id in G){
+  const min=nivMin(id);
+  paliersConfig[id]=[1,2,3,4,5,6].map(p=>({p}));
+  generateurs[id]=({p})=>{ let n=Math.max(p,min);
+    if(n>min&&Math.random()<.3) n=(n-1>min&&Math.random()<.3)?R(min,n-2):n-1;   // reprise REG_01/02
+    return G[id](n); };
+}
+window.TEMPS_REF={"maisonsDesNombres": [6, 6, 6, 8, 8, 8], "presqueDoubles": [11, 8, 6, 27, 30, 39], "complementsNbEntiers": [11, 8, 6, 32, 25, 32], "additionner2Multiples10": [11, 8, 6, 27, 30, 39], "additionner2Multiples5ou10": [11, 8, 6, 27, 30, 39], "additionner2FinissantPar9": [20, 18, 18, 18, 25, 25], "additionner2FinissantPar8ou9": [20, 18, 18, 18, 25, 25], "additionner2Entiers": [20, 22, 18, 27, 30, 39], "additionner3Entiers": [23, 23, 18, 35, 38, 40], "additionsDecimaux": [45, 45, 45, 45, 55, 62], "additionATrous": [11, 8, 6, 35, 46, 52], "additionFractions": [23, 23, 23, 23, 23, 30], "additionEquivalences": [23, 23, 23, 23, 23, 30], "soustraction2Multiples10": [11, 8, 6, 29, 34, 41], "soustraction2Multiples5ou10": [11, 8, 6, 29, 34, 41], "soustractionFinissantPar9": [20, 20, 18, 20, 27, 27], "soustractionFinissantPar8ou9": [20, 20, 20, 20, 27, 27], "soustraire1EntierA1": [20, 23, 18, 27, 27, 34], "soustraire2EntiersA1": [25, 23, 18, 37, 42, 49], "soustractionsDecimaux": [40, 40, 40, 40, 47, 57], "equationATrousSoustraction": [24, 23, 18, 37, 41, 47], "soustractionFractions": [25, 25, 25, 25, 25, 25], "tablesMultiplication": [8, 8, 5, 6, 7, 8], "tablesMultiplicationATrou": [8, 8, 5, 6, 7, 8], "multiplierPar10_100_1000": [23, 23, 18, 43, 53, 70], "doubler": [11, 11, 8, 43, 43, 63], "tripler": [23, 23, 18, 33, 43, 43], "quadrupler": [23, 23, 18, 33, 43, 43], "multiplier5_25_50": [23, 23, 18, 30, 30, 30], "multiplier9ou11": [18, 18, 18, 23, 30, 37], "multiplicationsVarieesEntiers": [23, 23, 18, 37, 30, 30], "multiplicationsVarieesDecimaux": [48, 48, 48, 48, 48, 41], "moitie": [11, 11, 8, 32, 32, 39], "tiers": [18, 18, 18, 32, 32, 39], "quart": [18, 18, 18, 32, 32, 39], "diviserPar10_100_1000": [18, 18, 18, 32, 39, 45], "diviser5_25_50": [18, 18, 18, 39, 39, 46], "divisionQuotientReste": [18, 18, 18, 37, 37, 44], "diviserParDecimal": [45, 45, 45, 45, 45, 45], "longueurs": [23, 23, 18, 47, 33, 63], "masses": [18, 18, 18, 47, 33, 63], "contenances": [18, 18, 18, 47, 33, 63], "monnaieRendu": [30, 23, 18, 34, 46, 51], "dureesConversions": [20, 21, 18, 33, 33, 33], "dureesOperations": [23, 23, 18, 26, 26, 26], "dureesEntre2Heures": [23, 23, 18, 26, 26, 26], "arrondir": [23, 23, 18, 31, 41, 58], "estimerSomme": [21, 21, 18, 31, 26, 33], "estimerDifference": [18, 18, 18, 31, 26, 33], "estimerProduit": [31, 31, 31, 31, 24, 26], "resultatPlausible": [23, 23, 18, 36, 31, 31]};
+})();
 
 window.ReglesCalcul = ReglesCalcul;
 window.MoteurCM = { paliersConfig, generateurs, genQ, validerPaliersConfig };
@@ -4165,11 +4403,11 @@ const { paliersConfig, genQ } = window.MoteurCM;
 
 const CATEGORIE_PAR_SOUS_COMPETENCE = {
   // Additions
-  maisonsDesNombres: 'addition', complementsNbEntiers: 'addition',
+  maisonsDesNombres: 'addition', presqueDoubles: 'addition', complementsNbEntiers: 'addition',
   additionner2Multiples10: 'addition', additionner2Multiples5ou10: 'addition',
   additionner2FinissantPar9: 'addition', additionner2FinissantPar8ou9: 'addition',
   additionner2Entiers: 'addition', additionner3Entiers: 'addition', additionner4Entiers: 'addition',
-  additionsDecimaux: 'addition', additionATrous: 'addition', additionFractions: 'addition',
+  additionsDecimaux: 'addition', additionATrous: 'addition', additionFractions: 'addition', additionEquivalences: 'addition',
   // Soustractions
   soustraction2Multiples10: 'soustraction', soustraction2Multiples5ou10: 'soustraction',
   soustractionFinissantPar9: 'soustraction', soustractionFinissantPar8ou9: 'soustraction',
@@ -4177,12 +4415,12 @@ const CATEGORIE_PAR_SOUS_COMPETENCE = {
   soustractionsDecimaux: 'soustraction', equationATrousSoustraction: 'soustraction', soustractionFractions: 'soustraction',
   // Multiplications
   tablesMultiplication: 'multiplication', tablesMultiplicationATrou: 'multiplication',
-  multiplierPar10_100_1000: 'multiplication', doubler: 'multiplication', quadrupler: 'multiplication',
+  multiplierPar10_100_1000: 'multiplication', doubler: 'multiplication', tripler: 'multiplication', quadrupler: 'multiplication',
   multiplier5_25_50: 'multiplication', multiplier9ou11: 'multiplication',
   multiplicationsVarieesEntiers: 'multiplication', equationATrousMultiplication: 'multiplication',
   multiplicationsVarieesDecimaux: 'multiplication',
   // Divisions
-  moitie: 'division', quart: 'division', diviserPar10_100_1000: 'division',
+  moitie: 'division', tiers: 'division', quart: 'division', diviserPar10_100_1000: 'division',
   diviser5_25_50: 'division', divisionQuotientReste: 'division',
   diviserPar2ou4: 'division', diviserParDecimal: 'division',
   // Grandeurs
@@ -4242,6 +4480,7 @@ const _cacheTemps = new Map();
 
 function estimerTempsReference(subCompetenceId, palier, nbEchantillons = 15) {
   const cle = `${subCompetenceId}:${palier}`;
+  if (window.TEMPS_REF && TEMPS_REF[subCompetenceId]) return TEMPS_REF[subCompetenceId][palier - 1];
   if (_cacheTemps.has(cle)) return _cacheTemps.get(cle);
 
   let temps;
@@ -5375,7 +5614,7 @@ async function crediterRecompenses() {
   let bonusE = 0, nbEt = 0;
   if (!modeEntrainement) { // étoiles remplies pendant cette séance (jamais payées deux fois)
     const seuil = seuilDe(selTypeId), acq = etoilesAcquises(etatProg.palier, etatProg.compteur, seuil);
-    let paye = e.etoilesPayees[selTypeId]; if (paye === undefined) paye = etoilesAcquises(etatDebut.palier, etatDebut.compteur, seuil);
+    let paye = e.etoilesPayees[selTypeId]; if (paye === undefined) paye = etoilesAcquises(etatDebut.palier, etatDebut.compteur, seuil); paye = Math.max(paye, nivMin(selTypeId) - 1); if (selTypeId === 'additionner3Entiers') paye = Math.max(paye, e.etoilesPayees.additionner4Entiers || 0); if (selTypeId === 'soustraire2EntiersA1') paye = Math.max(paye, e.etoilesPayees.soustraire3EntiersA1 || 0);
     for (let k = paye + 1; k <= acq; k++) { bonusE += Math.round(r.etoiles[k - 1]); nbEt++; }
     e.etoilesPayees[selTypeId] = Math.max(paye, acq);
   }
@@ -6823,6 +7062,7 @@ const CAT_DESC={
   estimerProduit:["multiplier par 2 un nb 10<entiers<100 , arrondir le nb <100 à la dizaine avant calcul (accepter dizaine sup ou inf si unité=5)", "multiplier par 2 un nb 100<entiers<1000 , arrondir le nb <1000 à la centaine avant calcul (accepter centaine sup ou inf si unité=50)", "multiplier 1 nb 10<entiers<100 par un nb entier<10, arrondir le nb <100 à la dizaine avant calcul (accepter dizaine sup ou inf si unité=5)", "multiplier 1 nb décimal <20 avec 1 décimale par un nb entier<10, arrondir le nb décimal à l'unité avant calcul (accepter unité sup ou inf si dixièmes=5)", "multiplier 2 nb décimal <10 avec 1 décimale, arrondir les nb décimaux à l'unité avant calcul (accepter unité sup ou inf si dixièmes=5)", "multiplier 3 nb entiers 10<entiers<100, arrondir les nb <100 à la dizaine avant calcul (accepter dizaine sup ou inf si unité=5)"],
   resultatPlausible:["addition ou soustraction de deux entiers <100, les résultats proposés doivent être positifs et avoir au minimum une différence de 10 unités", "addition ou soustraction de deux entiers <1000, les résultats proposés doivent être positifs et avoir au minimum une différence de 100 unités", "multiplication d'un entier<100 par un entier <10, les résultats proposés doivent avoir au minimum une différence de 30 unités", "addition ou soustraction de deux décimaux <20 avec 1 décimale, les résultats proposés doivent être positifs et avoir au minimum une différence de 1 unités", "addition ou soustraction de trois entiers <100, les résultats proposés doivent être positifs et avoir au minimum une différence de 20 unités", "multiplier 3 nb entiers 10<entiers<100, les résultats proposés doivent avoir au minimum une différence de 50 unités"],
 };
+Object.assign(CAT_DESC,{"maisonsDesNombres": ["Décomposer nb de 3 à 6 (ex: 5 = 3+2 ; 6 = 4+2)", "Décomposer nb de 7 à 10 (ex: 8 = 5+3 ; 10 = 6+4)", "Décomposer 10 et 20 (ex: 20 = 13+7 ; 10 = 2+8)", "Décomposer 50 et 100 (ex: 100 = 65+35 ; 50 = 18+32)", "Décomposer 100 et 1000 (ex: 1000 = 450+550)", "Décomposer 100/1000 (reprise) + 1 et 10 en décimaux (ex: 1 = 0,4+0,6 ; 10 = 3,5+6,5)"], "presqueDoubles": ["Presque doubles : somme < 20 (n + (n+1)) (ex: 6 + 7 = 13 ; 8 + 7 = 15)", "Presque doubles : somme ≤ 30 (ex: 14 + 15 = 29)", "Presque doubles : nombres < 100 simples (ex: 25 + 26 = 51 ; 40 + 41)", "Presque doubles : dizaines/centaines (ex: 150 + 160 ; 250 + 251)", "Presque doubles : dizaines/centaines (reprise) + décimaux simples 1 déc. (ex: 2,5+2,6 ; 4,5+4,4)", "Presque doubles : entiers et décimaux 1 déc. (reprise) + décimaux 2 déc. (ex: 1,25+1,26 ; 3,50+3,49)"], "complementsNbEntiers": ["Complément à 10 et à la dizaine sup. ≤ 100 (ex: 7 + ? = 10 ; 74 + ? = 80)", "Complément à la dizaine/centaine sup. ≤ 1000 (ex: 24 + ? = 30 ; 340 + ? = 400)", "Complément à 100 (quelconque) et 1000 (multiples de 100) (ex: 34 + ? = 100 ; 400 + ? = 1000)", "Complément à la dizaine, centaine ou millier sup. (< 10 000) (ex: 2 450 + ? = 3 000)", "Complément à 1000 (quelconque) et 10 000 (ex: 428 + ? = 1000 ; 6 460 + ? = 10 000)", "Compléments à 1000/10 000 (reprise) + unité ou dizaine sup. décimaux (ex: 3,4+?=4 ; 6,25+?=10)"], "additionner2Multiples10": ["2 multiples de 10, somme ≤ 100 (ex: 20 + 30 ; 40 + 50)", "Nb < 1000 + dizaine/centaine entière (sans retenue) (ex: 234 + 60 ; 354 + 500)", "Nb < 1000 + dizaine/centaine entière (avec possibilité de retenue) (ex: 746 + 80 ; 450 + 300)", "Nb < 10 000 + centaines/milliers entiers (ex: 1 462 + 300 ; 2 400 + 800)", "Nb < 100 000 + milliers entiers (ex: 21 462 + 3 000 ; 47 530 + 6 000)", "Multiples de 10/100/1000 (< 1 000 000) (ex: 145 000 + 37 000)"], "additionner2Multiples5ou10": ["Multiple de 10 + 5 (< 100) (ex: 30 + 5 ; 60 + 5)", "2 multiples de 5 (< 100) (ex: 25 + 15 ; 45 + 35)", "2 multiples de 5 (< 200) (ex: 85 + 35 ; 115 + 45)", "2 multiples de 5 (< 1000) (ex: 345 + 125)", "3 multiples de 5 (< 1000) (ex: 125 + 75 + 45)", "Multiples de 5 et 25 (< 10 000) (ex: 1 275 + 450)"], "additionner2FinissantPar9": ["Nb < 90 + 9 (somme ≤ 100) (ex: 14 + 9 ; 37 + 9)", "Nb < 1000 + 9, 19 ou 29 (ex: 46 + 9 ; 134 + 19 ; 245 + 29)", "Nb < 10 000 + 9, 19, 29 ou 39 (ex: 454 + 19 ; 1 268 + 39)", "Nb < 10 000 + nb finissant par 9 (< 100) (ex: 2 453 + 49 ; 612 + 89)", "Nb < 10 000 + nb < 1000  finissant par 9 ou 99 (ex: 435+99 ; 1 243+449)", "nb < 100 000  + nb < 10000 (finissant par 9, 99, 999) (ex: 74 543 + 4099)"], "additionner2FinissantPar8ou9": ["Nb < 90 + 8 (somme ≤ 100) (ex: 13 + 8 ; 47 + 8)", "Nb < 1000 + 8 (ex: 35 + 8 ; 164 + 8)", "Nb < 10 000 + 8, 18, 28 ou 38 (ex: 143 + 18 ; 536 + 38)", "Nb < 10 000 + nb finissant par 8 (< 100) (ex: 324 + 48 ; 1 517 + 68)", "Nb < 10 000 + nb<1000 finissant par 8 ou 98 (ex: 344+98 ; 8 415+398)", "nb < 100 000  + nb < 10000 (finissant par 8, 98, 998) (ex: 43 155 + 1 998)"], "additionner2Entiers": ["2 chiffres + 1 chiffre (< 100, avec ou sans retenue) (ex: 32 + 4 ; 47 + 8)", "2 chiffres + 2 chiffres, sans retenue (< 100) (ex: 34 + 25 ; 41 + 52)", "2 chiffres + 2 chiffres, 1 retenue (< 150) (ex: 47 + 28 ; 68 + 24)", "3 chiffres + 2 ou 3 chiffres, avec retenues (ex: 248 + 65 ; 437 + 184)", "3 chiffres + 3 chiffres, avec retenues (ex: 456 + 378)", "4 chiffres + 3 ou 4 chiffres (ex: 2 480 + 1 350)"], "additionner3Entiers": ["3 nb < 10 (avec appui compléments à 10) (ex: 6 + 3 + 4 ; 7 + 5 + 3)", "3 nb < 20 (regroupements astucieux) (ex: 12 + 7 + 8 ; 15 + 4 + 5)", "3 nb < 100 (regroupements à la dizaine) (ex: 24 + 17 + 6 ; 35 + 12 + 15)", "4 nb < 100 (regroupements astucieux) (ex: 18 + 25 + 12 + 15)", "3 ou 4 nb < 1000 (regroupements à 100) (ex: 240 + 135 + 60)", "4 nb quelconques < 1000 (ex: 320 + 145 + 80 + 55)"], "additionsDecimaux": ["Non abordé", "Non abordé", "Non abordé", "Décimal + entier (< 10) ou dixièmes/centièmes sans retenue (ex: 4,45 + 0,3 ; 12 + 3,4)", "2 décimaux < 10 (1 déc.) avec retenue OU entier + décimal (1 ou 2 déc.) (ex: 8,6 + 7,8 ; 4,45 + 0,8)", "2 décimaux < 100 (1 à 3 déc.), plusieurs retenues (ex: 24,75 + 18,65)"], "additionATrous": ["Tables d'addition dans les 2 sens : a + ? = b (a ≤ 10, b ≤ 20) (ex: 4 + ? = 12 ; 10 = 7 + ?)", "a + ? = b (b ≤ 100, sans retenue ou passage dizaine) (ex: 23 + ? = 48 ; 74 + ? = 80)", "a + ? = b (b ≤ 100, avec retenue) (ex: 37 + ? = 62)", "a + ? = b (b ≤ 1000) (ex: 240 + ? = 510)", "Entiers b ≤ 1000 (reprise) + Décimal + ? = Entier (1 déc.) (ex: 3,4 + ? = 10)", "Décimal + ? = Entier (reprise) + Décimal + ? = Décimal (2 déc.) (ex: 4,25 + ? = 10,8)"], "additionFractions": ["Non abordé", "Non abordé", "Non abordé", "Fractions usuelles même dén. (≤ 10) et unités entières (ex: 1/4 + 2/4 ; 8/4 = 2)", "Décomposer fraction en entier + fraction < 1 (ex: 7/4 = 1 + 3/4 ; 5/2 = 2 + 1/2)", "2 fractions (dénominateurs multiples : 2, 4, 8 ou 5, 10) (ex: 1/2 + 1/4 ; 3/10 + 2/5)"], "additionEquivalences": ["Non abordé", "Non abordé", "Non abordé", "Passer de 1/10 et 1/100 au décimal et inversement (ex: 1/10 = 0,1 ; 0,45 + 3/100)", "Équivalences 1/4, 1/2, 3/4, 3/2, 5/2 et millièmes (ex: 3/4 = 0,75 ; 0,457 + 3/1000)", "Fractions décimales et pourcentages simples (ex: 25% = 1/4 = 0,25 ; 3/5 = 0,6)"], "soustraction2Multiples10": ["2 multiples de 10 (≤ 100) ou nb < 100 - 10 (ex: 76 - 30 ; 37 - 10)", "Nb < 1000 - dizaine ou centaine entière (sans retenue) (ex: 541 - 20 ; 765 - 200)", "2 multiples de 10 (< 1000, avec retenue) (ex: 520 - 160)", "Nb < 10 000 - centaines entières (ex: 3 400 - 800)", "Nb < 100 000 - milliers entiers (ex: 24 500 - 6 800)", "Multiples de 10/100/1000 (< 1 000 000) (ex: 145 000 - 38 000)"], "soustraction2Multiples5ou10": ["Multiple de 10 - 5 (< 50) (ex: 30 - 5 ; 40 - 5)", "Multiple de 5 - 5 ou 10 (< 100) (ex: 45 - 10 ; 65 - 5)", "2 multiples de 5 (< 100) (ex: 85 - 35 ; 70 - 25)", "2 multiples de 5 (< 500) (ex: 340 - 125)", "2 multiples de 5 (< 1000) (ex: 825 - 375)", "Multiples de 5 et 25 (< 10 000) (ex: 2 500 - 375)"], "soustractionFinissantPar9": ["Non abordé", "Nb < 1000 - 9 (ex: 43 - 9 ; 272 - 9)", "Nb < 10 000 - 9, 19, 29 ou 39 (ex: 64 - 19 ; 582 - 29)", "Nb < 10 000 - nb finissant par 9 (< 100) (ex: 345 - 49 ; 1 512 - 69)", "Nb < 10 000 - nb finissant par 9 (<100, reprise) ou 99 (ex: 645-99 ; 2 340-99)", "Nb < 100 000 - 99 ou 999 (ex: 43 200 - 999)"], "soustractionFinissantPar8ou9": ["Non abordé", "Non abordé", "Non abordé", "Nb < 10 000 - 8, 18, 28, 38 (ex: 423 - 18 ; 631 - 28)", "Nb < 10 000 - 8/18/28/38 (reprise) ou 98 (ex: 540-98 ; 3 215-98)", "Nb < 100 000 - 98 ou 998 (ex: 35 100 - 1 998)"], "soustraire1EntierA1": ["Nb ≤ 100 - 1 ou 2, ou dizaine entière - U (< 10) (ex: 17 - 2 ; 50 - 6)", "Nb < 1000 - U (< 9) avec passage dizaine (ex: 157 – 8 ; 523 - 7)", "2 chiffres - 2 chiffres, avec 1 retenue (< 100) (ex: 62 - 27 ; 81 - 35)", "3 chiffres - 2 chiffres, 1 retenue (ex: 342 - 28 ; 560 - 45)", "3 chiffres - 3 chiffres, avec retenues (ex: 624 - 278)", "4 chiffres - 3 ou 4 chiffres (ex: 4 250 - 1 680)"], "soustraire2EntiersA1": ["Nb < 20 - 2 petits nb (< 5) (ex: 15 - 3 - 2)", "Nb < 50 - 2 multiples de 10 (ex: 48 - 10 - 20)", "Nb < 100 - 2 nb (< 20, sans retenue) (ex: 88 - 12 - 14)", "Nb < 100 - 2 nb (< 40) (ex: 75 – 32 – 24)", "Nb < 500 - 2 nb (< 100) (ex: 350 - 42 – 24)", "Nb < 1000 - 2 ou 3 nb (ex: 880 - 152 – 278)"], "soustractionsDecimaux": ["Non abordé", "Non abordé", "Non abordé", "Décimal - entier (< 10) ou dixièmes sans retenue (ex: 15,8 - 3,2 ; 9,6 - 4)", "Entier < 20 - décimal (1 déc.) (ex: 10 - 3,4 ; 15 - 6,8)", "2 décimaux < 100 (1 ou 2 déc.) avec retenue (ex: 24,3 - 11,85)"], "equationATrousSoustraction": ["a - ? = b (a ≤ 20, hors fluence) (ex: 13 - ? = 7)", "a - ? = b (a ≤ 100, sans retenue) (ex: 48 - ? = 23)", "a - ? = b (a ≤ 100, avec retenue) (ex: 62 - ? = 28)", "? - a = b (résultat < 500) (ex: ? - 140 = 230)", "Entiers ? - a = b (reprise) + Entier - ? = Décimal 1 déc. (ex: 10 - ? = 6,3)", "Entier/décimal 1 déc. (reprise) + Décimal - ? = Décimal 2 déc. (ex: 8,5 - ? = 3,25)"], "soustractionFractions": ["Non abordé", "Non abordé", "Non abordé", "Relations 1 - 1/2 ; 1/2 - 1/4 ; même dén. ≤ 10 (ex: 1 - 1/2 ; 5/8 - 2/8)", "Entier (≤ 5) - fraction simple (1/2, 1/4, 3/4) (ex: 2 - 1/4 ; 3 - 3/4)", "2 fractions (dénominateurs multiples : 2, 4, 8 ou 5, 10) (ex: 3/4 - 1/2 ; 7/10 - 1/5)"], "tablesMultiplication": ["Non abordé", "Tables de 2 à 10 (en cours d'acquisition) (ex: 4 × 6 ; 5 × 8 ; 7 × 3)", "Tables de 2 à 10 (mémorisation complète) (ex: 7 × 8 ; 6 × 9)", "Toutes tables (×2 à ×10) + multiples de 25 (ex: 8 × 9 ; 3 × 25)", "Tables ×2 à ×10 + décompositions de 60 (ex: 4 × 15 ; 5 × 12)", "Tables étendues (×11, ×12, ×15) (ex: 12 × 6 ; 15 × 4)"], "tablesMultiplicationATrou": ["Non abordé", "? × a = b (tables 2 à 10) (ex: ? × 5 = 35 ; 10 = 2 × ?)", "? × a = b (tables 2 à 10, rapide) (ex: ? × 7 = 56 ; 70 = 7 × ?)", "? × a = b (avec multiples de 25 et 60) (ex: 100 = 4 × ? ; 60 = 4 × ?)", "? × a = b (avec multiples de 10/100) (ex: ? × 6 = 420)", "? × a = b (avec décimaux simples) (ex: ? × 4 = 2,4)"], "multiplierPar10_100_1000": ["Non abordé", "Entier < 100 × 10 (ex: 10 × 72 = 720)", "Entier < 100 × 10 ou × 100 (≤ 10 000) (ex: 10 × 72 = 720 ; 45 × 100)", "Entier × 10, × 100, × 1000 OU Décimal × 10 (ex: 68 × 1000 ; 10 × 72,41)", "Décimal × 10, × 100 ou × 1000 (ex: 100 × 72,4 = 7 240 ; 3,24 × 1000)", "Décimal (1 à 3 déc.) × 10, × 100, × 1000 (ex: 0,458 × 1000)"], "doubler": ["Doubles de 2 à 10 et dizaines 20 à 50 (ex: Double de 7 ; Double de 40)", "Doubles de 2 à 15, 20..50 et centaines 100..500 (ex: Double de 35 ; Double de 250)", "Doubles de 2 à 20, 20..75 et centaines 100..600 (ex: Double de 75 ; Double de 600)", "Doubles des entiers < 500 (ex: 245 × 2 ; 360 × 2)", "Doubles entiers < 500 (reprise) + décimaux simples 1 ou 2 déc. (ex: 2 × 13,6 ; 2 × 4,35)", "Doubles entiers et décimaux simples (reprise) + décimaux complexes 2-3 déc. (ex: 14,35 × 2)"], "tripler": ["Non abordé", "Entiers ≤ 10 × 3 (ex: Triple de 6 ; Triple de 8)", "Entiers < 30 × 3 (sans retenue ou simples) (ex: Triple de 15 ; Triple de 21)", "Entiers < 100 × 3 (ex: Triple de 35 ; Triple de 60)", "Entiers < 500 × 3 ou décimal simple × 3 (ex: Triple de 150 ; Triple de 2,5)", "Décimaux (1 ou 2 déc.) × 3 (ex: Triple de 4,25 ; Triple de 12,4)"], "quadrupler": ["Non abordé", "Entiers ≤ 10 × 4 (ex: 6 × 4 ; 8 × 4)", "Entier < 50 × 4 ou × 8 (procédure ×2 ×2) (ex: 4 × 37 ; 8 × 27)", "Entier < 100 × 4 ou × 8 (ex: 35 × 4 ; 8 × 45)", "Entiers < 250 × 4 ou × 8 (ex: 125 × 4 ; 215 × 4)", "Entiers < 250 (reprise) + décimaux simples 1 déc. × 4 ou × 8 (ex: 2,5 × 4 ; 1,5 × 8)"], "multiplier5_25_50": ["Non abordé", "Entier ≤ 10 × 5 (ex: 7 × 5 ; 9 × 5)", "Entier pair < 40 × 5 (ex: 14 × 5 ; 26 × 5)", "Entier < 200 × 5 (via ×10 ÷ 2) ou × 50 (ex: 32 × 5 ; 14 × 50)", "Entiers ×5/×50 (reprise) + décimal (≤3 ch.) ×5 ou ×50 (<20) (ex: 5×1,46 ; 50×12,4)", "Entier <100 ×5/×25/×50 (reprise) + décimaux ×5/×50 (ex: 18×25 ; 34×50 ; 5×1,46)"], "multiplier9ou11": ["Non abordé", "Non abordé", "Entier ≤ 10 × 9 ou × 11 (ex: 7 × 11 ; 8 × 9)", "Entier < 30 × 11 (sans retenue) ou entier ≤ 10 × 18, 19, 28, 29 (ex: 23 × 11 ; 6 × 19 = 114)", "Entier < 100 × 9, 11, 18, 19, 28, 29, 38, 39 (ex: 34 × 9 ; 67 × 11 ; 8 × 28)", "Entier < 1000 × 9 ou × 11 (ex: 124 × 11 ; 210 × 9)"], "multiplicationsVarieesEntiers": ["Non abordé", "(11 à 19) × (< 10) par distributivité (ex: 13 × 7 = 70 + 21)", "(11 à 99) × (< 10) avec retenue OU U × dizaines (ex: 23 × 7 ; 9 × 40)", "U × centaines OU distributivité simple (ex: 9 × 400 ; 21 × 35)", "Dizaines/centaines × dizaines/centaines OU 12 × 42 (ex: 900 × 700 ; 12 × 42)", "2 chiffres × 2 chiffres quelconques (avec décomposition) (ex: 15 × 14 ; 24 × 15)"], "multiplicationsVarieesDecimaux": ["Non abordé", "Non abordé", "Non abordé", "Non abordé", "Décimal < 10 (1 déc.) × entier < 10 (ex: 2,4 × 3 ; 1,5 × 6)", "Entier × 0,5 ou x 0,25. Entier ou décimal × 0,1, 0,01, 0,001 (ex: 48 × 0,5 ; 36 × 0,25 ; 45 × 0,01 ; 3,2 × 0,1)"], "moitie": ["Moitié des pairs ≤ 20 et dizaines 40..100 (ex: Moitié de 16 ; Moitié de 60)", "Moitié des pairs ≤ 30, dizaines 40..100 et centaines 200..1000 (ex: Moitié de 26 ; Moitié de 600)", "Moitié des pairs ≤ 50, dizaines 50..290 et centaines 300..1200 (ex: Moitié de 270 = 135)", "Moitié des pairs < 1000 (quelconques) (ex: Moitié de 346 ; Moitié de 528)", "Moitié des pairs < 1200 (reprise), impairs ≤ 15 et décimaux simples (ex: 346÷2 ; 9÷2 ; 13,6÷2)", "Moitié des pairs < 1200, impairs ≤ 15 (reprise) et décimal 1 à 3 déc. (ex: 14,5÷2 ; 3,18÷2)"], "tiers": ["Non abordé", "Non abordé", "Tiers des multiples de 3 ≤ 30 (tables) (ex: Tiers de 24 ; Tiers de 27)", "Tiers des multiples de 3 < 100 (ex: Tiers de 45 ; Tiers de 75)", "Tiers des multiples de 3 < 1000 (ex: Tiers de 150 ; Tiers de 360)", "Tiers des multiples de 3 < 1000 (reprise) + décimal simple mult. de 3 (ex: 4,5÷3 ; 12,6÷3)"], "quart": ["Non abordé", "Non abordé", "Quart des multiples de 4 ≤ 40 (ex: Quart de 24 ; Quart de 36)", "Quart des multiples de 4 < 100 (ex: Quart de 60 ; Quart de 84)", "Diviser entier par 4 ou 8 (÷2 ÷2 ÷2) (ex: 140 ÷ 4 = 35 ; 260 ÷ 8 = 32,5)", "Entiers ÷4/÷8 (reprise) + quart d'un pair non mult. de 4 (ex: 140÷4 ; 260÷8 ; 18÷4=4,5)"], "diviserPar10_100_1000": ["Non abordé", "Non abordé", "Multiple de 10 (< 1000) ÷ 10 (ex: 340 ÷ 10 ; 70 ÷ 10)", "Décimal ÷ 10 (ex: 72,4 ÷ 10 = 7,24)", "Décimal ÷ 10, ÷ 100 ou ÷ 1000 (ex: 34,5 ÷ 100 ; 128 ÷ 1000)", "Entier ou décimal ÷ 10, ÷ 100 ou ÷ 1000 (ex: 4,5 ÷ 100 ; 0,8 ÷ 10)"], "diviser5_25_50": ["Non abordé", "Non abordé", "Multiple de 5 ≤ 50 ÷ 5 (ex: 35 ÷ 5 ; 45 ÷ 5)", "Multiple de 10 (< 500) ÷ 5 (ex: 120 ÷ 5 ; 340 ÷ 5)", "Mult. de 10 ÷5 (reprise) + mult. de 25/50/125 ÷25, ÷50, ÷125 (ex: 300÷25 ; 450÷50 ; 2000÷125)", "Mult. de 25/50/125 (reprise) + entier <1000 ÷5 décimal (ex: 42÷5 ; 124÷5 ; 3000÷125)"], "divisionQuotientReste": ["Non abordé", "Non abordé", "Tables à l'envers (sans reste, tables 2 à 9) (ex: 42 ÷ 6 ; 63 ÷ 9)", "Quotient exact (< 100) ou reste très simple (ex: Combien de fois 6 dans 42 ? ; 38 ÷ 5)", "Dividende < 200 ÷ diviseur < 10 (avec quotient et reste) (ex: 125 ÷ 6 -> q=20, r=5)", "Dividende < 1000 ÷ diviseur à 2 chiffres simple (ex: 155 ÷ 15 -> q=10, r=5)"], "diviserParDecimal": ["Non abordé", "Non abordé", "Non abordé", "Non abordé", "Non abordé", "Diviser un entier par 0,5 ; 0,25 ou 0,1 (ex: 12 ÷ 0,5 ; 8 ÷ 0,25)"], "longueurs": ["Non abordé", "m (entier < 10) → cm (ex: 3 m = 300 cm)", "km → m et m → cm (entiers < 10) (ex: 4 km = 4000 m)", "Conversions mixtes entiers (m/cm, km/m) (ex: 2 m 45 cm = 245 cm)", "Conversions avec décimaux simples (1 déc.) (ex: 1,5 km = 1500 m ; 2,4 m = 240 cm)", "Conversions complexes avec décimaux (2 déc.) (ex: 0,75 m = 75 cm ; 3,45 km = 3450 m)"], "masses": ["Non abordé", "Non abordé", "kg (entier < 10) → g (ex: 5 kg = 5000 g)", "Conversions mixtes entiers (kg/g, t/kg) (ex: 3 kg 250 g = 3250 g)", "Conversions avec décimaux simples (1 déc.) (ex: 2,5 kg = 2500 g ; 1,5 t = 1500 kg)", "Conversions complexes avec décimaux (2 déc.) (ex: 0,25 kg = 250 g ; 4,75 t = 4750 kg)"], "contenances": ["Non abordé", "Non abordé", "L (entier < 10) → cL (ex: 4 L = 400 cL)", "Conversions mixtes entiers (L/cL, L/mL) (ex: 2 L 50 cL = 250 cL)", "Conversions avec décimaux simples (1 déc.) (ex: 1,5 L = 150 cL ; 0,5 L = 500 mL)", "Conversions complexes avec m³ et décimaux (ex: 2,5 m³ = 2500 L ; 0,75 L = 750 mL)"], "monnaieRendu": ["Payer somme ≤ 20€ avec billet de 20€ (entiers) (ex: Prix 14€, donné 20€ -> 6€)", "Rendu sur 20€ ou 50€ (prix entiers) (ex: Prix 32€, donné 50€ -> 18€)", "Rendu sur 10€ (prix avec 50 centimes) (ex: Prix 6,50€, donné 10€ -> 3,50€)", "Rendu sur 10€ ou 20€ (centimes multiples de 10) (ex: Prix 12,40€, donné 20€ -> 7,60€)", "Rendu sur 20€ ou 50€ (centimes quelconques) (ex: Prix 14,35€, donné 20€ -> 5,65€)", "Rendu sur 50€ pour 2 articles (avec décimaux) (ex: 12,50€ + 8,25€ sur 50€ -> 29,25€)"], "dureesConversions": ["Jours en semaines (1 ou 2 sem.) (ex: 2 sem = 14 j)", "Heures en minutes (1h, 2h, 1h30) (ex: 1 h 30 = 90 min)", "h + min → min (heures ≤ 3) (ex: 2 h 15 = 135 min)", "min → h + min (multiples de 10 ou 15) (ex: 150 min = 2 h 30)", "min → h + min et s → min + s (quelconques) (ex: 195 min = 3 h 15)", "Conversions décimales d'heures (ex: 1,5 h = 1 h 30 ; 2,25 h = 2 h 15)"], "dureesOperations": ["Non abordé", "Additions d'heures entières (≤ 12h) (ex: 3 h + 4 h = 7 h)", "Additions h + min sans retenue (ex: 1 h 20 + 2 h 15 = 3 h 35)", "Soustractions à une heure pile (ex: 4 h - 20 min = 3 h 40)", "Additions/soustractions avec passage à 60 (ex: 1 h 45 + 35 min = 2 h 20)", "Opérations complexes avec h, min et s (ex: 2 h 40 min 50 s + 1 h 25 min 20 s)"], "dureesEntre2Heures": ["Non abordé", "Heures piles (≤ 12h) (ex: De 8h00 à 11h00 -> 3h)", "Heures et demi-heures (≤ 12h) (ex: De 8h30 à 11h00 -> 2h30)", "Heures et multiples de 15 min (< 24h) (ex: De 9h15 à 11h45 -> 2h30)", "Horaires quelconques sur la journée (< 24h) (ex: De 11h42 à 14h18 -> 2h36)", "Franchissement de minuit (ex: De 22h45 à 01h20 -> 2h35)"], "arrondir": ["Non abordé", "Entier < 100 à la dizaine la plus proche (ex: 47 -> 50 ; 62 -> 60)", "Entier < 1000 à la centaine la plus proche (ex: 380 -> 400 ; 720 -> 700)", "Entier < 10 000 au millier le plus proche (ex: 4 850 -> 5 000)", "Entiers < 10 000 + décimal < 20: à l'unité (1 ou 2 déc.) ou au dixième (2 déc. Seulement) (ex: 6,8→7)", "Entiers < 10 000 (reprise) + décimal < 100 (2 déc.) au dixième ou à l'unité (ex: 14,76→14,8)"], "estimerSomme": ["Non abordé", "2 entiers < 50 (arrondi à la dizaine) (ex: 19 + 28 ≈ 50)", "2 entiers < 500 (arrondi à la centaine) (ex: 195 + 289 ≈ 500)", "2 entiers < 5000 (arrondi au millier) (ex: 1 980 + 3 120 ≈ 5 000)", "2 entiers < 5000 (reprise) + 2 décimaux < 20 à l'unité (ex: 6,9 + 8,1 ≈ 15)", "Grands entiers (reprise) + 3 décimaux < 100 à la l'unité (ex: 19,8+31,2+9,9 ≈ 61)"], "estimerDifference": ["Non abordé", "Non abordé", "2 entiers < 500 (arrondi à la centaine) (ex: 492 - 198 ≈ 300)", "2 entiers < 5000 (arrondi au millier) (ex: 5 120 - 1 950 ≈ 3 000)", "2 entiers < 5000 (reprise) + 2 décimaux < 20 à l'unité (ex: 14,8 - 5,1 ≈ 10)", "Grands entiers (reprise) + 2 décimaux < 100 à la dizaine/unité (ex: 49,7 - 19,8 ≈ 30)"], "estimerProduit": ["Non abordé", "Non abordé", "Non abordé", "Entier < 100 × entier < 10 (arrondi dizaine) (ex: 49 × 4 ≈ 200)", "Entier < 100 (reprise) et < 1000 × entier < 10 (arrondi centaine) (ex: 298 × 3 ≈ 900)", "Entiers < 1000 (reprise) + décimal < 20 × entier < 10 (ex: 6,9 × 4 ≈ 28)"], "resultatPlausible": ["Non abordé", "Addition/soustraction < 100 (écart ≥ 20) (ex: 48 + 39 -> 87)", "Addition/soustraction < 1000 (écart ≥ 100) (ex: 512 - 298 -> 214)", "Multiplication 2 chiffres × 1 chiffre (ex: 48 × 6 -> 288)", "Opération avec décimaux simples (ex: 12,4 + 5,8 -> 18,2)", "Multiplication de 2 entiers ou décimaux (ex: 19,5 × 4 -> 78)"]});
 function catDescriptions(id){ const d=CAT_DESC[id]||[]; return [0,1,2,3,4,5].map(i=>({texte:d[i]||'—'})); }
 function catMettreEnForme(q){
   let t;
@@ -8021,7 +8261,7 @@ function rendreFicheEleve(m){
     const row=document.createElement('div'); row.className='progres-row';
     const nom=document.createElement('div'); nom.className='progres-nom'; nom.textContent=t.name.replace(/\n/g,' ');
     const slot=document.createElement('span'); slot.className='etoiles-slot';
-    slot.innerHTML=etoilesHTML(p.palier,p.compteur,seuilDe(t.id));
+    slot.innerHTML=etoilesHTML(p.palier,p.compteur,seuilDe(t.id),0,nivMin(t.id));
     row.appendChild(nom); row.appendChild(slot);
     return row;
   };
@@ -8176,27 +8416,27 @@ function rendreTableauClasse(eleves,resultats){
 // ================================================================
 const TYPES = {
   add: [
-    { id:'maisonsDesNombres', name:"Maisons des nombres (de 3 à 10)" },
+    { id:'maisonsDesNombres', name:"Maisons des nombres" },
+    { id:'presqueDoubles', name:"Presque doubles" },
     { id:'complementsNbEntiers', name:"Trouver un complément (à 10, 100 ou 1000)" },
     { id:'additionner2Multiples10', name:"Additionner des multiples de 10" },
     { id:'additionner2Multiples5ou10', name:"Additionner des multiples de 5 ou 10" },
     { id:'additionner2FinissantPar9', name:"Additionner un nombre finissant par 9" },
-    { id:'additionner2FinissantPar8ou9', name:"Additionner un nombre finissant par 8 ou 9" },
+    { id:'additionner2FinissantPar8ou9', name:"Additionner un nombre finissant par 8" },
     { id:'additionner2Entiers', name:"Additionner 2 entiers" },
-    { id:'additionner3Entiers', name:"Additionner 3 entiers" },
-    { id:'additionner4Entiers', name:"Additionner 4 entiers" },
+    { id:'additionner3Entiers', name:"Additionner 3 ou 4 entiers" },
     { id:'additionsDecimaux', name:"Additionner des décimaux" },
     { id:'additionATrous', name:"Équation à trou — addition (□ + 7 = 15)" },
-    { id:'additionFractions', name:"Additionner des fractions" },
+    { id:'additionFractions', name:"Additionner et décomposer des fractions" },
+    { id:'additionEquivalences', name:"Équivalences fractions / décimaux" },
   ],
   sub: [
     { id:'soustraction2Multiples10', name:"Soustraire des multiples de 10" },
     { id:'soustraction2Multiples5ou10', name:"Soustraire des multiples de 5 ou 10" },
     { id:'soustractionFinissantPar9', name:"Soustraire un nombre finissant par 9" },
-    { id:'soustractionFinissantPar8ou9', name:"Soustraire un nombre finissant par 8 ou 9" },
+    { id:'soustractionFinissantPar8ou9', name:"Soustraire un nombre finissant par 8" },
     { id:'soustraire1EntierA1', name:"Soustraire 1 entier" },
-    { id:'soustraire2EntiersA1', name:"Soustraire 2 entiers" },
-    { id:'soustraire3EntiersA1', name:"Soustraire 3 entiers" },
+    { id:'soustraire2EntiersA1', name:"Soustraire 2 ou 3 entiers" },
     { id:'soustractionsDecimaux', name:"Soustraire des décimaux" },
     { id:'equationATrousSoustraction', name:"Équation à trou — soustraction (23 − □ = 9)" },
     { id:'soustractionFractions', name:"Soustraire des fractions" },
@@ -8206,20 +8446,20 @@ const TYPES = {
     { id:'tablesMultiplicationATrou', name:"Tables de multiplication à trou (4 × □ = 36)" },
     { id:'multiplierPar10_100_1000', name:"Multiplier par 10, 100 ou 1000" },
     { id:'doubler', name:"Doubler (× 2)" },
-    { id:'quadrupler', name:"Multiplier par 4" },
+    { id:'tripler', name:"Tripler (× 3)" },
+    { id:'quadrupler', name:"Multiplier par 4 ou 8" },
     { id:'multiplier5_25_50', name:"Multiplier par 5, 25 ou 50" },
-    { id:'multiplier9ou11', name:"Multiplier par 9 ou 11" },
+    { id:'multiplier9ou11', name:"Multiplier par 9, 11, 19, 29…" },
     { id:'multiplicationsVarieesEntiers', name:"Multiplications variées (entiers)" },
-    { id:'equationATrousMultiplication', name:"Équation à trou — multiplication" },
     { id:'multiplicationsVarieesDecimaux', name:"Multiplications variées (décimaux)" },
   ],
   div: [
     { id:'moitie', name:"Trouver la moitié" },
-    { id:'quart', name:"Trouver le quart" },
+    { id:'tiers', name:"Trouver le tiers" },
+    { id:'quart', name:"Quart et huitième" },
     { id:'diviserPar10_100_1000', name:"Diviser par 10, 100 ou 1000" },
-    { id:'diviser5_25_50', name:"Diviser par 5, 25 ou 50" },
+    { id:'diviser5_25_50', name:"Diviser par 5, 25, 50 ou 125" },
     { id:'divisionQuotientReste', name:"Quotient et reste (division euclidienne)" },
-    { id:'diviserPar2ou4', name:"Diviser par 2 ou 4" },
     { id:'diviserParDecimal', name:"Diviser par un décimal" },
   ],
   mesure: [
@@ -8371,9 +8611,10 @@ function seuilDe(subId){
   return MoteurAdaptatif.resoudreReglage(subId,'seuilProgression',reglagesActifs||MoteurAdaptatif.reglagesParDefaut);
 }
 // Étoiles < palier : pleines ; étoile = palier : remplie à compteur/seuil ; étoiles > palier : vides
-function etoilesHTML(palier,compteur,seuil,hauteur){
+function etoilesHTML(palier,compteur,seuil,hauteur,debut){
   const h=hauteur||15;
   const fraction=i=>{
+    if(i<(debut||1))return 0;
     if(i<palier)return 1; if(i>palier)return 0;
     return Math.max(0,Math.min(1,seuil>0?compteur/seuil:0));
   };
@@ -8400,7 +8641,7 @@ function remplirEtoiles(el){
   if(!progressionsEleve){ el.innerHTML=''; return; }   // pas chargé : on n'affiche rien plutôt que de fausses étoiles vides
   const tid=el.dataset.tid;
   const p=progressionsEleve[tid]||{palier:1,compteur:0};
-  el.innerHTML=etoilesHTML(p.palier,p.compteur,seuilDe(tid));
+  el.innerHTML=etoilesHTML(p.palier,p.compteur,seuilDe(tid),0,nivMin(tid));
 }
 function majEtoilesVisibles(){ document.querySelectorAll('.etoiles-slot').forEach(remplirEtoiles); }
 
@@ -8417,6 +8658,10 @@ async function chargerToutesProgressions(){
       const x=d.data();
       m[d.id]={palier:Math.min(6,Math.max(1,parseInt(x.palier,10)||1)), compteur:Math.max(0,Number(x.compteur)||0)};
     });
+    const v=m.additionner4Entiers, w=m.additionner3Entiers;
+    if(v&&(!w||v.palier>w.palier||v.palier===w.palier&&v.compteur>w.compteur)) m.additionner3Entiers=v;
+    const v2=m.soustraire3EntiersA1, w2=m.soustraire2EntiersA1;
+    if(v2&&(!w2||v2.palier>w2.palier||v2.palier===w2.palier&&v2.compteur>w2.compteur)) m.soustraire2EntiersA1=v2;
     progressionsEleve=m; progressionsEtat='ok';
   }catch(e){
     console.warn('Lecture des progrès impossible :',e);
@@ -9701,14 +9946,20 @@ async function chargerProgression(subId){
   const user = F && F.auth && F.auth.currentUser;
   if(!user) return {erreur:true, messageErreur:"Tu n'es plus connecté. Reconnecte-toi pour jouer."};
   try{
-    const snap = await F.getDoc(F.doc(F.db,'progressions',user.uid,'competences',subId));
+    let snap = await F.getDoc(F.doc(F.db,'progressions',user.uid,'competences',subId));
+    const ancien={additionner3Entiers:'additionner4Entiers',soustraire2EntiersA1:'soustraire3EntiersA1'}[subId];
+    if(ancien){
+      const o = await F.getDoc(F.doc(F.db,'progressions',user.uid,'competences',ancien));
+      const rang = x => x.exists() ? Number(x.data().palier)*1e6 + Number(x.data().compteur) : 0;
+      if(rang(o)>rang(snap)) snap = o;
+    }
     if(snap.exists()){
       const d = snap.data();
       const palier = Math.min(6, Math.max(1, parseInt(d.palier,10)||1));
       const compteur = Math.max(0, Number(d.compteur)||0);
-      return {etat:{palier,compteur}, uid:user.uid};
+      const m=nivMin(subId); return {etat:palier<m?{palier:m,compteur:0}:{palier,compteur}, uid:user.uid};
     }
-    return {etat:MoteurAdaptatif.etatInitial(), uid:user.uid};
+    return {etat:{...MoteurAdaptatif.etatInitial(), palier:nivMin(subId)}, uid:user.uid};
   }catch(e){
     console.warn('Lecture de la progression impossible :', e);
     return {erreur:true, messageErreur:"Impossible de charger ta progression. Vérifie la connexion internet, puis réessaie."};
@@ -9940,6 +10191,7 @@ function adapterQuestion(raw, subId, palier){
     else if(cfg.mode==='decimalParEntier') q.consigne='Arrondis le décimal '+nom+', puis calcule';
     else q.consigne='Arrondis chaque nombre '+nom+', puis calcule';
   }
+  if(raw.consigne) q.consigne=raw.consigne;
   // Affichage à la française : virgule décimale (le moteur écrit "3.5")
   q.text=q.text.replace(/(\d)\.(\d)/g,'$1,$2');
   if(q.consigne) q.consigne=q.consigne.replace(/(\d)\.(\d)/g,'$1,$2');
@@ -10198,14 +10450,14 @@ function afficherBilanProgression(){
   const seuil=MoteurAdaptatif.resoudreReglage(selTypeId,'seuilProgression',reglagesActifs);
   if(modeEntrainement||sansLimite){
     el.innerHTML='<div style="font-weight:800;margin-bottom:4px;">'+(modeEntrainement?'💪 Entraînement : '+listeNiveauxTexte(niveauxEntrainement):'⏳ Séance sans limite de temps')+'</div>'
-      +'<div class="res-prog-ligne"><span>Tes étoiles n\'ont pas changé.</span><span style="display:flex;">'+etoilesHTML(etatProg.palier,etatProg.compteur,seuil,22)+'</span></div>';
+      +'<div class="res-prog-ligne"><span>Tes étoiles n\'ont pas changé.</span><span style="display:flex;">'+etoilesHTML(etatProg.palier,etatProg.compteur,seuil,22,nivMin(selTypeId))+'</span></div>';
     el.style.display='block'; return;
   }
   let html='';
   if(etatProg.palier>etatDebut.palier) html+=`<div class="res-prog-up"><span id="cornetConfettis" style="display:inline-block;">🎉</span> Bravo, tu passes au palier ${etatProg.palier} !</div>`;
   const sixieme=etatDebut.palier===6&&etatProg.palier===6&&etatDebut.compteur<seuil&&etatProg.compteur>=seuil;
   if(sixieme) html+=`<div class="res-prog-up"><span id="cornetConfettis" style="display:inline-block;">🎉</span> Bravo, ta 6e étoile est pleine !</div>`;
-  html+=`<div class="res-prog-ligne"><span>Palier ${etatProg.palier} · ${fmt(etatProg.compteur)} / ${fmt(seuil)} points</span><span style="display:flex;">${etoilesHTML(etatProg.palier,etatProg.compteur,seuil,22)}</span></div>`;
+  html+=`<div class="res-prog-ligne"><span>Palier ${etatProg.palier} · ${fmt(etatProg.compteur)} / ${fmt(seuil)} points</span><span style="display:flex;">${etoilesHTML(etatProg.palier,etatProg.compteur,seuil,22,nivMin(selTypeId))}</span></div>`;
   el.innerHTML=html; el.style.display='block';
   // Étoile passée (palier gagné, ou 6e étoile remplie) : confettis, une seule fois par séance
   if((etatProg.palier>etatDebut.palier||sixieme)&&confettisSeance!==seanceId){ confettisSeance=seanceId; setTimeout(lancerConfettis,350); }
@@ -10274,10 +10526,10 @@ function renderFracDisplay(q, conteneur) {
     wrap.appendChild(makeTextSvg('=', 'var(--muted)', 30));
     wrap.appendChild(makeFracSvg('?', fd.ansDen, 'var(--accent2)'));
 
-  } else if(fd.type==='add_mult'){
+  } else if(fd.type==='add_mult'||fd.type==='sub_mult'){
     // Different denominators
     wrap.appendChild(makeFracSvg(fd.n1, fd.d1));
-    wrap.appendChild(makeTextSvg('+', 'var(--muted)', 30));
+    wrap.appendChild(makeTextSvg(fd.type==='sub_mult'?'−':'+', 'var(--muted)', 30));
     wrap.appendChild(makeFracSvg(fd.n2, fd.d2));
     wrap.appendChild(makeTextSvg('=', 'var(--muted)', 30));
     wrap.appendChild(makeFracSvg('?', fd.ansDen, 'var(--accent2)'));
@@ -10569,7 +10821,7 @@ function fracLabel(q){
   if(fd.type==='qte') return `${fd.n1}/${fd.d1} de ${fd.qte}`;
   if(fd.type==='sub_ent') return `${fd.entier} − ${fd.n1}/${fd.d1}`;
   if(fd.type==='add_ent') return `${fd.entier} + ${fd.n1}/${fd.d1}`;
-  const op=fd.type==='sub'?'−':'+';
+  const op=fd.type.startsWith('sub')?'−':'+';
   return `${fd.n1}/${fd.d1} ${op} ${fd.n2}/${fd.d2}`;
 }
 
