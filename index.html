@@ -1006,9 +1006,11 @@ body.cat-proport { --clr-active: #0652dd; }
 .niv-etoile.choisi .niv-rond::after { content:'✓'; position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:var(--accent3); color:#0f0e17; font-size:0.7rem; display:flex; align-items:center; justify-content:center; }
 .niv-etoile.verrouille { opacity:0.4; cursor:default; }
 .niv-etoile:disabled { cursor:default; }
-.niv-etoile.absent .niv-rond { background:#d5d5d5; }
+.niv-etoile.absent { opacity:1; }
+.niv-etoile.absent .niv-rond { background:transparent; border-color:transparent; }
 .niv-etoile.absent svg * { fill:#b8b8b8 !important; stroke:#999 !important; }
 .cat-pal.absent { opacity:0.55; }
+.cat-pal.absent .cat-pal-ligne { visibility:hidden; }
 .cat-pal.absent .cat-pal-et { filter:grayscale(1); }
 .niveau-texte { font-size:0.85rem; text-align:center; line-height:1.4; min-height:2.8em; color:var(--text); }
 .niveau-texte.entrainement { color:var(--accent3); font-weight:700; }
@@ -1201,6 +1203,7 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .se-l1-nb { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .se-lab { font-size:0.72rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
 .se-temps { display:flex; flex-direction:column; gap:8px; }
+.se-chip.absent { filter:grayscale(1); opacity:0.4; background:#d5d5d5; cursor:default; }
 .se-niv { display:flex; align-items:flex-start; gap:12px; background:var(--card); border-radius:12px; padding:8px 12px; }
 .se-niv-et { display:flex; flex-wrap:wrap; flex-shrink:0; width:4.4em; font-size:0.85rem; line-height:1.2; }
 .se-chips + .se-temps { margin-top:12px; }
@@ -7381,7 +7384,7 @@ function seListePanel(){
   TYPES[seCat].forEach((t,i)=>{
     const lab=catEl('label','calc-ligne'+(t.id===seSub?' se-sel':'')); if(i===0) lab.style.borderTop='none';
     const r=document.createElement('input'); r.type='radio'; r.name='seCalc'; r.checked=(t.id===seSub);
-    r.onchange=()=>{ if(seSub!==t.id){ seSub=t.id; seTempsPerso=null; } rendreSeance(); };
+    r.onchange=()=>{ if(seSub!==t.id){ seSub=t.id; seTempsPerso=null; seNiveaux=seNiveaux.filter(L=>L>=nivMin(seSub)); } rendreSeance(); };
     lab.appendChild(r); lab.appendChild(catEl('span',null,catNomType(t))); panel.appendChild(lab);
   });
   return panel;
@@ -7390,9 +7393,9 @@ function seListePanel(){
 function seChipsNiveaux(){
   const g=catEl('div','se-chips');
   for(let L=1;L<=6;L++){
-    const sel=seNiveaux.includes(L);
-    const b=catEl('button','se-chip'+(sel?' selected':''),'⭐'.repeat(L)); b.type='button';
-    b.disabled=!sel&&seNiveaux.length>=SE_MAX_NIVEAUX;
+    const sel=seNiveaux.includes(L), absent=!!seSub&&L<nivMin(seSub);
+    const b=catEl('button','se-chip'+(sel?' selected':'')+(absent?' absent':''),'⭐'.repeat(L)); b.type='button';
+    b.disabled=absent||(!sel&&seNiveaux.length>=SE_MAX_NIVEAUX);
     b.onclick=()=>{
       if(sel) seNiveaux=seNiveaux.filter(x=>x!==L);
       else if(seNiveaux.length<SE_MAX_NIVEAUX) seNiveaux=[...seNiveaux,L].sort((a,b)=>a-b);
