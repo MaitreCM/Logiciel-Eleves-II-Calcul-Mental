@@ -1210,6 +1210,18 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .cat-pal-fl:hover:not(:disabled) { background:var(--clr); color:#102a14; }
 .cat-pal-fl:disabled { opacity:.4; cursor:not-allowed; }
 .cat-pal-d { white-space:pre-line; flex:1; min-width:0; padding-top:1px; font-size:0.84rem; color:var(--text); font-weight:600; line-height:1.45; min-height:calc(3 * 1.45 * 0.84rem + 1px); }
+.tr-ecran .cat-pals.tr-grille { display:grid; }
+.tr-ecran .cat-pals.tr-grille.tr-eleves { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 10px; }
+@media (max-width:700px){ .tr-ecran .cat-pals.tr-grille.tr-eleves { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:460px){ .tr-ecran .cat-pals.tr-grille.tr-eleves { grid-template-columns:1fr; } }
+.tr-ecran .admin-list-item.tr-eleve { flex-wrap:nowrap; justify-content:flex-start; gap:6px; padding:8px; }
+.tr-ecran .tr-eleve .avatar-rond { width:40px; height:40px; flex-shrink:0; }
+.tr-ecran .tr-eleve .corps { flex:1 1 0; }
+.tr-ecran .tr-eleve .nom { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.tr-ecran .tr-eleve .tr-coef { margin:0; flex-shrink:0; gap:3px; }
+.tr-barre { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-bottom:10px; }
+.tr-titre-coef { font-weight:800; font-size:1.2rem; }
+.tr-barre .tr-classes { flex:1; width:auto; margin:0; }
 .cat-ex-entete { margin-bottom:10px; text-align:center; }
 .cat-ex-entete .cat-col-titre { margin:0; }
 .cat-ex-titreligne { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; margin-bottom:3px; }
@@ -11374,14 +11386,14 @@ async function trOuvrir(){
         TYPES[cat].forEach(t=>{el(l,'button','cat-comp'+(t.id===sub?' selected':''),catNomType(t)).onclick=()=>{sub=t.id;dessiner();};});
         el(c2,'div','cat-col-titre','Niveaux · temps en secondes');niveaux(el(c2,'div','cat-pals'));
       }else if(vue==='eleves'){
-        const ong=el(corps,'div','onglets-classes tr-classes');
+        const barre=el(corps,'div','tr-barre');el(barre,'div','tr-titre-coef','Coefficient de temps de réponse');const ong=el(barre,'div','onglets-classes tr-classes');
         classes.forEach(c=>{el(ong,'button','onglet-classe'+(c.id===classe?' selected':''),c.nom).onclick=()=>{classe=c.id;dessiner();};});
         const g=el(corps,'div','cat-pals tr-grille tr-eleves'), liste=eleves.filter(e=>e.cid===classe);
         if(!liste.length)el(g,'div','cat-vide',classes.length?'Aucun élève dans cette classe.':'Aucune classe.');
         liste.sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(e=>{
           const c=el(g,'div','admin-list-item admin-ens tr-eleve');c.innerHTML=avatarHtmlEns(e.avatar);
-          const t=el(c,'div','corps');el(t,'div','nom',e.nom);el(t,'div','detail','Coefficient de temps de réponse');
-          const lc=el(t,'div','tr-coef');el(lc,'span','tr-info','×');champ(lc,attCoef[e.u]??e.coef,0.5,0.1,3,v=>{if(v===e.coef)delete attCoef[e.u];else attCoef[e.u]=v;marquer();});
+          const t=el(c,'div','corps');el(t,'div','nom',e.nom);
+          const lc=el(c,'div','tr-coef');el(lc,'span','tr-info','×');champ(lc,attCoef[e.u]??e.coef,0.5,0.1,3,v=>{if(v===e.coef)delete attCoef[e.u];else attCoef[e.u]=v;marquer();});
           const mien=toutes.filter(o=>o.e===trAnon(e.u));
           if(mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');});
       }else{
