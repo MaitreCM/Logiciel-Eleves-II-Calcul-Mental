@@ -1139,7 +1139,7 @@ html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:
   .tr-haut { grid-template-columns:1fr; justify-items:center; } .tr-haut .tr-plein { justify-self:center; }
   .tr-pal, .tr-pal .tr-detail, .tr-pal .cat-pal-rail { flex-wrap:wrap; } }
 .tr-ecran .cat-liste { gap:4px; }
-.tr-ecran .cat-comp { padding:6px 8px; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tr-ecran .cat-comp { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tr-page.large { max-width:1200px; }
 .tr-grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:6px; margin-bottom:10px; }
 .tr-page.large .tr-ligne { padding:6px 10px; gap:8px; }
@@ -1165,7 +1165,8 @@ body:has(.tr-ecran) #casePleinEns { display:none !important; }
 .tr-ecran .tr-cols { align-items:stretch; }
 .tr-ecran .tr-cols > div { display:flex; flex-direction:column; min-width:0; }
 .tr-ecran .tr-cols .cat-col-titre { text-align:center; }
-.tr-ecran .tr-cols .cat-pals { flex:1; justify-content:center; }
+.tr-ecran .tr-cols > div:last-child { justify-content:center; }
+#sEnsCatalogue .cat-col-titre { text-align:center; }
 .tr-ecran .tr-rail .cat-pal-et { width:auto; min-width:8.6em; flex-shrink:0; }
 .tr-ecran .tr-pal .tr-info { min-width:0; }
 .cat-wrap { width:100%; }
@@ -11313,12 +11314,13 @@ async function trOuvrir(){
   const retour=el(gauche,'button','btn btn-secondary tr-retour','← Retour');retour.onclick=()=>fond.remove();
   const save=el(gauche,'button','btn btn-secondary btn-save-haut tr-retour');save.innerHTML='<span><span class="reg-disk">💾</span> Enregistrer</span>';save.style.visibility='hidden';
   el(haut,'h2','app-title tr-titre').innerHTML=TR_CHRONO+' Temps de réponse';
-  const plein=el(haut,'button','g-chip sp-btn pe-icone tr-plein','⛶');const ecr=document.querySelector('.screen.active');if(ecr)plein.style.zoom=getComputedStyle(ecr).zoom;plein.title='Plein écran';plein.disabled=!pleinDispo();plein.onclick=()=>choisirPleinEcranEns(!pleinActif());
+  const plein=el(haut,'button','g-chip sp-btn pe-icone tr-plein','⛶');const ecr=document.querySelector('.screen.active');if(ecr)page.style.zoom=getComputedStyle(ecr).zoom;plein.title='Plein écran';plein.disabled=!pleinDispo();plein.onclick=()=>choisirPleinEcranEns(!pleinActif());
   const st=el(page,'div','tr-statut','⏳ Chargement…'), sections=el(page,'div','progres-onglets eval-tabs cat-onglets tr-sections'), corps=el(page,'div');
   try{
-    const snap=await F.getDoc(trRef('reglages',uid)), data=snap.exists()?snap.data():{};
-    const reg=reglagesFusionnes(data); await trRattrapage(reg); const listes=await trListes(uid); let P=trP(reg);
-    data.tempsFixes=data.tempsFixes||{}; st.textContent='';
+    const base=reglagesActifs||reglagesFusionnes(null);
+    let data={tempsFixes:JSON.parse(JSON.stringify(base.tempsFixes||{}))}; if(base.tr)data.tr=Object.assign({},base.tr);
+    const reg=Object.assign({},base,{_adapt:base._adapt||{k:''}}); let listes={}, toutes=[], P=trP(reg), pret=false;
+    st.textContent='';
     let attAdapt={}, attCoef={}; const cliche=()=>JSON.stringify([data.tempsFixes,data.tr||{}],(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([,x])=>typeof x!=='object'||Object.keys(x).length).sort()):v);
     let depart=cliche();
     save.onclick=async()=>{if(!modifie())return;st.textContent='Enregistrement…';
@@ -11331,7 +11333,6 @@ async function trOuvrir(){
       }catch(e){console.warn(e);st.textContent='Échec de l’enregistrement';}marquer();};
     const modifie=()=>cliche()!==depart||Object.keys(attAdapt).length>0||Object.keys(attCoef).length>0;
     const marquer=()=>{save.classList.toggle('reg-modif',modifie());if(modifie())st.textContent='';};
-    save.style.visibility='visible';
     retour.onclick=async()=>{if(!modifie()||await confirmerQuitterSansEnregistrer())fond.remove();};
     // champ sombre avec flèches, comme dans le répertoire
     const champ=(p,val,min,pas,max,change)=>{const l=el(p,'div','cat-pal-ligne'), i=el(l,'input','cat-pal-inp');i.type='text';i.inputMode='decimal';i.value=val;
@@ -11354,11 +11355,8 @@ async function trOuvrir(){
       const m=el(d,'div','tr-mode');[['Adaptatif',false],['Fixe',true]].forEach(([nom,f])=>{const b=el(m,'button',!!fixe()===f?'on':'',nom);b.onclick=()=>{if(!!fixe()!==f)ecrire(val,f);};});
       el(d,'div','tr-info',a?'Mis à jour le '+new Date(a.d).toLocaleDateString('fr-FR')+' · '+a.nb+' réponse(s)':'Temps de départ · aucune réponse');
     }};
-    const eleves=[], classes=await F.listerClasses(uid); let classe=classes[0]&&classes[0].id;
-    for(const c of classes) for(const e of await F.listerEleves(c.id)){
-      const u=e.uid||e.id, pr=await F.getDoc(trRef('profilsEleves',u));
-      if(pr.exists())eleves.push({u,cid:c.id,nom:[e.prenom,e.nom].filter(Boolean).join(' ')||e.identifiant||u,coef:pr.data().coefTemps||1});}
-    const toutes=Object.values(listes).flat(), taux=l=>l.length?l.filter(o=>o.r==='a').length*100/l.length:0;
+    const eleves=[]; let classes=[], classe;
+    const taux=l=>l.length?l.filter(o=>o.r==='a').length*100/l.length:0;
     const dessiner=()=>{
       const y=fond.scrollTop; corps.innerHTML=''; sections.innerHTML=''; page.classList.toggle('large',vue!=='temps');
       [['temps','Temps par calcul'],['eleves','Élèves'],['params','Paramètres']].forEach(([k,n])=>{el(sections,'button','progres-onglet'+(vue===k?' selected':''),n).onclick=()=>{vue=k;st.textContent='';fond.scrollTop=0;dessiner();};});
@@ -11387,7 +11385,17 @@ async function trOuvrir(){
       }
       fond.scrollTop=y; marquer();
     };
-    dessiner();
+    corps.style.pointerEvents='none'; dessiner();   // tout s'affiche tout de suite
+    const [snap,ad,l,cl]=await Promise.all([F.getDoc(trRef('reglages',uid)),F.getDoc(trRef('tempsAdaptatifs',uid)),trListes(uid),F.listerClasses(uid)]);
+    data=snap.exists()?snap.data():{}; data.tempsFixes=data.tempsFixes||{}; depart=cliche();
+    if(!ad.exists())await F.setDoc(trRef('tempsAdaptatifs',uid),{k:''});
+    reg._adapt=ad.exists()?ad.data():{k:''}; listes=l; toutes=Object.values(l).flat(); P=trP(reglagesFusionnes(data));
+    classes=cl; classe=cl[0]&&cl[0].id; pret=true; corps.style.pointerEvents=''; save.style.visibility='visible'; dessiner();
+    const lots=await Promise.all(cl.map(async c=>Promise.all((await F.listerEleves(c.id)).map(async e=>{
+      const id=e.uid||e.id, pr=await F.getDoc(trRef('profilsEleves',id));
+      return pr.exists()?{u:id,cid:c.id,nom:[e.prenom,e.nom].filter(Boolean).join(' ')||e.identifiant||id,coef:pr.data().coefTemps||1}:null;}))));
+    eleves.push(...lots.flat().filter(Boolean)); if(vue==='eleves')dessiner();
+    trRattrapage(reg).then(()=>{if(!modifie())dessiner();}).catch(e=>console.warn('rattrapage :',e));
   }catch(e){console.warn(e);st.textContent='Chargement impossible : vérifiez la connexion et que les nouvelles règles sont publiées.';}
 }
 </script>
