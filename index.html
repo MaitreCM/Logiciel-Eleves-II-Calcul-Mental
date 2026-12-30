@@ -1114,11 +1114,11 @@ body.cat-proport { --clr-active: #0652dd; }
 #sEnsCatalogue { justify-content:flex-start; }
 html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:28px; }
 .tr-ecran { position:fixed; inset:0; z-index:250; overflow:auto; background:var(--bg); color:var(--text); color-scheme:dark; padding:16px 14px 40px; }
-.tr-page { max-width:1040px; margin:0 auto; }
+.tr-page { max-width:1160px; margin:0 auto; }
 .tr-retour { padding:9px 16px; font-size:0.85rem; margin-top:4px; }
 .tr-titre { text-align:center; margin:8px 0; }
 .tr-statut { text-align:center; font-weight:800; font-size:0.85rem; color:var(--muted); min-height:1.4em; margin-bottom:6px; }
-.tr-cols { display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:16px; align-items:start; }
+.tr-cols { display:grid; grid-template-columns:minmax(0,390px) minmax(0,1fr); gap:16px; align-items:start; }
 @media (max-width:640px){ .tr-cols { grid-template-columns:1fr; } }
 .tr-pal { cursor:default; align-items:center; }
 .tr-ligne { cursor:default; align-items:center; }
@@ -1134,10 +1134,10 @@ html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:
 .tr-boutons .btn { width:auto; margin:0; white-space:nowrap; }
 .tr-haut .tr-titre { margin:0; white-space:nowrap; font-size:clamp(1rem,3.6vw,1.8rem); }
 .tr-ecran .cat-onglets { grid-template-columns:repeat(6,1fr); }
-.tr-ecran .tr-sections { display:flex; justify-content:center; }
-.tr-sections .progres-onglet { width:calc((100% - 35px)/6); }
-@media (max-width:640px){ .tr-ecran .cat-onglets { grid-template-columns:repeat(3,1fr); } .tr-sections .progres-onglet { width:calc((100% - 14px)/3); }
-  .tr-haut { grid-template-columns:1fr; justify-items:center; } }
+.tr-ecran .tr-sections { grid-template-columns:repeat(3,1fr); }
+@media (max-width:640px){ .tr-ecran .cat-onglets { grid-template-columns:repeat(3,1fr); } .tr-ecran .tr-sections { grid-template-columns:repeat(3,1fr); }
+  .tr-haut { grid-template-columns:1fr; justify-items:center; } .tr-haut .tr-plein { justify-self:center; }
+  .tr-pal, .tr-pal .tr-detail, .tr-pal .cat-pal-rail { flex-wrap:wrap; } }
 .tr-ecran .cat-liste { gap:4px; }
 .tr-ecran .cat-comp { padding:6px 8px; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tr-page.large { max-width:1200px; }
@@ -1145,6 +1145,16 @@ html.ens-pc #sEnsCatalogue { max-width:1280px; padding-left:28px; padding-right:
 .tr-page.large .tr-ligne { padding:6px 10px; gap:8px; }
 .tr-page.large .tr-info { margin-top:0; }
 .tr-page.large .cat-vide { grid-column:1/-1; }
+.tr-haut .tr-plein { justify-self:end; }
+body:has(.tr-ecran) #casePleinEns { display:none !important; }
+.tr-ecran .tr-pal { padding:5px 10px; gap:10px; }
+.tr-ecran .cat-pal-rail.tr-rail { flex-direction:row; width:auto; gap:8px; }
+.tr-ecran .tr-rail .cat-pal-et { width:6.6em; justify-content:flex-start; }
+.tr-ecran .tr-rail .cat-pal-ligne { width:auto; }
+.tr-ecran .tr-pal .tr-detail { display:flex; align-items:center; gap:10px; }
+.tr-ecran .tr-pal .tr-info { margin:0; }
+.tr-ecran .tr-mode { flex-shrink:0; }
+.tr-ecran .tr-mode button { padding:4px 9px; }
 .cat-wrap { width:100%; }
 .cat-haut { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:100%; margin-top:6px; }
 .cat-haut .app-title { margin:0; width:100%; text-align:center; }
@@ -11290,6 +11300,7 @@ async function trOuvrir(){
   const retour=el(gauche,'button','btn btn-secondary tr-retour','← Retour');retour.onclick=()=>fond.remove();
   const save=el(gauche,'button','btn btn-secondary btn-save-haut tr-retour');save.innerHTML='<span><span class="reg-disk">💾</span> Enregistrer</span>';save.style.visibility='hidden';
   el(haut,'h2','app-title tr-titre').innerHTML=TR_CHRONO+' Temps de réponse';
+  const plein=el(haut,'button','g-chip sp-btn tr-plein','⛶');plein.title='Plein écran';plein.disabled=!pleinDispo();plein.onclick=()=>choisirPleinEcranEns(!pleinActif());
   const st=el(page,'div','tr-statut','⏳ Chargement…'), sections=el(page,'div','progres-onglets eval-tabs cat-onglets tr-sections'), corps=el(page,'div');
   try{
     const snap=await F.getDoc(trRef('reglages',uid)), data=snap.exists()?snap.data():{};
@@ -11317,7 +11328,7 @@ async function trOuvrir(){
     let cat='add', sub=TYPES.add[0].id, vue='temps';
     const niveaux=(p)=>{for(let n=1;n<=6;n++){
       const absent=n<nivMin(sub), c=el(p,'div','cat-pal tr-pal'+(absent?' absent':'')), rail=el(c,'div','cat-pal-rail'), et=el(rail,'div','cat-pal-et');
-      el(et,'span',null,'⭐'.repeat(n));
+      el(et,'span',null,'⭐'.repeat(n));rail.classList.add('tr-rail');
       const d=el(c,'div','tr-detail'); if(absent){el(d,'div','tr-info','Non abordé');continue;}
       const id=sub, cle=id+'_'+n, fixe=()=>data.tempsFixes[id]&&data.tempsFixes[id][n], a=reg._adapt[cle];
       const val=fixe()||(attAdapt[cle]&&attAdapt[cle].t)||(a&&a.t)||TEMPS_REF[id][n-1];
