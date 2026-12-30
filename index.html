@@ -1006,6 +1006,10 @@ body.cat-proport { --clr-active: #0652dd; }
 .niv-etoile.choisi .niv-rond::after { content:'✓'; position:absolute; top:-6px; right:-6px; width:18px; height:18px; border-radius:50%; background:var(--accent3); color:#0f0e17; font-size:0.7rem; display:flex; align-items:center; justify-content:center; }
 .niv-etoile.verrouille { opacity:0.4; cursor:default; }
 .niv-etoile:disabled { cursor:default; }
+.niv-etoile.absent .niv-rond { background:#d5d5d5; }
+.niv-etoile.absent svg * { fill:#b8b8b8 !important; stroke:#999 !important; }
+.cat-pal.absent { opacity:0.55; }
+.cat-pal.absent .cat-pal-et { filter:grayscale(1); }
 .niveau-texte { font-size:0.85rem; text-align:center; line-height:1.4; min-height:2.8em; color:var(--text); }
 .niveau-texte.entrainement { color:var(--accent3); font-weight:700; }
 .niv-aide { margin-left:6px; width:20px; height:20px; border-radius:50%; border:none; background:var(--surface); color:var(--text); font-family:'Nunito',sans-serif; font-weight:800; font-size:0.75rem; cursor:pointer; vertical-align:middle; }
@@ -7076,6 +7080,7 @@ function catMettreEnForme(q){
   return {t,note,rep,vals};
 }
 function catTirer(id,p,n){
+  if(p<nivMin(id)) return [];
   const res=[], vus=new Set();
   for(let e=0;res.length<n&&e<n*60;e++){
     let q; try{ q=adapterQuestion(MoteurCM.genQ(id,p),id,p); }catch(x){ continue; }
@@ -7116,7 +7121,7 @@ function catChoisirCat(cat){
   else { catSub=null; catEtape=2; }
   rendreCatalogue(); if(!catModePC()) window.scrollTo(0,0);
 }
-function catChoisirSub(id){ catSub=id; catPalier=1; catEtape=3; catRegenerer(); rendreCatalogue(); window.scrollTo(0,0); }
+function catChoisirSub(id){ catSub=id; catPalier=nivMin(id); catEtape=3; catRegenerer(); rendreCatalogue(); window.scrollTo(0,0); }
 function catChoisirPalier(p){ catPalier=p; catRegenerer(); rendreCatalogue(); }   // recliquer sur un niveau = nouveaux exemples
 // À l'ouverture : un temps enregistré égal au temps automatique n'est pas un vrai réglage, on l'écarte du brouillon
 function catNormaliser(){
@@ -7194,7 +7199,7 @@ function catListe(){
 function catPaliers(){
   const g=catEl('div','cat-pals'), desc=catDescriptions(catSub), sub=catSub;
   for(let p=1;p<=6;p++){
-    const c=catEl('div','cat-pal'+(p===catPalier?' selected':''));
+    const c=catEl('div','cat-pal'+(p===catPalier?' selected':'')+(p<nivMin(sub)?' absent':''));
     const rail=catEl('div','cat-pal-rail');
     const et=catEl('div','cat-pal-et'); for(let k=0;k<p;k++) et.appendChild(catEl('span',null,'⭐')); rail.appendChild(et);
     const ligne=catEl('div','cat-pal-ligne');
@@ -8621,6 +8626,7 @@ function etoilesHTML(palier,compteur,seuil,hauteur,debut){
   let g='';
   for(let i=1;i<=6;i++){
     const f=fraction(i);
+    if(i<(debut||1)){ g+=`<g transform="translate(${(i-1)*25},0)"><polygon points="${POINTS_ETOILE}" style="fill:#b8b8b8;stroke:#999;stroke-width:1.2;stroke-linejoin:round"/></g>`; continue; }
     g+=`<g transform="translate(${(i-1)*25},0)"><polygon points="${POINTS_ETOILE}" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2;stroke-linejoin:round"/>`;
     if(f>=1) g+=`<polygon points="${POINTS_ETOILE}" style="fill:#ffd93d;stroke:#e0b800;stroke-width:1.2;stroke-linejoin:round"/>`;
     else if(f>0){
@@ -10047,13 +10053,13 @@ function dessinerChoixNiveau(){
   const seuil=seuilDe(selTypeId);
   cont.innerHTML='';
   for(let i=1;i<=6;i++){
-    const verrouille=i>palier, courant=i===palier;
-    const f=i<palier?1:(courant?Math.max(0,Math.min(1,seuil>0?compteur/seuil:0)):0);
+    const absent=i<nivMin(selTypeId), verrouille=i>palier, courant=i===palier;
+    const f=absent?0:i<palier?1:(courant?Math.max(0,Math.min(1,seuil>0?compteur/seuil:0)):0);
     const b=document.createElement('button');
     b.type='button';
-    b.className='niv-etoile'+(courant?' courant':'')+(verrouille?' verrouille':'')+(niveauxChoisis.has(i)?' choisi':'');
-    b.disabled=!pret||verrouille;
-    b.setAttribute('aria-label','Niveau '+i+(courant?' (ton niveau actuel)':(verrouille?' (pas encore atteint)':' (réussi)')));
+    b.className='niv-etoile'+(courant?' courant':'')+(verrouille?' verrouille':'')+(niveauxChoisis.has(i)?' choisi':'')+(absent?' absent':'');
+    b.disabled=!pret||verrouille||absent;
+    b.setAttribute('aria-label','Niveau '+i+(absent?' (pas de calcul à ce niveau)':courant?' (ton niveau actuel)':(verrouille?' (pas encore atteint)':' (réussi)')));
     b.innerHTML='<span class="niv-rond">'+etoileSeuleSvg(f)+'</span><span>'+i+'</span>';
     b.onclick=()=>basculerNiveau(i);
     cont.appendChild(b);
@@ -10068,7 +10074,7 @@ function dessinerChoixNiveau(){
   majLibelleBoutonDemarrer();
 }
 function basculerNiveau(i){
-  if(!niveauS3.pret||i<1||i>niveauS3.palier) return;
+  if(!niveauS3.pret||i<nivMin(selTypeId)||i>niveauS3.palier) return;
   const aBas=[...niveauxChoisis].some(l=>l<niveauS3.palier);
   if(i===niveauS3.palier&&!aBas){
     messageNiveauTemp="C'est ton niveau actuel : en le travaillant, tu progresses dans tes étoiles.";
@@ -10090,7 +10096,7 @@ function preparerChoixNiveau(reset){
   messageNiveauTemp='';
   const jeton=++jetonNiveauS3;
   const p=progressionsEleve?(progressionsEleve[selTypeId]||{palier:1,compteur:0}):null;
-  niveauS3=p?{palier:p.palier,compteur:p.compteur,pret:true}:{palier:1,compteur:0,pret:false};
+  niveauS3=p?{palier:Math.max(p.palier,nivMin(selTypeId)),compteur:p.palier<nivMin(selTypeId)?0:p.compteur,pret:true}:{palier:1,compteur:0,pret:false};
   dessinerChoixNiveau();
   if(p) return;
   chargerProgression(selTypeId).then(r=>{
