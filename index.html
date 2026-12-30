@@ -1203,7 +1203,8 @@ html.ens-pc #sEnsSeance .eval-col-d { grid-column:2; grid-row:2; }
 .se-l1-nb { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .se-lab { font-size:0.72rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
 .se-temps { display:flex; flex-direction:column; gap:8px; }
-.se-chip.absent { filter:grayscale(1); opacity:0.4; background:#d5d5d5; cursor:default; }
+.se-chip.absent:disabled { opacity:1; cursor:default; }
+.se-chip.absent span { filter:grayscale(1); opacity:.4; }
 .se-niv { display:flex; align-items:flex-start; gap:12px; background:var(--card); border-radius:12px; padding:8px 12px; }
 .se-niv-et { display:flex; flex-wrap:wrap; flex-shrink:0; width:4.4em; font-size:0.85rem; line-height:1.2; }
 .se-chips + .se-temps { margin-top:12px; }
@@ -7396,6 +7397,7 @@ function seChipsNiveaux(){
     const sel=seNiveaux.includes(L), absent=!!seSub&&L<nivMin(seSub);
     const b=catEl('button','se-chip'+(sel?' selected':'')+(absent?' absent':''),'⭐'.repeat(L)); b.type='button';
     b.disabled=absent||(!sel&&seNiveaux.length>=SE_MAX_NIVEAUX);
+    if(absent){ b.textContent=''; b.appendChild(catEl('span',null,'⭐'.repeat(L))); }
     b.onclick=()=>{
       if(sel) seNiveaux=seNiveaux.filter(x=>x!==L);
       else if(seNiveaux.length<SE_MAX_NIVEAUX) seNiveaux=[...seNiveaux,L].sort((a,b)=>a-b);
@@ -10691,7 +10693,7 @@ function digitCount(n){
 function checkAutoSubmit(){
   if(answered||isDual)return;
   const q=questions[curQ];
-  if(!q||q.isFrac||q.isChoice)return;
+  if(!q||q.isChoice)return;
   const inp=document.getElementById('answerInput');
   const raw=inp.value;
   if(raw===''||raw==='-')return;
