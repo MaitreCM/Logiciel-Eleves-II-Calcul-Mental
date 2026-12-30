@@ -1475,6 +1475,7 @@ if(typeof module !== 'undefined' && module.exports){
     getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc,
     collection, query, where, getDocs
   } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+  import { runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyAvpCHjQIH4bbabnw0f1OvP0QOC37fcxnQ",
@@ -1787,7 +1788,7 @@ if(typeof module !== 'undefined' && module.exports){
 
   // Exposés pour le reste du programme (script classique, non-module)
   window.FirebaseApp = {
-    auth, db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs,
+    runTransaction, auth, db, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs,
     connecter, deconnecter, envoyerReinitialisationMotDePasse, determinerRole, routerSelonRole,
     creerEnseignant, listerEnseignants, changerMotDePasse,
     creerClasse, listerClasses, listerEleves, creerEleve, lireMotsDePasseEleves, lireAvatarsEleves, lireProfilsEleves, definirGenreEleve,
@@ -4358,7 +4359,7 @@ for(const id in G){
   paliersConfig[id]=[1,2,3,4,5,6].map(p=>({p}));
   generateurs[id]=({p})=>{ let n=Math.max(p,min);
     if(n>min&&Math.random()<.3) n=(n-1>min&&Math.random()<.3)?R(min,n-2):n-1;   // reprise REG_01/02
-    return G[id](n); };
+    window.trNiveau=n; return G[id](n); };
 }
 window.TEMPS_REF={"divisionPourcentages": [23, 23, 23, 23, 23, 30], "maisonsDesNombres": [6, 6, 6, 8, 8, 8], "presqueDoubles": [11, 8, 6, 27, 30, 39], "complementsNbEntiers": [11, 8, 6, 32, 25, 32], "additionner2Multiples10": [11, 8, 6, 27, 30, 39], "additionner2Multiples5ou10": [11, 8, 6, 27, 30, 39], "additionner2FinissantPar9": [20, 18, 18, 18, 25, 25], "additionner2FinissantPar8ou9": [20, 18, 18, 18, 25, 25], "additionner2Entiers": [20, 22, 18, 27, 30, 39], "additionner3Entiers": [23, 23, 18, 35, 38, 40], "additionsDecimaux": [45, 45, 45, 45, 55, 62], "additionATrous": [11, 8, 6, 35, 46, 52], "additionFractions": [23, 23, 23, 23, 23, 30], "additionEquivalences": [23, 23, 23, 23, 23, 30], "soustraction2Multiples10": [11, 8, 6, 29, 34, 41], "soustraction2Multiples5ou10": [11, 8, 6, 29, 34, 41], "soustractionFinissantPar9": [20, 20, 18, 20, 27, 27], "soustractionFinissantPar8ou9": [20, 20, 20, 20, 27, 27], "soustraire1EntierA1": [20, 23, 18, 27, 27, 34], "soustraire2EntiersA1": [25, 23, 18, 37, 42, 49], "soustractionsDecimaux": [40, 40, 40, 40, 47, 57], "equationATrousSoustraction": [24, 23, 18, 37, 41, 47], "soustractionFractions": [25, 25, 25, 25, 25, 25], "tablesMultiplication": [8, 8, 5, 6, 7, 8], "tablesMultiplicationATrou": [8, 8, 5, 6, 7, 8], "multiplierPar10_100_1000": [23, 23, 18, 43, 53, 70], "doubler": [11, 11, 8, 43, 43, 63], "tripler": [23, 23, 18, 33, 43, 43], "quadrupler": [23, 23, 18, 33, 43, 43], "multiplier5_25_50": [23, 23, 18, 30, 30, 30], "multiplier9ou11": [18, 18, 18, 23, 30, 37], "multiplicationsVarieesEntiers": [23, 23, 18, 37, 30, 30], "multiplicationsVarieesDecimaux": [48, 48, 48, 48, 48, 41], "moitie": [11, 11, 8, 32, 32, 39], "tiers": [18, 18, 18, 32, 32, 39], "quart": [18, 18, 18, 32, 32, 39], "diviserPar10_100_1000": [18, 18, 18, 32, 39, 45], "diviser5_25_50": [18, 18, 18, 39, 39, 46], "divisionQuotientReste": [18, 18, 18, 37, 37, 44], "diviserParDecimal": [45, 45, 45, 45, 45, 45], "longueurs": [23, 23, 18, 47, 33, 63], "masses": [18, 18, 18, 47, 33, 63], "contenances": [18, 18, 18, 47, 33, 63], "monnaieRendu": [30, 23, 18, 34, 46, 51], "dureesConversions": [20, 21, 18, 33, 33, 33], "dureesOperations": [23, 23, 18, 26, 26, 26], "dureesEntre2Heures": [23, 23, 18, 26, 26, 26], "arrondir": [23, 23, 18, 31, 41, 58], "estimerSomme": [21, 21, 18, 31, 26, 33], "estimerDifference": [18, 18, 18, 31, 26, 33], "estimerProduit": [31, 31, 31, 31, 24, 26], "resultatPlausible": [23, 23, 18, 36, 31, 31]};
 })();
@@ -4547,7 +4548,7 @@ const reglagesParDefaut = {
   },
   categories: {},       // ex: { addition: { seuilProgression: 30 } }
   sousCompetences: {},  // ex: { additionner2Entiers: { penaliteErreur: 2 } }
-  temps: {},            // ex: { additionner2Entiers: { 3: 25 } } : temps de référence imposé (en secondes) au palier 3
+  tempsFixes: {},       // ex: { additionner2Entiers: { 3: 25 } } : temps de référence imposé (en secondes) au palier 3
 };
 
 function resoudreReglage(subCompetenceId, cle, reglages = reglagesParDefaut) {
@@ -4561,11 +4562,11 @@ function resoudreReglage(subCompetenceId, cle, reglages = reglagesParDefaut) {
 
 function tempsReference(subCompetenceId, palier, reglages = reglagesParDefaut) {
   // Un temps choisi par l'enseignant pour cette sous-compétence ET ce palier remplace le calcul automatique
-  // (reglages.temps = { sousCompetenceId: { "1": secondes, "3": secondes, ... } })
-  const choisi = reglages.temps && reglages.temps[subCompetenceId] && reglages.temps[subCompetenceId][palier];
+  // (reglages.tempsFixes = { sousCompetenceId: { "1": secondes, "3": secondes, ... } })
+  const choisi = reglages.tempsFixes && reglages.tempsFixes[subCompetenceId] && reglages.tempsFixes[subCompetenceId][palier];
   if (typeof choisi === 'number' && choisi >= 1) return Math.round(choisi);
-  const auto = estimerTempsReference(subCompetenceId, palier);
-  return Math.max(1, auto);   // plus d'« ajustement du temps calculé » : le temps se règle directement, niveau par niveau (Répertoire des calculs)
+  const ad = reglages._adapt && reglages._adapt[subCompetenceId+'_'+palier];
+  return Math.max(1, ad ? ad.t : estimerTempsReference(subCompetenceId, palier));   // plus d'« ajustement du temps calculé » : le temps se règle directement, niveau par niveau (Répertoire des calculs)
 }
 
 
@@ -4592,7 +4593,7 @@ function traiterReponse(etat, reponse, subCompetenceId, reglages = reglagesParDe
 
   let delta;
   if (correcte) {
-    delta = reponse.tempsSecondes < tempsRef ? bonusRapide : bonusLent;
+    delta = reponse.tempsSecondes <= (reponse.vert ?? tempsRef) ? bonusRapide : bonusLent;
   } else {
     delta = -penalite; // erreur et non-réponse traitées à l'identique, comme convenu
   }
@@ -4719,6 +4720,7 @@ window.MoteurAdaptatif = {
       <button class="btn btn-secondary" style="width:100%;" onclick="ouvrirRecompensesGlobales()">🎁 Récompenses pour toutes les classes</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirCalculs()">🧮 Choix des calculs (toutes les classes)</button>
       <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="ouvrirReglages()">⚙️ Paramètres de progression</button>
+      <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="trOuvrir()">⏱ Temps de réponse</button>
       <div class="ens-affichage">
         <div class="eval-label" style="margin-top:0;">Mise en page de mes écrans</div>
         <label class="ens-choix"><input type="radio" name="ensAffichage" value="mobile" onchange="choisirAffichageEns('mobile')"> 📱 Smartphone / tablette</label>
@@ -6674,11 +6676,12 @@ let reglagesEdition=null, reglagesInstantane='', reglagesEnsCharges=false;
 
 function reglagesFusionnes(saved){
   const d=MoteurAdaptatif.reglagesParDefaut;
-  const r={global:Object.assign({},d.global), categories:{}, sousCompetences:{}, temps:{}, desactives:[], desactivesClasses:{}};
+  const r={global:Object.assign({},d.global), categories:{}, sousCompetences:{}, tempsFixes:{}, desactives:[], desactivesClasses:{}};
   if(saved){
     Object.assign(r.global, saved.global||{});
     Object.keys(d.global).forEach(k=>{ if(typeof r.global[k]!=='number'||!Number.isFinite(r.global[k])) r.global[k]=d.global[k]; });
-    r.categories=saved.categories||{}; r.sousCompetences=saved.sousCompetences||{}; r.temps=saved.temps||{};
+    if(saved.tr) r.tr=saved.tr;
+    r.categories=saved.categories||{}; r.sousCompetences=saved.sousCompetences||{}; r.tempsFixes=saved.tempsFixes||{};
     if(Array.isArray(saved.desactives)) r.desactives=saved.desactives.filter(x=>typeof x==='string');
     if(saved.desactivesClasses&&typeof saved.desactivesClasses==='object'){
       Object.keys(saved.desactivesClasses).forEach(id=>{ const l=saved.desactivesClasses[id]; if(Array.isArray(l)) r.desactivesClasses[id]=l.filter(x=>typeof x==='string'); });
@@ -6688,10 +6691,11 @@ function reglagesFusionnes(saved){
 }
 // Copie sans les niveaux vides (c'est ce qu'on enregistre et ce qu'on compare)
 function reglagesNettoyes(r){
-  const out={global:Object.assign({},r.global), categories:{}, sousCompetences:{}, temps:{}};
+  const out={global:Object.assign({},r.global), categories:{}, sousCompetences:{}, tempsFixes:{}};
   Object.keys(r.categories).forEach(k=>{ if(Object.keys(r.categories[k]).length) out.categories[k]=Object.assign({},r.categories[k]); });
   Object.keys(r.sousCompetences).forEach(k=>{ if(Object.keys(r.sousCompetences[k]).length) out.sousCompetences[k]=Object.assign({},r.sousCompetences[k]); });
-  Object.keys(r.temps).forEach(k=>{ if(Object.keys(r.temps[k]).length) out.temps[k]=Object.assign({},r.temps[k]); });
+  if(r.tr) out.tr=r.tr;
+  Object.keys(r.tempsFixes).forEach(k=>{ if(Object.keys(r.tempsFixes[k]).length) out.tempsFixes[k]=Object.assign({},r.tempsFixes[k]); });
   out.desactives=[...new Set(r.desactives||[])].sort();
   out.desactivesClasses={};
   Object.keys(r.desactivesClasses||{}).forEach(id=>{ out.desactivesClasses[id]=[...new Set(r.desactivesClasses[id])].sort(); });
@@ -6705,7 +6709,7 @@ async function chargerReglagesEnseignant(){
 // Pour que les seuils affichés dans la fiche et le tableau suivent les réglages (échec = valeurs par défaut)
 async function chargerReglagesPourAffichage(){
   if(reglagesEnsCharges)return;
-  try{ reglagesActifs=await chargerReglagesEnseignant(); reglagesEnsCharges=true; }catch(e){ /* valeurs par défaut */ }
+  try{ reglagesActifs=await chargerReglagesEnseignant(); reglagesEnsCharges=true; trRattrapage(reglagesActifs).catch(e=>console.warn('rattrapage :',e)); }catch(e){ /* valeurs par défaut */ }
 }
 
 async function ouvrirReglages(){
@@ -7134,7 +7138,7 @@ function catChoisirSub(id){ catSub=id; catPalier=nivMin(id); catEtape=3; catRege
 function catChoisirPalier(p){ catPalier=p; catRegenerer(); rendreCatalogue(); }   // recliquer sur un niveau = nouveaux exemples
 // À l'ouverture : un temps enregistré égal au temps automatique n'est pas un vrai réglage, on l'écarte du brouillon
 function catNormaliser(){
-  const T=(catEdition&&catEdition.temps)||{};
+  const T=(catEdition&&catEdition.tempsFixes)||{};
   Object.keys(T).forEach(id=>{
     Object.keys(T[id]).forEach(p=>{ const v=T[id][p]; delete T[id][p]; if(catTemps(id,Number(p))!==v) T[id][p]=v; });
     if(!Object.keys(T[id]).length) delete T[id];
@@ -7151,17 +7155,17 @@ function catErreur(titre,texte){
 function catModifierTemps(id,p,inp){
   if(!catEdition) return;
   const brut=String(inp.value).trim().replace(',','.');
-  catEdition.temps=catEdition.temps||{};
-  const t=catEdition.temps[id]||{};
+  catEdition.tempsFixes=catEdition.tempsFixes||{};
+  const t=catEdition.tempsFixes[id]||{};
   if(brut==='') delete t[p];
   else{
     const n=Number(brut);
     if(!Number.isFinite(n)||n<1){ inp.value=catTemps(id,p); catErreur('Temps incorrect','Le temps du niveau '+p+' doit être d\'au moins 1 seconde.'); return; }
     // Un temps identique au temps automatique n'est pas un réglage : on ne le mémorise pas (la disquette redevient grisée)
-    delete t[p]; if(Object.keys(t).length) catEdition.temps[id]=t; else delete catEdition.temps[id];
+    delete t[p]; if(Object.keys(t).length) catEdition.tempsFixes[id]=t; else delete catEdition.tempsFixes[id];
     if(Math.round(n)!==catTemps(id,p)) t[p]=Math.round(n);
   }
-  if(Object.keys(t).length) catEdition.temps[id]=t; else delete catEdition.temps[id];
+  if(Object.keys(t).length) catEdition.tempsFixes[id]=t; else delete catEdition.tempsFixes[id];
   inp.value=catTemps(id,p); inp.classList.toggle('modif',catReglé(id,p));
   catMajEtat();
 }
@@ -9990,13 +9994,13 @@ async function chargerReglagesEleve(){
   const F=window.FirebaseApp; const user=F.auth.currentUser;
   if(!user) throw new Error('élève non connecté');
   if(!eleveConnecte) eleveConnecte={uid:user.uid,email:user.email};
-  if(!eleveConnecte.classeId){
-    const p=await F.getDoc(F.doc(F.db,'profilsEleves',user.uid));
-    if(!p.exists()) throw new Error('profil introuvable');
-    eleveConnecte.classeId=p.data().classeId;
-  }
+  const p=await F.getDoc(F.doc(F.db,'profilsEleves',user.uid));
+  if(!p.exists()) throw new Error('profil introuvable');
+  eleveConnecte.classeId=p.data().classeId; eleveConnecte.ensUid=p.data().enseignantUid; eleveConnecte.coef=p.data().coefTemps||1;
   const snap=await F.getDoc(F.doc(F.db,'reglagesClasses',eleveConnecte.classeId));
-  return reglagesFusionnes(snap.exists()?snap.data():null);
+  const r=reglagesFusionnes(snap.exists()?snap.data():null);
+  try{ const t=await F.getDoc(F.doc(F.db,'tempsAdaptatifs',eleveConnecte.ensUid)); if(t.exists()) r._adapt=t.data(); }catch(e){ console.warn('temps adaptatifs :',e); }
+  return r;
 }
 
 // ---- État de la séance adaptative ----
@@ -10136,7 +10140,8 @@ function titreCalcul(q){
 let limiteQ=20, minuteurBarreId=null;
 function limiteQuestion(q){   // durée de la barre = le temps défini pour ce calcul (temps de référence réglable par l'enseignant)
   let T=0;
-  try{ T=MoteurAdaptatif.tempsReference((q&&q.subId)||selTypeId, (q&&q._niv)||etatProg.palier, reglagesActifs); }catch(e){}   // niveau de CE calcul (en entraînement, il peut être inférieur au palier de l'élève)
+  try{ T=MoteurAdaptatif.tempsReference((q&&q.subId)||selTypeId, (q&&(q._nivT||q._niv))||etatProg.palier, reglagesActifs); }catch(e){}
+  if(T>0) T=Math.round(T*((eleveConnecte&&eleveConnecte.coef)||1)*10)/10;   // niveau de CE calcul (en entraînement, il peut être inférieur au palier de l'élève)
   return T>0?T:10;   // aucun temps minimum : 1 seconde réglée = 1 seconde de barre (10 s seulement si le temps n'a pas pu être lu)
 }
 function lancerBarreTemps(q){
@@ -10156,7 +10161,7 @@ function majBarreTemps(){
   const r=Math.min(1,tempsEcoule()/limiteQ);
   const f=document.getElementById('gTimerFill');
   f.style.width=(r*100)+'%';
-  f.className='g-timer-fill'+(r>=1?' rouge':r>=0.75?' orange':'');
+  f.className='g-timer-fill'+(r>=1?' rouge':r>=trP(reglagesActifs).vert/100?' orange':'');
   if(r>=1){ arreterBarreTemps(); conclure(questions[curQ],false,null,true,true); }   // temps écoulé : calcul suivant automatiquement
 }
 function demarrerChrono(){ tDebutQ=performance.now(); pauseCumulMs=0; pauseDebutMs=null; }
@@ -10232,7 +10237,8 @@ function genererQuestion(){
   let q=null;
   const niv=niveauPourQuestion();
   for(let i=0;i<60;i++){
-    q=adapterQuestion(MoteurCM.genQ(selTypeId, niv), selTypeId, niv);
+    window.trNiveau=0; q=adapterQuestion(MoteurCM.genQ(selTypeId, niv), selTypeId, niv);
+    q._nivT=window.trNiveau||niv;
     q._niv=niv;   // niveau (nombre d'étoiles) de cette question, affiché à côté de « Calcul x/y »
     const k=cleDedoublonnage(q);
     if(!seenKeys.has(k)){ seenKeys.add(k); return q; }
@@ -10408,7 +10414,7 @@ async function lancerSauvegardeFin(){
   }
   if(sauvegardeEnCours)return;
   sauvegardeEnCours=true; afficherStatutSauvegarde('cours');
-  try{ await sauvegarderSeance(true); afficherStatutSauvegarde('ok'); }
+  try{ await sauvegarderSeance(true); afficherStatutSauvegarde('ok'); if(!sessionLog.envoye){ sessionLog.envoye=true; trEnvoyer(sessionLog.slice()); } }
   catch(e){ console.warn('Sauvegarde impossible :',e); afficherStatutSauvegarde('erreur'); }
   sauvegardeEnCours=false;
 }
@@ -10773,9 +10779,10 @@ function conclure(q, ok, givenStr, nonReponse, finTemps){
   const palierAvant=etatProg.palier, compteurAvant=etatProg.compteur;
   const tps = nonReponse ? null : tempsEcoule();
   const res = (modeEntrainement||sansLimite) ? {nouvelEtat:etatProg, pointsAppliques:0, aProgresse:false}
-                               : MoteurAdaptatif.traiterReponse(etatProg,{correcte:ok,tempsSecondes:tps},selTypeId,reglagesActifs);
+                               : MoteurAdaptatif.traiterReponse(etatProg,{correcte:ok,tempsSecondes:tps,vert:sansLimite?undefined:limiteQ*trP(reglagesActifs).vert/100},selTypeId,reglagesActifs);
   etatProg = res.nouvelEtat;
-  sessionLog.push({ok, nonReponse, tempsSecondes:tps, palierAvant, compteurAvant,
+  const coefE=(eleveConnecte&&eleveConnecte.coef)||1;
+  sessionLog.push({cle:selTypeId+'_'+(q._nivT||palierAvant), ref:Math.round(limiteQ/coefE*10)/10, coef:coefE, ok, nonReponse, tempsSecondes:tps, palierAvant, compteurAvant,
                    points:res.pointsAppliques, aProgresse:res.aProgresse});
   if(ok){score++;bOk();showFb('✅');}else{ bWrong(); showFb('❌'); }   // le bip commun est réservé au début de chaque calcul
   recordAns(givenStr,ok,nonReponse);
@@ -11194,6 +11201,101 @@ setNbQ(10);
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&document.getElementById('s4').classList.contains('active')&&!answered)submitAnswer();
 });
+</script>
+<script>
+/* ===== Temps de réponse adaptatifs ===== */
+const TR_DEF={max:300,part:80,marge:1.35,min:50,fen:50,alerte:10,eleves:5,hausse:20,seuil:10,vert:75,jours:7,cAbs:30,cClasse:15,cCoef:1.5};
+const TR_NOMS={max:'Réponses conservées par calcul',part:'Part des réponses les plus rapides (%)',marge:'Marge multiplicatrice',min:'Réponses avant adaptation',fen:'Dernières réponses examinées',alerte:'Absences déclenchant la hausse',eleves:'Élèves différents concernés',hausse:'Hausse du temps (%, 20 maximum)',seuil:'Baisse si absences inférieures à (%)',vert:'Barre verte : réponse rapide (%)',jours:'Rattrapage après (jours)',cAbs:'Coefficient conseillé : absences de l’élève (%)',cClasse:'… si la classe est sous (%)',cCoef:'Coefficient suggéré'};
+const trP=r=>Object.assign({},TR_DEF,(r&&r.tr)||{});
+const trAnon=u=>{let h=2166136261;for(const c of u)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36);};
+const trRef=(...p)=>{const F=window.FirebaseApp;return F.doc(F.db,...p);};
+function trCalcul(e,ajout,liste,P,base){
+  const x={t:(e&&e.t)||base,n:((e&&e.n)||0)+ajout,h:(e&&e.h)||0,d:Date.now(),nb:liste.length};
+  if(x.n<P.min)return x;
+  const der=liste.slice(-P.fen), abs=der.filter(o=>o.r==='a');
+  if(abs.length>=P.alerte&&new Set(abs.map(o=>o.e)).size>=P.eleves){x.t=Math.ceil(x.t*(1+Math.min(20,P.hausse)/100));x.n=0;x.h=1;return x;}
+  if(x.h&&x.n<2*P.min)return x;           // plancher après une hausse
+  x.h=0;
+  if(abs.length*100<P.seuil*P.fen){
+    const v=liste.filter(o=>o.r!=='f').map(o=>o.r==='a'?o.a:o.t/(o.c||1)).sort((a,b)=>a-b);
+    if(v.length){const f=Math.max(1,Math.ceil(v[Math.max(0,Math.ceil(v.length*P.part/100)-1)]*P.marge));
+      if(f<x.t){x.t=Math.max(f,Math.ceil(x.t*0.8));x.n=0;}}
+  }
+  return x;
+}
+async function trMajTemps(ens,cle,ajout,liste,P){
+  const F=window.FirebaseApp, ref=trRef('tempsAdaptatifs',ens), i=cle.lastIndexOf('_');
+  const base=MoteurAdaptatif.estimerTempsReference(cle.slice(0,i),Number(cle.slice(i+1)));
+  await F.runTransaction(F.db,async tx=>{const s=await tx.get(ref);if(!s.exists())return;
+    tx.update(ref,{k:cle,[cle]:trCalcul(s.data()[cle],ajout,liste,P,base)});});
+}
+async function trEnvoyer(log){   // fin de séance chronométrée d'un élève
+  const F=window.FirebaseApp, ens=eleveConnecte&&eleveConnecte.ensUid; if(!ens)return;
+  const P=trP(reglagesActifs), e=trAnon(eleveConnecte.uid), par={};
+  log.forEach(l=>{ if(l.cle)(par[l.cle]=par[l.cle]||[]).push({e,t:l.nonReponse?null:Math.round(l.tempsSecondes*10)/10,a:l.ref,c:l.coef,r:l.nonReponse?'a':l.ok?'j':'f',m:'chrono',d:Date.now()}); });
+  for(const cle in par){
+    try{ let liste; const ref=trRef('reponsesTemps',ens,'calculs',cle);
+      await F.runTransaction(F.db,async tx=>{const s=await tx.get(ref);liste=(s.exists()?s.data().l:[]).concat(par[cle].slice(0,100)).slice(-P.max);tx.set(ref,{l:liste});});
+      await trMajTemps(ens,cle,par[cle].length,liste,P);
+    }catch(err){console.warn('temps :',cle,err);}
+  }
+}
+async function trListes(uid){const F=window.FirebaseApp;const s=await F.getDocs(F.collection(F.db,'reponsesTemps',uid,'calculs'));return Object.fromEntries(s.docs.map(d=>[d.id,d.data().l||[]]));}
+async function trRattrapage(r){   // à la connexion de l'enseignant
+  const F=window.FirebaseApp, uid=F.auth.currentUser.uid, ref=trRef('tempsAdaptatifs',uid), P=trP(r);
+  let s=await F.getDoc(ref); if(!s.exists()){await F.setDoc(ref,{k:''});r._adapt={k:''};return;}
+  r._adapt=s.data();
+  for(const [cle,x] of Object.entries(r._adapt)){ if(cle==='k'||Date.now()-x.d<P.jours*864e5)continue;
+    const l=await F.getDoc(trRef('reponsesTemps',uid,'calculs',cle));
+    if(l.exists()){await trMajTemps(uid,cle,0,l.data().l,P);} }
+}
+async function trOuvrir(){
+  const F=window.FirebaseApp, uid=F.auth.currentUser.uid;
+  const el=(t,x,p)=>{const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(p)p.appendChild(n);return n;};
+  const fond=el('div',undefined,document.body);fond.style.cssText='position:fixed;inset:0;z-index:250;background:var(--card);color:var(--text);overflow:auto;padding:16px';
+  el('button','← Retour',fond).onclick=()=>fond.remove();
+  const st=el('p','Chargement…',fond);
+  try{
+    const snap=await F.getDoc(trRef('reglages',uid)), data=snap.exists()?snap.data():{};
+    const reg=reglagesFusionnes(data); await trRattrapage(reg); const P=trP(reg), listes=await trListes(uid);
+    data.tempsFixes=data.tempsFixes||{}; st.textContent='';
+    const publier=async()=>{st.textContent='Enregistrement…';try{await F.setDoc(trRef('reglages',uid),data);const k=await publierReglagesPourEleves(data);reglagesActifs=Object.assign(reglagesFusionnes(data),{_adapt:reg._adapt});st.textContent=k.length?'Copie impossible : '+k.join(', '):'Enregistré ✓';}catch(e){st.textContent='Échec de l’enregistrement';}};
+    st.style.cssText='position:sticky;top:0;background:var(--card);font-weight:800';
+    el('h3','Temps par calcul (secondes)',fond);
+    const zone=el('div',undefined,fond);zone.style.overflowX='auto';const tb=el('table',undefined,zone);
+    for(const id of Object.keys(window.TEMPS_REF)){
+      const tr=el('tr',undefined,tb), type=Object.values(TYPES).flat().find(t=>t.id===id); if(!type){tr.remove();continue;}
+      el('td',type.name,tr);
+      for(let p=1;p<=6;p++){const td=el('td',undefined,tr);td.style.cssText='border:1px solid #8884;padding:3px;font-size:.75rem;text-align:center';
+        if(p<nivMin(id)){td.textContent='★'+p+' —';continue;}
+        const cle=id+'_'+p, fixe=()=>data.tempsFixes[id]&&data.tempsFixes[id][p], a=()=>reg._adapt[cle];
+        el('div','★'+p,td);const i=el('input',undefined,td);i.type='number';i.min=1;i.style.width='52px';
+        const s=el('select',undefined,td);el('option','Adaptatif',s);el('option','Fixe',s);
+        const info=el('div',undefined,td);
+        const voir=()=>{s.value=fixe()?'Fixe':'Adaptatif';i.value=fixe()||(a()&&a().t)||TEMPS_REF[id][p-1];info.textContent=a()?new Date(a().d).toLocaleDateString('fr-FR')+' · '+a().nb+' rép.':'0 rép.';};voir();
+        const ecrire=async v=>{if(s.value==='Fixe'){(data.tempsFixes[id]=data.tempsFixes[id]||{})[p]=v;await publier();}
+          else{const avait=fixe();if(avait){delete data.tempsFixes[id][p];}
+            const x={t:v,n:0,h:0,d:Date.now(),nb:(listes[cle]||[]).length};await F.updateDoc(trRef('tempsAdaptatifs',uid),{k:cle,[cle]:x});reg._adapt[cle]=x;if(avait)await publier();}voir();};
+        i.onchange=()=>{const v=Math.round(Number(i.value));if(v>=1)ecrire(v);};
+        s.onchange=()=>ecrire(Number(i.value));
+      }
+    }
+    el('h3','Élèves et coefficients',fond);
+    const te=el('table',undefined,fond), toutes=Object.values(listes).flat(), taux=l=>l.length?l.filter(o=>o.r==='a').length*100/l.length:0;
+    for(const c of await F.listerClasses(uid)) for(const e of await F.listerEleves(c.id)){
+      const u=e.uid||e.id, pr=await F.getDoc(trRef('profilsEleves',u)); if(!pr.exists())continue;
+      const tr=el('tr',undefined,te);el('td',[e.prenom,e.nom].filter(Boolean).join(' ')||e.identifiant||u,tr);el('td',c.nom,tr);
+      const i=el('input',undefined,el('td',undefined,tr));i.type='number';i.step=0.1;i.min=0.5;i.max=3;i.value=pr.data().coefTemps||1;i.style.width='64px';
+      i.onchange=async()=>{const v=Number(i.value);if(v>=0.5&&v<=3){try{await F.updateDoc(trRef('profilsEleves',u),{coefTemps:v});st.textContent='Coefficient enregistré ✓';}catch(x){st.textContent='Échec';}}};
+      const mien=toutes.filter(o=>o.e===trAnon(u));
+      el('td',mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&Number(i.value)<P.cCoef?'×'+String(P.cCoef).replace('.',',')+' conseillé':'',tr);
+    }
+    el('h3','Paramètres du temps adaptatif',fond);
+    for(const k in TR_DEF){const l=el('label',TR_NOMS[k]+' ',fond);l.style.display='block';const i=el('input',undefined,l);i.type='number';i.step='any';i.value=P[k];i.style.width='72px';
+      i.onchange=()=>{const v=Number(i.value);if(v>0){data.tr=Object.assign({},data.tr,{[k]:v});publier();}};}
+    el('button','Rétablir les valeurs par défaut',fond).onclick=async()=>{delete data.tr;await publier();fond.remove();trOuvrir();};
+  }catch(e){console.warn(e);st.textContent='Chargement impossible : vérifiez la connexion et que les nouvelles règles sont publiées.';}
+}
 </script>
 </body>
 </html>
