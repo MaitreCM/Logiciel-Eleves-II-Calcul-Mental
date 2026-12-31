@@ -1228,6 +1228,7 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .tr-ecran .tr-sections .progres-onglet { border:2px solid transparent; }
 .tr-ecran .tr-sections .progres-onglet.selected { border-color:var(--accent2); color:var(--accent2); }
 .tr-intro { max-width:900px; margin:0 auto 10px; text-align:center; font-weight:700; font-size:0.95rem; line-height:1.45; }
+.tr-aide-coef { white-space:pre-line; font-weight:700; font-size:0.9rem; line-height:1.5; color:var(--muted); margin:0 0 12px; }
 .tr-aide { flex:1; min-width:0; color:var(--muted); font-size:0.85rem; font-weight:700; }
 @media (max-width:800px){ .tr-ecran .tr-grille:not(.tr-eleves) .tr-ligne { flex-wrap:wrap; } .tr-ecran .tr-grille:not(.tr-eleves) .tr-detail, .tr-aide { flex:1 1 60%; } }
 .tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-inp { padding-top:0; padding-bottom:0; font-size:0.95rem; width:4em; }
@@ -11408,6 +11409,7 @@ async function trOuvrir(){
       }else if(vue==='eleves'){
         const barre=el(corps,'div','tr-barre');el(barre,'div','tr-titre-coef','Coefficient de temps de réponse');const ong=el(barre,'div','onglets-classes tr-classes');
         classes.forEach(c=>{el(ong,'button','onglet-classe'+(c.id===classe?' selected':''),c.nom).onclick=()=>{classe=c.id;dessiner();};});
+        el(corps,'div','tr-aide-coef','Le coefficient multiplie le temps accordé à l’élève : avec 1,5, un calcul de 10 s lui en laisse 15.\nÉlève en difficulté : mettez plus de 1 (1,5 est la valeur proposée). Il a le temps de chercher, répond plus souvent et peut progresser sans se décourager.\nÉlève à l’aise : mettez moins de 1 (0,8 laisse 8 s au lieu de 10). Il doit répondre plus vite et gagne en automatismes.');
         const g=el(corps,'div','cat-pals tr-grille tr-eleves'), liste=eleves.filter(e=>e.cid===classe);
         if(!liste.length)el(g,'div','cat-vide',classes.length?'Aucun élève dans cette classe.':'Aucune classe.');
         liste.sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(e=>{
@@ -11419,7 +11421,7 @@ async function trOuvrir(){
       }else{
         el(corps,'div','tr-intro','Le programme garde les réponses des élèves en séance chronométrée, puis ajuste le temps de chaque calcul : il le réduit quand les élèves ont assez de temps, et l’augmente quand trop d’entre eux n’ont pas le temps de répondre. Les temps « Fixe » ne changent jamais.');
         const g=el(corps,'div','cat-pals tr-grille');
-        for(const k in TR_DEF){const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);el(c,'div','tr-aide',TR_AIDE[k]);
+        for(const k in TR_DEF){if(k==='cCoef')continue;const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);el(c,'div','tr-aide',TR_AIDE[k]);
           champ(c,(data.tr&&data.tr[k])??TR_DEF[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();});}
         el(corps,'button','btn btn-secondary tr-retour','Rétablir les valeurs par défaut').onclick=()=>{delete data.tr;dessiner();};
       }
