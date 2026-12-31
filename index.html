@@ -1223,12 +1223,16 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .tr-ecran .cat-pals.tr-grille:not(.tr-eleves) { display:flex; flex-direction:column; gap:3px; max-width:720px; margin:0 auto 8px; }
 .tr-ecran .tr-grille:not(.tr-eleves) .tr-ligne { padding:1px 12px; align-items:center; }
 .tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-ligne { width:auto; flex-shrink:0; }
+.tr-ecran .cat-pals.tr-grille:not(.tr-eleves) { max-width:850px; }
+.tr-ecran .tr-grille:not(.tr-eleves) .tr-detail { flex:0 0 290px; font-size:0.78rem; }
+.tr-aide { flex:1; min-width:0; color:var(--muted); font-size:0.72rem; font-weight:700; }
+@media (max-width:800px){ .tr-ecran .tr-grille:not(.tr-eleves) .tr-ligne { flex-wrap:wrap; } .tr-ecran .tr-grille:not(.tr-eleves) .tr-detail, .tr-aide { flex:1 1 60%; } }
 .tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-inp { padding-top:0; padding-bottom:0; font-size:0.95rem; width:4em; }
 .tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-fl { height:0.95em; }
 .tr-ecran .tr-grille:not(.tr-eleves) ~ .btn { display:block; margin:0 auto; }
 .tr-barre { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-bottom:10px; }
 .tr-titre-coef { font-weight:800; font-size:1.2rem; }
-.tr-barre .tr-classes { flex:1; width:auto; margin:0; }
+.tr-barre .tr-classes { flex:0 1 auto; width:auto; margin:0; padding:0; justify-content:flex-start; }
 .cat-ex-entete { margin-bottom:10px; text-align:center; }
 .cat-ex-entete .cat-col-titre { margin:0; }
 .cat-ex-titreligne { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 12px; margin-bottom:3px; }
@@ -4645,7 +4649,7 @@ function tempsReference(subCompetenceId, palier, reglages = reglagesParDefaut) {
   // (reglages.tempsFixes = { sousCompetenceId: { "1": secondes, "3": secondes, ... } })
   const choisi = reglages.tempsFixes && reglages.tempsFixes[subCompetenceId] && reglages.tempsFixes[subCompetenceId][palier];
   if (typeof choisi === 'number' && choisi >= 1) return Math.round(choisi);
-  const ad = reglages._adapt && reglages._adapt[subCompetenceId+'_'+palier];
+  const ad = (reglages._adapt || window.trAdapt || {})[subCompetenceId+'_'+palier];
   return Math.max(1, ad ? ad.t : estimerTempsReference(subCompetenceId, palier));   // plus d'« ajustement du temps calculé » : le temps se règle directement, niveau par niveau (Répertoire des calculs)
 }
 
@@ -7192,7 +7196,8 @@ async function ouvrirCatalogue(){
   document.getElementById('catCorps').innerHTML='<div class="progres-msg">⏳ Chargement…</div>';
   nav('EnsCatalogue','fwd');
   try{
-    catEdition=await chargerReglagesEnseignant();
+    catEdition=await chargerReglagesEnseignant(); catAtt={};
+    try{ const d=await window.FirebaseApp.getDoc(trRef('tempsAdaptatifs',window.FirebaseApp.auth.currentUser.uid)); if(d.exists()) window.trAdapt=d.data(); }catch(e){ console.warn(e); }
     catNormaliser();
     catInstantane=JSON.stringify(reglagesNettoyes(catEdition));
     reglagesActifs=JSON.parse(catInstantane); reglagesEnsCharges=true;
@@ -7225,7 +7230,8 @@ function catNormaliser(){
   });
 }
 // Les temps modifiés restent en brouillon (catEdition) jusqu'au clic sur « Enregistrer » (même principe que les autres fenêtres)
-const catModifie=()=>!!catEdition&&JSON.stringify(reglagesNettoyes(catEdition))!==catInstantane;
+let catAtt={};
+const catModifie=()=>!!catEdition&&(Object.keys(catAtt).length>0||JSON.stringify(reglagesNettoyes(catEdition))!==catInstantane);
 function catMajEtat(){ const b=document.getElementById('catBtnSave'); if(b) b.classList.toggle('reg-modif',catModifie()); }   // disquette grisée = tout est enregistré
 // Fenêtre d'erreur (la seule information affichée : en temps normal, la page reste sobre)
 function catErreur(titre,texte){
@@ -7236,16 +7242,18 @@ function catModifierTemps(id,p,inp){
   if(!catEdition) return;
   const brut=String(inp.value).trim().replace(',','.');
   catEdition.tempsFixes=catEdition.tempsFixes||{};
-  const t=catEdition.tempsFixes[id]||{};
-  if(brut==='') delete t[p];
-  else{
-    const n=Number(brut);
-    if(!Number.isFinite(n)||n<1){ inp.value=catTemps(id,p); catErreur('Temps incorrect','Le temps du niveau '+p+' doit être d\'au moins 1 seconde.'); return; }
-    // Un temps identique au temps automatique n'est pas un réglage : on ne le mémorise pas (la disquette redevient grisée)
-    delete t[p]; if(Object.keys(t).length) catEdition.tempsFixes[id]=t; else delete catEdition.tempsFixes[id];
-    if(Math.round(n)!==catTemps(id,p)) t[p]=Math.round(n);
+  const t=catEdition.tempsFixes[id]||{}, cle=id+'_'+p, auto=catTempsAuto(id,p);
+  let v=brut===''?null:Number(brut);
+  if(v!==null){
+    if(!Number.isFinite(v)||v<1){ inp.value=catTemps(id,p); catErreur('Temps incorrect','Le temps du niveau '+p+' doit être d\'au moins 1 seconde.'); return; }
+    v=Math.round(v);
   }
-  if(Object.keys(t).length) catEdition.tempsFixes[id]=t; else delete catEdition.tempsFixes[id];
+  if(t[p]!==undefined){ if(v!==null){ t[p]=v; catEdition.tempsFixes[id]=t; } }   // « Fixe » reste fixe
+  else{                                                                          // « Adaptatif » reste adaptatif
+    const orig=(window.trAdapt||{})[cle], depart=orig?orig.t:auto;
+    if(v!==null&&v!==depart) catAtt[cle]={t:v,n:0,h:0,d:Date.now(),nb:orig?orig.nb:0}; else delete catAtt[cle];
+    catEdition._adapt=Object.assign({},window.trAdapt,catAtt);
+  }
   inp.value=catTemps(id,p); inp.classList.toggle('modif',catReglé(id,p));
   catMajEtat();
 }
@@ -7259,6 +7267,7 @@ async function catEnregistrer(){
     try{
       const F=window.FirebaseApp;
       await F.setDoc(F.doc(F.db,'reglages',F.auth.currentUser.uid),data);
+      for(const [cle,x] of Object.entries(catAtt)){ await F.updateDoc(trRef('tempsAdaptatifs',F.auth.currentUser.uid),{k:cle,[cle]:x}); (window.trAdapt=window.trAdapt||{})[cle]=x; delete catAtt[cle]; }
     }catch(e){ console.warn('Enregistrement des temps impossible :',e); catErreur('Non enregistré','Problème de connexion : les temps n\'ont pas été enregistrés. Réessaie dans un instant.'); return; }
     catInstantane=json; reglagesActifs=JSON.parse(json); reglagesInstantane=json; reglagesEnsCharges=true;
     catMajEtat();
@@ -11285,7 +11294,8 @@ document.addEventListener('keydown',e=>{
 <script>
 /* ===== Temps de réponse adaptatifs ===== */
 const TR_DEF={max:300,part:80,marge:1.35,min:50,fen:50,alerte:10,eleves:5,hausse:20,seuil:10,vert:75,jours:7,cAbs:30,cClasse:15,cCoef:1.5};
-const TR_NOMS={max:'Réponses conservées par calcul',part:'Part des réponses les plus rapides (%)',marge:'Marge multiplicatrice',min:'Réponses avant adaptation',fen:'Dernières réponses examinées',alerte:'Absences déclenchant la hausse',eleves:'Élèves différents concernés',hausse:'Hausse du temps (%, 20 maximum)',seuil:'Baisse si absences inférieures à (%)',vert:'Barre verte : réponse rapide (%)',jours:'Rattrapage après (jours)',cAbs:'Coefficient conseillé : absences de l’élève (%)',cClasse:'… si la classe est sous (%)',cCoef:'Coefficient suggéré'};
+const TR_NOMS={max:'Réponses conservées par calcul',part:'Part des réponses les plus rapides (%)',marge:'Marge multiplicatrice',min:'Réponses avant adaptation',fen:'Dernières réponses examinées',alerte:'Absences déclenchant la hausse',eleves:'Élèves différents concernés',hausse:'Hausse du temps (%, 20 maximum)',seuil:'Baisse si absences inférieures à (%)',vert:'Barre verte : réponse rapide (%)',jours:'Rattrapage après (jours)',cAbs:'Coefficient conseillé : absences de l’élève (%)',cClasse:'Coefficient conseillé : absences des élèves (%)',cCoef:'Coefficient suggéré'};
+const TR_AIDE={"max": "Au-delà de ce nombre, les réponses les plus anciennes sont effacées.", "part": "Les réponses les plus lentes, au-delà de cette part, sont écartées.", "marge": "Temps accordé = le plus long temps retenu, multiplié par ce nombre.", "min": "Nouvelles réponses nécessaires avant que le temps puisse changer.", "fen": "Les absences de réponse sont comptées sur ces dernières réponses.", "alerte": "À partir de ce nombre d’absences, le temps augmente.", "eleves": "La hausse n’a lieu que si les absences viennent d’autant d’élèves.", "hausse": "Pourcentage ajouté au temps quand il y a trop d’absences.", "seuil": "Le temps ne peut baisser que s’il y a moins d’absences que cela.", "vert": "Réponse juste avant ce seuil : 1 point ; après : 0,5 point.", "jours": "À votre connexion, les temps plus anciens que cela sont recalculés.", "cAbs": "Un coefficient est conseillé si l’élève dépasse ce taux d’absences.", "cClasse": "Conseil donné seulement si le taux de tous vos élèves reste sous ce seuil.", "cCoef": "Valeur conseillée pour cet élève ; c’est vous qui l’appliquez."};
 const trP=r=>Object.assign({},TR_DEF,(r&&r.tr)||{});
 const trAnon=u=>{let h=2166136261;for(const c of u)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36);};
 const trRef=(...p)=>{const F=window.FirebaseApp;return F.doc(F.db,...p);};
@@ -11323,9 +11333,9 @@ async function trEnvoyer(log){   // fin de séance chronométrée d'un élève
 async function trListes(uid){const F=window.FirebaseApp;const s=await F.getDocs(F.collection(F.db,'reponsesTemps',uid,'calculs'));return Object.fromEntries(s.docs.map(d=>[d.id,d.data().l||[]]));}
 async function trRattrapage(r){   // à la connexion de l'enseignant
   const F=window.FirebaseApp, uid=F.auth.currentUser.uid, ref=trRef('tempsAdaptatifs',uid), P=trP(r);
-  let s=await F.getDoc(ref); if(!s.exists()){await F.setDoc(ref,{k:''});r._adapt={k:''};return;}
-  r._adapt=s.data();
-  for(const [cle,x] of Object.entries(r._adapt)){ if(cle==='k'||Date.now()-x.d<P.jours*864e5)continue;
+  let s=await F.getDoc(ref); if(!s.exists()){await F.setDoc(ref,{k:''});window.trAdapt={k:''};return;}
+  window.trAdapt=s.data();
+  for(const [cle,x] of Object.entries(window.trAdapt)){ if(cle==='k'||Date.now()-x.d<P.jours*864e5)continue;
     const l=await F.getDoc(trRef('reponsesTemps',uid,'calculs',cle));
     if(l.exists()){await trMajTemps(uid,cle,0,l.data().l,P);} }
 }
@@ -11343,7 +11353,7 @@ async function trOuvrir(){
   try{
     const base=reglagesActifs||reglagesFusionnes(null);
     let data={tempsFixes:JSON.parse(JSON.stringify(base.tempsFixes||{}))}; if(base.tr)data.tr=Object.assign({},base.tr);
-    const reg=Object.assign({},base,{_adapt:base._adapt||{k:''}}); let listes={}, toutes=[], P=trP(reg), pret=false;
+    const reg=Object.assign({},base,{_adapt:window.trAdapt||{k:''}}); let listes={}, toutes=[], P=trP(reg), pret=false;
     st.textContent='';
     let attAdapt={}, attCoef={}; const cliche=()=>JSON.stringify([data.tempsFixes,data.tr||{}],(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([,x])=>typeof x!=='object'||Object.keys(x).length).sort()):v);
     let depart=cliche();
@@ -11352,7 +11362,7 @@ async function trOuvrir(){
         for(const [cle,x] of Object.entries(attAdapt)){await F.updateDoc(trRef('tempsAdaptatifs',uid),{k:cle,[cle]:x});reg._adapt[cle]=x;delete attAdapt[cle];}
         for(const [e,v] of Object.entries(attCoef)){await F.updateDoc(trRef('profilsEleves',e),{coefTemps:v});eleves.find(o=>o.u===e).coef=v;delete attCoef[e];}
         let echecs=[];if(cliche()!==depart){await F.setDoc(trRef('reglages',uid),data);echecs=await publierReglagesPourEleves(data);depart=cliche();}
-        reglagesActifs=Object.assign(reglagesFusionnes(data),{_adapt:reg._adapt});P=trP(reglagesActifs);
+        reglagesActifs=reglagesFusionnes(data); window.trAdapt=reg._adapt;P=trP(reglagesActifs);
         dessiner();st.textContent=echecs.length?'Copie impossible : '+echecs.join(', '):'Enregistré ✓';
       }catch(e){console.warn(e);st.textContent='Échec de l’enregistrement';}marquer();};
     const modifie=()=>cliche()!==depart||Object.keys(attAdapt).length>0||Object.keys(attCoef).length>0;
@@ -11405,7 +11415,7 @@ async function trOuvrir(){
           if(mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');});
       }else{
         const g=el(corps,'div','cat-pals tr-grille');
-        for(const k in TR_DEF){const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);
+        for(const k in TR_DEF){const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);el(c,'div','tr-aide',TR_AIDE[k]);
           champ(c,(data.tr&&data.tr[k])??TR_DEF[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();});}
         el(corps,'button','btn btn-secondary tr-retour','Rétablir les valeurs par défaut').onclick=()=>{delete data.tr;dessiner();};
       }
@@ -11415,7 +11425,8 @@ async function trOuvrir(){
     const [snap,ad,l,cl]=await Promise.all([F.getDoc(trRef('reglages',uid)),F.getDoc(trRef('tempsAdaptatifs',uid)),trListes(uid),F.listerClasses(uid)]);
     data=snap.exists()?snap.data():{}; data.tempsFixes=data.tempsFixes||{}; depart=cliche();
     if(!ad.exists())await F.setDoc(trRef('tempsAdaptatifs',uid),{k:''});
-    reg._adapt=ad.exists()?ad.data():{k:''}; listes=l; toutes=Object.values(l).flat(); P=trP(reglagesFusionnes(data));
+    reg._adapt=window.trAdapt=ad.exists()?ad.data():{k:''}; listes=l; toutes=Object.values(l).flat(); P=trP(reglagesFusionnes(data));
+    cl.sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr',{numeric:true})||String(a.annee||'').localeCompare(String(b.annee||''),'fr'));
     classes=cl; classe=cl[0]&&cl[0].id; pret=true; corps.style.pointerEvents=''; save.style.visibility='visible'; dessiner();
     const lots=await Promise.all(cl.map(async c=>Promise.all((await F.listerEleves(c.id)).map(async e=>{
       const id=e.uid||e.id, pr=await F.getDoc(trRef('profilsEleves',id));
