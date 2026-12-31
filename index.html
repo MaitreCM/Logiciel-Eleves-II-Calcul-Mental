@@ -1223,11 +1223,11 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .tr-ecran .cat-pals.tr-grille:not(.tr-eleves) { display:flex; flex-direction:column; gap:3px; max-width:720px; margin:0 auto 8px; }
 .tr-ecran .tr-grille:not(.tr-eleves) .tr-ligne { padding:1px 12px; align-items:center; }
 .tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-ligne { width:auto; flex-shrink:0; }
-.tr-ecran .cat-pals.tr-grille:not(.tr-eleves) { max-width:850px; }
-.tr-ecran .tr-grille:not(.tr-eleves) .tr-detail { flex:0 0 290px; font-size:0.78rem; }
+.tr-ecran .cat-pals.tr-grille:not(.tr-eleves) { max-width:1120px; }
+.tr-ecran .tr-grille:not(.tr-eleves) .tr-detail { flex:0 0 285px; font-size:0.78rem; }
 .tr-ecran .tr-sections .progres-onglet { border:2px solid transparent; }
 .tr-ecran .tr-sections .progres-onglet.selected { border-color:var(--accent2); color:var(--accent2); }
-.tr-intro { max-width:850px; margin:0 auto 10px; text-align:center; font-weight:700; font-size:0.85rem; line-height:1.45; }
+.tr-intro { max-width:900px; margin:0 auto 10px; text-align:center; font-weight:700; font-size:0.85rem; line-height:1.45; }
 .tr-aide { flex:1; min-width:0; color:var(--muted); font-size:0.72rem; font-weight:700; }
 @media (max-width:800px){ .tr-ecran .tr-grille:not(.tr-eleves) .tr-ligne { flex-wrap:wrap; } .tr-ecran .tr-grille:not(.tr-eleves) .tr-detail, .tr-aide { flex:1 1 60%; } }
 .tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-inp { padding-top:0; padding-bottom:0; font-size:0.95rem; width:4em; }
@@ -11298,7 +11298,7 @@ document.addEventListener('keydown',e=>{
 /* ===== Temps de réponse adaptatifs ===== */
 const TR_DEF={max:300,part:80,marge:1.35,min:50,fen:50,alerte:10,eleves:5,hausse:20,seuil:10,vert:75,jours:7,cAbs:30,cClasse:15,cCoef:1.5};
 const TR_NOMS={max:'Réponses conservées par calcul',part:'Part des réponses les plus rapides (%)',marge:'Marge multiplicatrice',min:'Réponses avant adaptation',fen:'Dernières réponses examinées',alerte:'Absences déclenchant la hausse',eleves:'Élèves différents concernés',hausse:'Hausse du temps (%, 20 maximum)',seuil:'Baisse si absences inférieures à (%)',vert:'Barre verte : réponse rapide (%)',jours:'Rattrapage après (jours)',cAbs:'Coefficient conseillé : absences de l’élève (%)',cClasse:'Coefficient conseillé : absences des élèves (%)',cCoef:'Coefficient suggéré'};
-const TR_AIDE={"max": "Au-delà de ce nombre, les réponses les plus anciennes sont effacées.", "part": "Les réponses les plus lentes, au-delà de cette part, sont écartées.", "marge": "Temps accordé = le plus long temps retenu, multiplié par ce nombre.", "min": "Nouvelles réponses nécessaires avant que le temps puisse changer.", "fen": "Les absences de réponse sont comptées sur ces dernières réponses.", "alerte": "À partir de ce nombre d’absences, le temps augmente.", "eleves": "La hausse n’a lieu que si les absences viennent d’autant d’élèves.", "hausse": "Pourcentage ajouté au temps quand il y a trop d’absences.", "seuil": "Le temps ne peut baisser que s’il y a moins d’absences que cela.", "vert": "Réponse juste avant ce seuil : 1 point ; après : 0,5 point.", "jours": "À votre connexion, les temps plus anciens que cela sont recalculés.", "cAbs": "Un coefficient est conseillé si l’élève dépasse ce taux d’absences.", "cClasse": "Conseil donné seulement si le taux de tous vos élèves reste sous ce seuil.", "cCoef": "Valeur conseillée pour cet élève ; c’est vous qui l’appliquez."};
+const TR_AIDE={"max": "Nombre de réponses d’élèves gardées pour chaque calcul et niveau, et utilisées pour calculer son temps.", "part": "On classe les temps du plus rapide au plus lent, on garde ce pourcentage et on retient le plus lent du groupe.", "marge": "Ce temps retenu est multiplié par ce nombre pour obtenir le nouveau temps (ex. : 8 s × 1,35 = 11 s).", "min": "Nombre de nouvelles réponses à attendre avant que le temps d’un calcul puisse changer.", "fen": "Nombre de réponses les plus récentes dans lesquelles on compte les élèves qui n’ont pas répondu à temps.", "alerte": "Si ces réponses récentes contiennent au moins ce nombre d’absences, on donne plus de temps.", "eleves": "Ces absences doivent venir d’au moins ce nombre d’élèves, pour qu’un seul élève ne change pas le temps.", "hausse": "Pourcentage de temps ajouté dans ce cas (ex. : avec 20 %, un temps de 10 s passe à 12 s).", "seuil": "Le temps ne diminue que si le pourcentage d’absences récentes est inférieur à cette valeur.", "vert": "Part du temps où la barre reste verte : bonne réponse en vert = 1 point, ensuite = 0,5 point.", "jours": "Un temps non recalculé depuis ce nombre de jours est mis à jour quand vous vous connectez.", "cAbs": "Si un élève ne répond pas à temps plus souvent que cela, un coefficient vous est conseillé.", "cClasse": "Ce conseil n’apparaît que si, pour l’ensemble de vos élèves, les absences restent sous ce pourcentage.", "cCoef": "Coefficient proposé : avec 1,5, un calcul de 10 s laisse 15 s à l’élève. C’est vous qui l’appliquez."};
 const trP=r=>Object.assign({},TR_DEF,(r&&r.tr)||{});
 const trAnon=u=>{let h=2166136261;for(const c of u)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36);};
 const trRef=(...p)=>{const F=window.FirebaseApp;return F.doc(F.db,...p);};
@@ -11396,7 +11396,7 @@ async function trOuvrir(){
     const taux=l=>l.length?l.filter(o=>o.r==='a').length*100/l.length:0;
     const dessiner=()=>{
       const y=fond.scrollTop; corps.innerHTML=''; sections.innerHTML=''; page.classList.toggle('large',vue!=='temps');
-      [['temps','Temps par calcul'],['eleves','Élèves'],['params','Paramètres']].forEach(([k,n])=>{el(sections,'button','progres-onglet'+(vue===k?' selected':''),n).onclick=()=>{vue=k;st.textContent='';fond.scrollTop=0;dessiner();};});
+      [['temps','Temps par calcul'],['eleves','Élèves'],['params','Paramètres temps adaptatif']].forEach(([k,n])=>{el(sections,'button','progres-onglet'+(vue===k?' selected':''),n).onclick=()=>{vue=k;st.textContent='';fond.scrollTop=0;dessiner();};});
       if(vue==='temps'){
         const w=el(corps,'div','cat-wrap');w.style.setProperty('--clr',COULEURS_CAT[cat]);
         const tabs=el(w,'div','progres-onglets eval-tabs cat-onglets');
@@ -11417,7 +11417,7 @@ async function trOuvrir(){
           const mien=toutes.filter(o=>o.e===trAnon(e.u));
           if(mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');});
       }else{
-        el(corps,'div','tr-intro','Ces réglages pilotent le temps adaptatif. Le programme garde les réponses des élèves en séance chronométrée, puis ajuste le temps de chaque calcul : il le réduit quand les élèves ont assez de temps, et l’augmente quand trop d’entre eux n’ont pas le temps de répondre. Les temps « Fixe » ne changent jamais.');
+        el(corps,'div','tr-intro','Le programme garde les réponses des élèves en séance chronométrée, puis ajuste le temps de chaque calcul : il le réduit quand les élèves ont assez de temps, et l’augmente quand trop d’entre eux n’ont pas le temps de répondre. Les temps « Fixe » ne changent jamais.');
         const g=el(corps,'div','cat-pals tr-grille');
         for(const k in TR_DEF){const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);el(c,'div','tr-aide',TR_AIDE[k]);
           champ(c,(data.tr&&data.tr[k])??TR_DEF[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();});}
