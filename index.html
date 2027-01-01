@@ -11422,7 +11422,7 @@ async function trOuvrir(){
         el(corps,'div','tr-intro','Pour le temps adaptatif, le programme garde les réponses des élèves en séance chronométrée afin d’ajuster le temps de chaque calcul : il le réduit quand les élèves disposent de plus de temps que nécessaire, et l’augmente quand plusieurs d’entre eux n’en ont pas assez pour répondre.');
         const g=el(corps,'div','cat-pals tr-grille');
         for(const k in TR_DEF){if(k==='cCoef')continue;const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);el(c,'div','tr-aide',TR_AIDE[k]);
-          champ(c,(data.tr&&data.tr[k])??TR_DEF[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();});}
+          champ(c,(data.tr&&data.tr[k])??TR_DEF[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();});c.appendChild(c.querySelector('.tr-aide'));}
         el(corps,'button','btn btn-secondary tr-retour','Rétablir les valeurs par défaut').onclick=()=>{delete data.tr;dessiner();};
       }
       fond.scrollTop=y; marquer();
