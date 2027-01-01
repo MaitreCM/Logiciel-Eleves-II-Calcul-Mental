@@ -11419,7 +11419,7 @@ async function trOuvrir(){
           const mien=toutes.filter(o=>o.e===trAnon(e.u));
           if(mien.length>=20&&taux(mien)>P.cAbs&&taux(toutes)<P.cClasse&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');});
       }else{
-        el(corps,'div','tr-intro','Le programme garde les réponses des élèves en séance chronométrée, puis ajuste le temps de chaque calcul : il le réduit quand les élèves ont assez de temps, et l’augmente quand trop d’entre eux n’ont pas le temps de répondre. Les temps « Fixe » ne changent jamais.');
+        el(corps,'div','tr-intro','Pour le temps adaptatif, le programme garde les réponses des élèves en séance chronométrée afin d’ajuster le temps de chaque calcul : il le réduit quand les élèves disposent de plus de temps que nécessaire, et l’augmente quand plusieurs d’entre eux n’en ont pas assez pour répondre.');
         const g=el(corps,'div','cat-pals tr-grille');
         for(const k in TR_DEF){if(k==='cCoef')continue;const c=el(g,'div','cat-pal tr-ligne');el(c,'div','tr-detail',TR_NOMS[k]);el(c,'div','tr-aide',TR_AIDE[k]);
           champ(c,(data.tr&&data.tr[k])??TR_DEF[k],k==='marge'||k==='cCoef'?0.1:1,k==='marge'||k==='cCoef'?0.05:1,k==='hausse'?20:1000,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();});}
