@@ -1244,7 +1244,6 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .tr-ecran .tr-page.large .cat-onglets.tr-sections { margin-bottom:0.5em; }
 .tr-ecran .tr-grille.tr-conseils:not(.tr-eleves) .tr-detail { flex:0 0 420px; }
 @media (max-width:800px){ .tr-ecran .tr-grille.tr-conseils:not(.tr-eleves) .tr-detail { flex:1 1 60%; } }
-.tr-ecran .tr-page .tr-intro { color:var(--accent2); }
 @media (min-width:801px){
 .tr-ecran .cat-pals.tr-grille.tr-conseils { display:grid; grid-template-columns:max-content max-content minmax(0,1fr); column-gap:10px; max-width:1200px; }
 .tr-ecran .cat-pals.tr-grille.tr-conseils .cat-pal.tr-ligne { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:center; }
@@ -11460,7 +11459,7 @@ async function trOuvrir(){
           champ(c,vc(k),1,1,100,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();dessiner();});el(c,'div','tr-aide',aide);});
         const barre=el(corps,'div','tr-barre');el(barre,'div','tr-titre-coef','Coefficient de temps de réponse');const ong=el(barre,'div','onglets-classes tr-classes');
         classes.forEach(c=>{el(ong,'button','onglet-classe'+(c.id===classe?' selected':''),c.nom).onclick=()=>{classe=c.id;dessiner();};});
-        el(corps,'div','tr-aide-coef','Le coefficient multiplie le temps accordé à l’élève : avec 1,5, un calcul de 10 secondes passe à 15 secondes ; avec 0,8, il passe à 8 secondes.\nUne alerte sous le prénom signale ceux qui manquent de temps. Un clic sur un élève affiche ses étoiles.');
+        el(corps,'div','tr-aide-coef','Le coefficient multiplie le temps accordé à l’élève : par exemple, avec 1,5, un calcul de 10 secondes passe à 15 secondes ; avec 0,8, il passe à 8 secondes.\nUne alerte sous le prénom signale ceux qui manquent de temps. Un clic sur un élève affiche ses étoiles.');
         const g=el(corps,'div','cat-pals tr-grille tr-eleves'), liste=eleves.filter(e=>e.cid===classe);
         if(!liste.length)el(g,'div','cat-vide',classes.length?'Aucun élève dans cette classe.':'Aucune classe.');
         liste.sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(e=>{
