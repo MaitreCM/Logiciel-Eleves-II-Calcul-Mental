@@ -1241,6 +1241,9 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 #regCorps .reg-vert .tr-aide { white-space:pre-line; line-height:1.5; }
 .tr-ecran .cat-pals.tr-grille.tr-conseils { gap:14px; margin-bottom:18px; }
 .tr-ecran .tr-intro, .tr-ecran .tr-aide-coef { font-size:0.78rem; }
+.tr-ecran .tr-page.large.vue-eleves .tr-sections { margin-bottom:0.5em; }
+.tr-ecran .tr-grille.tr-conseils:not(.tr-eleves) .tr-detail { flex:0 0 420px; }
+@media (max-width:800px){ .tr-ecran .tr-grille.tr-conseils:not(.tr-eleves) .tr-detail { flex:1 1 60%; } }
 .tr-aide { flex:1; min-width:0; margin:0; font-size:0.85rem; }
 @media (max-width:600px){ .cat-pal.reg-vert { flex-wrap:wrap; } .reg-vert .tr-aide { flex-basis:100%; } }
 .tr-aide { flex:1; min-width:0; color:var(--muted); font-size:0.85rem; font-weight:700; }
@@ -11432,7 +11435,7 @@ async function trOuvrir(){
       guet.observe(fiche,{attributes:true,attributeFilter:['class']});
     };
     const dessiner=()=>{
-      const y=fond.scrollTop; corps.innerHTML=''; sections.innerHTML=''; page.classList.toggle('large',vue!=='temps');
+      const y=fond.scrollTop; corps.innerHTML=''; sections.innerHTML=''; page.classList.toggle('large',vue!=='temps'); page.classList.toggle('vue-eleves',vue==='eleves');
       [['temps','Temps par calcul'],['eleves','Élèves'],['params','Paramètres temps adaptatif']].forEach(([k,n])=>{el(sections,'button','progres-onglet'+(vue===k?' selected':''),n).onclick=()=>{vue=k;st.textContent='';fond.scrollTop=0;dessiner();};});
       if(vue==='temps'){
         const w=el(corps,'div','cat-wrap');w.style.setProperty('--clr',COULEURS_CAT[cat]);
@@ -11443,7 +11446,7 @@ async function trOuvrir(){
         TYPES[cat].forEach(t=>{el(l,'button','cat-comp'+(t.id===sub?' selected':''),catNomType(t)).onclick=()=>{sub=t.id;dessiner();};});
         el(c2,'div','cat-col-titre','Niveaux · temps en secondes');niveaux(el(c2,'div','cat-pals'));
       }else if(vue==='eleves'){
-        el(corps,'div','tr-intro','Cette rubrique permet d’adapter le temps de réponse à chaque élève grâce à son coefficient, et signale ceux qui manquent de temps. Un clic sur un élève affiche ses étoiles.');
+        el(corps,'div','tr-intro','Cette rubrique permet d’adapter le temps de réponse à chaque élève grâce à un coefficient, et signale ceux qui manquent de temps.');
         const vc=k=>(data.tr&&data.tr[k])??TR_DEF[k], gc=el(corps,'div','cat-pals tr-grille tr-conseils');
         [['cAbs','Alerte : absence de réponse d’un élève (%)','Une absence de réponse est un calcul où le temps s’est écoulé avant que l’élève ait répondu. Au-delà de ce pourcentage (avec au moins 20 réponses), une alerte apparaît sous son prénom. Vous pouvez alors allonger son temps en augmentant son coefficient, selon ses difficultés.'],
          ['cClasse','Pas d’alerte si la moyenne des élèves atteint (%)','Si, en moyenne, vos élèves atteignent ce pourcentage d’absences de réponse, aucune alerte n’apparaît : les temps sont sans doute trop courts pour tout le monde, et c’est au temps adaptatif de les allonger.']].forEach(([k,nom,aide])=>{
@@ -11451,7 +11454,7 @@ async function trOuvrir(){
           champ(c,vc(k),1,1,100,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();dessiner();});el(c,'div','tr-aide',aide);});
         const barre=el(corps,'div','tr-barre');el(barre,'div','tr-titre-coef','Coefficient de temps de réponse');const ong=el(barre,'div','onglets-classes tr-classes');
         classes.forEach(c=>{el(ong,'button','onglet-classe'+(c.id===classe?' selected':''),c.nom).onclick=()=>{classe=c.id;dessiner();};});
-        el(corps,'div','tr-aide-coef','Le coefficient multiplie le temps accordé à l’élève : avec 1,5, un calcul de 10 s lui en laisse 15.\nÉlève en difficulté : mettez plus de 1. Il a le temps de chercher, répond plus souvent et peut progresser sans se décourager.\nÉlève à l’aise : mettez moins de 1 (0,8 laisse 8 s au lieu de 10). Il doit répondre plus vite et gagne en automatismes.');
+        el(corps,'div','tr-aide-coef','Le coefficient multiplie le temps accordé à l’élève : avec 1,5, un calcul de 10 secondes passe à 15 secondes ; avec 0,8, il passe à 8 secondes.\nUn clic sur un élève affiche ses étoiles.');
         const g=el(corps,'div','cat-pals tr-grille tr-eleves'), liste=eleves.filter(e=>e.cid===classe);
         if(!liste.length)el(g,'div','cat-vide',classes.length?'Aucun élève dans cette classe.':'Aucune classe.');
         liste.sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(e=>{
