@@ -1229,6 +1229,13 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 .tr-ecran .tr-sections .progres-onglet.selected { border-color:var(--accent2); color:var(--accent2); }
 .tr-intro { max-width:900px; margin:0 auto 10px; text-align:center; font-weight:700; font-size:0.95rem; line-height:1.45; }
 .tr-aide-coef { white-space:pre-line; font-weight:700; font-size:0.9rem; line-height:1.5; color:var(--muted); margin:0 0 12px; }
+.cat-pal.reg-vert { grid-column:1/-1; cursor:default; align-items:center; gap:10px; padding:6px 12px; text-align:left; }
+.reg-vert .reg-vert-nom { flex:0 1 330px; font-weight:700; font-size:0.95rem; }
+.reg-vert .cat-pal-ligne { width:auto; flex-shrink:0; }
+.reg-vert .cat-pal-inp { padding-top:0; padding-bottom:0; font-size:0.95rem; width:4em; }
+.reg-vert .cat-pal-fl { height:0.95em; }
+.reg-vert .tr-aide { flex:1; min-width:0; margin:0; font-size:0.85rem; }
+@media (max-width:600px){ .cat-pal.reg-vert { flex-wrap:wrap; } .reg-vert .tr-aide { flex-basis:100%; } }
 .tr-aide { flex:1; min-width:0; color:var(--muted); font-size:0.85rem; font-weight:700; }
 @media (max-width:800px){ .tr-ecran .tr-grille:not(.tr-eleves) .tr-ligne { flex-wrap:wrap; } .tr-ecran .tr-grille:not(.tr-eleves) .tr-detail, .tr-aide { flex:1 1 60%; } }
 .tr-ecran .tr-grille:not(.tr-eleves) .cat-pal-inp { padding-top:0; padding-bottom:0; font-size:0.95rem; width:4em; }
@@ -6888,18 +6895,20 @@ function rendreReglages(){
     bloc.appendChild(champAvecFleches(inp,PAS_REGLAGES[p.cle]||1,p.min,()=>reglagesEdition.global[p.cle]));
     grille.appendChild(bloc);
   });
-  // barre verte : réglage sur toute la largeur
-  { const bloc=document.createElement('div'); bloc.className='reg-param'; bloc.style.gridColumn='1 / -1';
-    const l=document.createElement('div'); l.className='reg-label'; l.textContent='Barre verte : réponse rapide (%)'; bloc.appendChild(l);
-    const aide=document.createElement('div'); aide.style.cssText='color:var(--muted);font-size:0.85rem;font-weight:700;margin-bottom:6px;line-height:1.4;';
-    aide.textContent='Part du temps accordé pendant laquelle la barre reste verte. Une bonne réponse donnée dans le vert est « rapide » ; ensuite la barre devient orange et la réponse est « lente ». Exemple : avec 75 % et un temps de 12 s, le vert dure 9 s.'; bloc.appendChild(aide);
-    const inp=document.createElement('input'); inp.type='text'; inp.inputMode='numeric'; inp.className='login-field'; inp.style.marginBottom='4px';
+  // barre verte : même présentation que les paramètres adaptatifs (titre, valeur, explication)
+  { const bloc=document.createElement('div'); bloc.className='cat-pal reg-vert';
+    const ajouter=(cls,txt)=>{const n=document.createElement('div');n.className=cls;if(txt)n.textContent=txt;bloc.appendChild(n);return n;};
+    ajouter('reg-vert-nom','Barre verte : réponse rapide (%)');
+    const ligne=ajouter('cat-pal-ligne'), inp=document.createElement('input'); inp.type='text'; inp.inputMode='numeric'; inp.className='cat-pal-inp';
     const lu=()=>(reglagesEdition.tr&&reglagesEdition.tr.vert)||TR_DEF.vert; inp.value=lu();
     const poser=()=>{ const v=Math.round(Number(inp.value.replace(',','.'))); if(!(v>=1&&v<=100)) return;
       const t=Object.assign({},reglagesEdition.tr); if(v===TR_DEF.vert) delete t.vert; else t.vert=v;
       if(Object.keys(t).length) reglagesEdition.tr=t; else delete reglagesEdition.tr; majStatutReglages(); };
-    inp.oninput=poser; inp.onchange=()=>{ poser(); inp.value=lu(); };
-    bloc.appendChild(champAvecFleches(inp,5,1,()=>lu())); grille.appendChild(bloc); }
+    inp.oninput=poser; inp.onchange=()=>{ poser(); inp.value=lu(); }; ligne.appendChild(inp);
+    const fl=document.createElement('div'); fl.className='cat-pal-fleches'; ligne.appendChild(fl);
+    [['▲',1],['▼',-1]].forEach(([t,d])=>{const x=document.createElement('button');x.type='button';x.className='cat-pal-fl';x.textContent=t;x.onclick=()=>{inp.value=Math.min(100,Math.max(1,lu()+d));poser();};fl.appendChild(x);});
+    ajouter('tr-aide','Part du temps où la barre reste verte : bonne réponse en vert = 1 point, ensuite = 0,5 point.');
+    grille.appendChild(bloc); }
   // --- statut + boutons ---
   const st=document.createElement('div'); st.className='reg-statut'; st.id='regStatut'; pied.appendChild(st);
   const b1=document.createElement('button'); b1.className='btn btn-primary reg-save-bas'; b1.style.width='100%'; b1.textContent='💾 Enregistrer'; b1.onclick=enregistrerReglages; pied.appendChild(b1);
