@@ -1240,6 +1240,7 @@ html.ens-pc .cat-cols { display:grid; grid-template-columns:minmax(280px,0.94fr)
 #regCorps .cat-pal.reg-vert { margin-top:18px; }
 #regCorps .reg-vert .tr-aide { white-space:pre-line; line-height:1.5; }
 .tr-ecran .cat-pals.tr-grille.tr-conseils { gap:14px; margin-bottom:18px; }
+.tr-ecran .tr-intro, .tr-ecran .tr-aide-coef { font-size:0.78rem; }
 .tr-aide { flex:1; min-width:0; margin:0; font-size:0.85rem; }
 @media (max-width:600px){ .cat-pal.reg-vert { flex-wrap:wrap; } .reg-vert .tr-aide { flex-basis:100%; } }
 .tr-aide { flex:1; min-width:0; color:var(--muted); font-size:0.85rem; font-weight:700; }
@@ -11442,14 +11443,15 @@ async function trOuvrir(){
         TYPES[cat].forEach(t=>{el(l,'button','cat-comp'+(t.id===sub?' selected':''),catNomType(t)).onclick=()=>{sub=t.id;dessiner();};});
         el(c2,'div','cat-col-titre','Niveaux · temps en secondes');niveaux(el(c2,'div','cat-pals'));
       }else if(vue==='eleves'){
+        el(corps,'div','tr-intro','Cette rubrique permet d’adapter le temps de réponse à chaque élève grâce à son coefficient, et signale ceux qui manquent de temps. Un clic sur un élève affiche ses étoiles.');
         const vc=k=>(data.tr&&data.tr[k])??TR_DEF[k], gc=el(corps,'div','cat-pals tr-grille tr-conseils');
-        [['cAbs','Conseil : absence de réponse de l’élève (%)','Une « absence » est un calcul où le temps s’est écoulé avant la réponse. Si un élève en a plus que ce pourcentage (avec au moins 20 réponses), il semble manquer de temps : un coefficient de 1,5 vous est conseillé. Plus la valeur est basse, plus le conseil apparaît souvent.'],
-         ['cClasse','Conseil : absence de réponse de tous les élèves (%)','Le conseil n’apparaît que si, sur l’ensemble de vos élèves, les absences restent sous ce pourcentage. Au-delà, ce sont les temps qui sont trop courts pour tout le monde : c’est au temps adaptatif de les allonger, pas au coefficient d’un élève.']].forEach(([k,nom,aide])=>{
+        [['cAbs','Alerte : absence de réponse d’un élève (%)','Une absence de réponse est un calcul où le temps s’est écoulé avant que l’élève ait répondu. Au-delà de ce pourcentage (avec au moins 20 réponses), une alerte apparaît sous son prénom. Vous pouvez alors allonger son temps en augmentant son coefficient, selon ses difficultés.'],
+         ['cClasse','Pas d’alerte si la moyenne des élèves atteint (%)','Si, en moyenne, vos élèves atteignent ce pourcentage d’absences de réponse, aucune alerte n’apparaît : les temps sont sans doute trop courts pour tout le monde, et c’est au temps adaptatif de les allonger.']].forEach(([k,nom,aide])=>{
           const c=el(gc,'div','cat-pal tr-ligne');el(c,'div','tr-detail',nom);
           champ(c,vc(k),1,1,100,v=>{data.tr=Object.assign({},data.tr,{[k]:v});marquer();dessiner();});el(c,'div','tr-aide',aide);});
         const barre=el(corps,'div','tr-barre');el(barre,'div','tr-titre-coef','Coefficient de temps de réponse');const ong=el(barre,'div','onglets-classes tr-classes');
         classes.forEach(c=>{el(ong,'button','onglet-classe'+(c.id===classe?' selected':''),c.nom).onclick=()=>{classe=c.id;dessiner();};});
-        el(corps,'div','tr-aide-coef','Le coefficient multiplie le temps accordé à l’élève : avec 1,5, un calcul de 10 s lui en laisse 15.\nÉlève en difficulté : mettez plus de 1 (1,5 est la valeur proposée). Il a le temps de chercher, répond plus souvent et peut progresser sans se décourager.\nÉlève à l’aise : mettez moins de 1 (0,8 laisse 8 s au lieu de 10). Il doit répondre plus vite et gagne en automatismes.');
+        el(corps,'div','tr-aide-coef','Le coefficient multiplie le temps accordé à l’élève : avec 1,5, un calcul de 10 s lui en laisse 15.\nÉlève en difficulté : mettez plus de 1. Il a le temps de chercher, répond plus souvent et peut progresser sans se décourager.\nÉlève à l’aise : mettez moins de 1 (0,8 laisse 8 s au lieu de 10). Il doit répondre plus vite et gagne en automatismes.');
         const g=el(corps,'div','cat-pals tr-grille tr-eleves'), liste=eleves.filter(e=>e.cid===classe);
         if(!liste.length)el(g,'div','cat-vide',classes.length?'Aucun élève dans cette classe.':'Aucune classe.');
         liste.sort((x,y)=>x.nom.localeCompare(y.nom,'fr')).forEach(e=>{
@@ -11458,8 +11460,8 @@ async function trOuvrir(){
           c.title='Voir les étoiles de '+e.nom; c.style.cursor='pointer';
           c.onclick=ev=>{if(!ev.target.closest('.tr-coef'))voirFiche(e);};
           const lc=el(c,'div','tr-coef');el(lc,'span','tr-info','×');champ(lc,attCoef[e.u]??e.coef,0.5,0.1,3,v=>{if(v===e.coef)delete attCoef[e.u];else attCoef[e.u]=v;marquer();});
-          const mien=toutes.filter(o=>o.e===trAnon(e.u));
-          if(mien.length>=20&&taux(mien)>vc('cAbs')&&taux(toutes)<vc('cClasse')&&e.coef<P.cCoef)el(t,'div','tr-conseil','×'+String(P.cCoef).replace('.',',')+' conseillé');});
+          const mien=toutes.filter(o=>o.e===trAnon(e.u)).sort((a,b)=>a.d-b.d).slice(-20);   // ses 20 dernières réponses
+          if(mien.length>=20&&taux(mien)>vc('cAbs')&&taux(toutes)<vc('cClasse'))el(t,'div','tr-conseil','⚠️ Temps à allonger ?');});
       }else{
         el(corps,'div','tr-intro','Pour le temps adaptatif, le programme garde les réponses des élèves en séance chronométrée afin d’ajuster le temps de chaque calcul : il le réduit quand les élèves disposent de plus de temps que nécessaire, et l’augmente quand plusieurs d’entre eux n’en ont pas assez pour répondre.');
         const g=el(corps,'div','cat-pals tr-grille');
